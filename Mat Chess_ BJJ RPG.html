@@ -1,0 +1,237 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mat Chess: BJJ RPG</title>
+<meta name="claude:search" content="A turn-based Brazilian jiu-jitsu RPG and grappling simulator. Type or tap techniques, roll D20 against four AI opponents with distinct styles, manage stamina, get coaching, level up from white to black belt, and run training drills. Resembles a tactical RPG crossed with chess.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f1318;--pn:#1a202b;--ln:#2b3343;--tx:#ebe7dc;--mu:#8e98aa;--pl:#5b8def;--op:#d4574a;--gd:#e0b64a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 'Source Sans 3',system-ui,sans-serif}
+*{box-sizing:border-box}h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,sans-serif;margin:.2em 0}
+#app{max-width:1100px;margin:auto;padding:12px}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:12px}
+.g2{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:860px){.g2{grid-template-columns:1.3fr 1fr}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+button{font:inherit;background:#232b3a;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--gd)}button:focus-visible,input:focus-visible{outline:2px solid var(--gd)}
+button.pr{background:var(--pl);border-color:var(--pl);color:#fff;font-weight:600}
+input{flex:1;min-width:0;font:inherit;background:#0b0e13;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px}
+.mu{color:var(--mu);font-size:14px}.bar{height:10px;background:#0b0e13;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
+.pb i{background:var(--pl)}.ob i{background:var(--op)}.xb i{background:var(--gd)}
+.pos{font:700 28px 'Bricolage Grotesque',sans-serif}.sc{font:700 24px 'Bricolage Grotesque'}
+.log{max-height:300px;overflow:auto;font-size:14px}.log p{margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--ln)}
+.y{color:var(--pl)}.r{color:var(--op)}.gd{color:var(--gd)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:14px;padding:6px 10px;min-height:36px}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.at{display:flex;justify-content:space-between;align-items:center;padding:3px 0}
+.veil{filter:blur(7px);opacity:.45;pointer-events:none}.hold{transition:filter .3s,opacity .3s}button[aria-pressed=true]{border-color:var(--gd);color:var(--gd)}
+#dz{background:#10151d;border:1px solid var(--ln);border-radius:10px;margin-bottom:12px;overflow:hidden}
+</style></head><body><div id="app"></div><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const R=n=>1+Math.floor(Math.random()*n),$=s=>document.querySelector(s);
+const POS={stand:'Standing',cg:'Closed guard',og:'Open guard',dlr:'De La Riva',spider:'Spider guard',butterfly:'Butterfly guard',rdlr:'Reverse De La Riva',ashi:'Ashi garami (leg entanglement)',half:'Half guard',deep:'Deep half',side:'Side control',ns:'North-south',kob:'Knee on belly',mount:'Mount',back:'Back control',turtle:'Turtle'};
+const DOM={mount:2,back:3,kob:1,side:1,ns:1,half:1,turtle:1},GUARD=['cg','og','dlr','spider','butterfly','rdlr','ashi'];
+const AT={t:'Takedowns',g:'Guard',p:'Guard Passing',c:'Control',s:'Submissions',i:'Fight IQ'};
+const NEXT={stand:'Win grips first, then arm drag or a takedown, or pull guard.',cg:'Break posture: triangle, armbar, scissor sweep.',og:'Add spider or De La Riva, off-balance, sweep or stand.',dlr:'Berimbolo, sweep, or stand up.',spider:'Pendulum sweep or triangle.',butterfly:'Elevate and sweep.',ashi:'Heel hook, kneebar, ankle lock, or a sweep.',rdlr:'Kiss of the dragon back take, or sweep.',half:'Underhook, deep half, or cross-face pass.',deep:'Waiter sweep.',side:'Knee on belly, north-south, mount, kimura.',ns:'Kimura or transition to mount.',kob:'Mount or armbar.',mount:'Armbar, cross-collar choke, or take the back if they turn.',back:'Seatbelt and hooks, then choke.',turtle:'Take the back, or roll to guard if you are the one in turtle.'};
+const COUNTER={'Submission':'Posture, frame, protect the arm, strip the grip, then escape the angle.','Sweep':'Widen your base, post the opposite hand, and stay heavy on the hips.','Pass / advance':'Frame, shrimp, and recover guard before the pin settles.','Takedown':'Sprawl, hunt an underhook, keep a wide base.','Pull guard':'Control the grips and step around before they set hooks.','Grip fight':'Break the grips and fight your own.','Pressure / defend':'Keep moving; do not let pressure flatten you.','Escape / recover guard':'Follow with pressure or cut the angle before they recover.'};
+const ALL=Object.keys(COUNTER);
+const TT=`grip;Collar & sleeve grips;grip|collar|sleeve|wrist|hand.?fight;stand,cg,og,dlr,spider,butterfly;a;i;0;2;GRIP;;1
+armdrag;Arm drag;arm.?drag;stand;s;c;3;6;back:m;;1
+shoot;Double-leg takedown;double|single|shoot|takedown|wrestl;stand;s;t;2;8;half:m;side:m;1
+trip;Foot sweep;trip|foot.?sweep|osoto|ouchi;stand;s;t;2;5;half:m;;1
+dlrp;Pull to De La Riva;de la riva|dlr;stand;s;g;1;4;dlr:o;;1
+pull;Pull closed guard;pull|closed guard;stand;s;g;0;4;cg:o;;1
+guill;Guillotine;guillotine;stand,cg,og;a;s;3;5;SUB;;2
+triangle;Triangle choke;triangle;cg,og,spider,butterfly,dlr;b;s;3;6;SUB;;1
+armbar;Armbar;arm.?bar|juji;cg,og,spider,mount,kob;a;s;3;6;SUB;;1
+kimura;Kimura;kimura|americana|keylock;cg,half,side,ns,mount,kob;a;s;2;6;SUB;;1
+choke;Choke;rear|rnc|cross.?collar|choke|strangle;back,mount;a;s;2;5;SUB;;1
+scissor;Scissor sweep;scissor|sweep|hip bump;cg;b;g;2;6;mount:m;;1
+flysw;Butterfly sweep;sweep|elevat|hook;butterfly;b;g;2;6;side:m;mount:m;1
+pend;Pendulum sweep;pendulum|sweep|spider;spider;b;g;2;6;side:m;mount:m;2
+berim;Berimbolo back take;berimbolo|invert|back take|take the back;dlr;b;g;3;7;back:m;;3
+sweepog;Open-guard sweep;sweep|tripod|sickle|off.?balance;og,dlr;b;g;2;6;side:m;mount:m;1
+tstand;Technical stand-up;technical|stand.?up|get up|stand;og,dlr,spider,butterfly,half,turtle,rdlr,ashi;b;t;1;4;stand:n;;1
+openb;Open guard;open guard|open;cg;b;g;0;3;og:o;;1
+spider;Spider guard;spider|lasso;og,dlr,butterfly,cg;b;g;1;3;spider:o;;1
+fly;Butterfly guard;butterfly|sit up;og,cg,half;b;g;1;3;butterfly:o;;1
+dlr2;De La Riva guard;de la riva|dlr;og,spider,butterfly,cg;b;g;1;3;dlr:o;;1
+opencg;Open their guard;open|posture|stand up;cg;t;p;1;4;og:m;;1
+kneecut;Knee cut pass;knee.?cut|knee slice|slice|pass|toreando|over.?under|stack;og,dlr,spider,butterfly,rdlr;t;p;2;6;side:m;;1
+halfp;Cross-face pass;crossface|cross.?face|pass|smash|flatten;half;t;p;2;6;side:m;;1
+mountt;Transition to mount;mount|s.?mount;side,kob,half;t;c;2;5;mount:m;;1
+kob;Knee on belly;knee.?on|kob|belly;side;t;c;1;4;kob:m;;1
+ns;North-south;north|south;side;t;c;0;4;ns:m;;1
+backt;Take the back;back|hooks|seatbelt|gift wrap;turtle,mount;t;c;2;6;back:m;;1
+press;Pressure & settle;pressure|settle|weight|crush|control|tight;side,mount,kob,ns,half,deep,back,turtle;t;c;0;3;CTL;;1
+escm;Escape mount;bridge|trap|upa|elbow|escape|shrimp|frame|recover|roll;mount;b;g;3;7;half:o;cg:o;1
+escs;Escape side control;bridge|shrimp|frame|escape|recover|guard;side;b;g;3;6;half:o;og:o;1
+escb;Escape the back;escape|shake|hand|slide|turn|hip;back;b;g;4;7;turtle:o;half:o;1
+esck;Escape pin;escape|shrimp|frame|recover|bridge|turn;kob,ns;b;g;3;6;half:o;og:o;1
+roll;Roll to guard;granby|roll|sit.?out|guard|escape|turn;turtle;b;g;2;6;og:o;stand:n;1
+halfb;Underhook sweep / dogfight;underhook|dogfight|sweep|come up|knee shield;half;b;g;2;6;half:m;stand:n;1
+deep;Deep half;deep;half;b;g;1;4;deep:o;;2
+deepsw;Waiter sweep;waiter|sweep|come up;deep;b;g;2;6;half:m;side:m;4
+halfg;Recover guard;recover|guard|frame|shrimp;half,deep;b;g;2;5;og:o;cg:o;1
+ankle;Ankle pick;ankle|snap|pick;stand;s;t;2;5;half:m;;1
+hipt;Hip throw;hip throw|uchi mata|harai|judo throw|o goshi;stand;s;t;3;6;side:m;mount:m;2
+omop;Omoplata;omoplata;cg,og,spider,dlr;b;s;3;6;SUB;;3
+darce;D'Arce / anaconda;darce|d'arce|anaconda;turtle,side,half;t;s;3;6;SUB;;3
+ashi;Enter ashi garami;ashi|leg entangle|single leg x|saddle|x.?guard;og,dlr,butterfly,half;b;g;2;4;ashi:o;;2
+heel;Heel hook;heel;ashi;b;s;4;6;SUB;;4
+kneebar;Kneebar;knee.?bar;ashi;b;s;3;6;SUB;;3
+anklelock;Straight ankle lock;ankle lock|achilles|foot lock|straight ankle;ashi,og,half;a;s;2;5;SUB;;2
+ashisw;Leg-entanglement sweep;sweep|dump|tip over|off.?balance;ashi;b;g;2;6;half:m;side:m;3
+ashiesc;Clear the leg entanglement;clear|exit|disengage|free|hide the heel|escape|pass|step;ashi;t;p;2;4;side:m;og:m;1
+rdlr;Reverse De La Riva;reverse de la riva|rdlr|reverse dlr;og,spider,dlr,butterfly;b;g;1;3;rdlr:o;;2
+rdlrsw;Kiss of the dragon / RDLR sweep;kiss|dragon|sweep|off.?balance|back take;rdlr;b;g;3;6;side:m;back:m;3
+legdrag;Leg drag pass;leg drag|drag;og,dlr,rdlr;t;p;2;5;side:m;;2
+longstep;Long-step pass;long.?step;og,dlr,butterfly,rdlr;t;p;2;5;side:m;;2
+bodylock;Body-lock pass;body.?lock|bodylock;og,butterfly,half;t;p;2;5;side:m;mount:m;2
+wup;Wrestle up to a single leg;wrestle up|single leg|come up on a single|wrestle;og,butterfly,half,dlr;b;t;2;6;stand:n;half:m;2
+bodylk;Body-lock takedown;body.?lock|bodylock;stand;s;t;2;7;half:m;side:m;1
+fhl;Front headlock go-behind;front headlock|go.?behind|snap;stand;s;c;3;6;back:m;;2
+posture;Break their posture;break|pull (him|her|them) down|collar drag|snap down;cg,og,spider,butterfly,dlr;b;g;1;3;BRK;;1
+def;Defensive posture;defend|base|posture|block|stuff|hip|survive|protect;*;a;i;0;1;DEF;;1`
+.split('\n').map(l=>{const f=l.split(';');return{id:f[0],n:f[1],re:new RegExp(f[2],'i'),from:f[3].split(','),role:f[4],at:f[5],d:+f[6],st:+f[7],to:f[8],to2:f[9],lvl:+f[10]}});
+const OPP={
+marcos:{n:'Marcos "The Wall"',s:'Pressure Passer',d:'Heavy top pressure, knee cuts, flattening. Overcommits when he stalls.',wt:92,a:{t:4,g:2,p:6,c:6,s:3,i:4},oc:1,w:{kneecut:5,legdrag:3,longstep:3,bodylock:3,halfp:4,mountt:3,kob:3,press:4,opencg:3,pull:.4,shoot:2,trip:2,backt:4}},
+luiza:{n:'Luiza "Spider"',s:'Guard Specialist',d:'Slick open guard, sweeps and triangles. Hates being pinned.',wt:62,a:{t:3,g:6,p:3,c:3,s:5,i:5},w:{pull:4,dlrp:3,rdlr:3,rdlrsw:3,ashi:2,posture:4,triangle:4,pend:4,scissor:3,flysw:3,spider:3,dlr2:2,armbar:3,sweepog:3,tstand:2,shoot:.3}},
+dmitri:{n:'Dmitri Volkov',s:'Wrestler',d:'Relentless shots and forward pressure. Uncomfortable on his back.',wt:88,a:{t:6,g:2,p:4,c:5,s:3,i:3},w:{shoot:5,trip:4,bodylk:4,fhl:2,wup:2,ankle:3,hipt:2,press:3,halfp:3,mountt:3,kneecut:2,pull:.1,tstand:3}},
+kenji:{n:'Kenji "Hunter"',s:'Submission Hunter',d:'Attacks constantly, sacrifices position for finishes.',wt:74,a:{t:3,g:4,p:3,c:4,s:6,i:5},w:{triangle:4,armbar:4,kimura:4,choke:4,guill:4,posture:3,ashi:3,heel:4,kneebar:4,anklelock:3,omop:3,darce:3,armdrag:3,pull:2,berim:2}}};
+const CH=[
+{id:'c1',n:'Escape mount vs a pressure player',o:'marcos',pos:'mount',top:'o',turns:8,g:'Reach half guard or better, or get on top.',win:m=>m.top!=='o'||['half','cg','og'].includes(m.pos)},
+{id:'c2',n:'Retain De La Riva vs a knee-cutter',o:'marcos',pos:'dlr',top:'o',turns:8,g:'Survive 8 turns without being passed.',hold:m=>!['side','mount','kob','ns','back'].includes(m.pos)},
+{id:'c3',n:'Finish a triangle vs posture',o:'marcos',pos:'cg',top:'o',turns:8,g:'Submit your opponent.',win:m=>m.over&&m.over.w==='p'},
+{id:'c4',n:'Take the back from an arm drag',o:'kenji',pos:'stand',top:null,turns:6,g:'Reach back control.',win:m=>m.pos==='back'&&m.top==='p'},
+{id:'c5',n:'Sweep a standing opponent',o:'dmitri',pos:'og',top:'o',turns:8,g:'Get on top.',win:m=>m.top==='p'}];
+const BELT=['White','Blue','Purple','Brown','Black'],need=l=>60+40*l,belt=l=>BELT[Math.min(4,Math.floor((l-1)/3))];
+const newPl=()=>({a:{t:4,g:4,p:4,c:4,s:4,i:4},xp:0,lv:1,pts:0,w:0,l:0,d:0,fav:{},hist:[],tr:{}});
+let S;try{S=JSON.parse(localStorage.getItem('bjj1'))}catch(e){}S=S||{pl:newPl(),mem:{},m:null,scr:'home'};S.scr=S.scr||'home';
+const save=()=>{try{localStorage.setItem('bjj1',JSON.stringify(S))}catch(e){}};
+const BT={lean:{g:1},stocky:{c:1,t:1},rangy:{s:1,p:1}};
+const att=(m,w)=>{const P=S.pl,o=OPP[m.opp];let a={},wt;if(w==='p'){a={...P.a};const I=P.inj;if(I&&I.left)a[I.k]=Math.max(1,a[I.k]-I.p);const b=BT[P.bt||'lean'];for(const k in b)a[k]+=b[k];wt=P.wt||77}else{const b=Math.floor(P.lv/2);for(const k in o.a)a[k]=o.a[k]+b;wt=o.wt}const df=Math.max(-2,Math.min(2,Math.round((wt-(w==='p'?o.wt:(P.wt||77)))/10)));if(df>0){a.t+=df;a.c+=df;a.p+=df}else if(df<0)a.g-=df;return a};
+const pen=(m,w)=>Math.max(0,Math.ceil((50-m.st[w])/12)),pm=(m,w)=>w===m.top?(DOM[m.pos]||0):(GUARD.includes(m.pos)?1:0);
+const f=n=>n?(n>0?' +':' −')+Math.abs(n):'';
+const cat=t=>t.to==='SUB'?'Submission':t.to==='GRIP'||t.to==='BRK'?'Grip fight':t.to==='DEF'||t.to==='CTL'?'Pressure / defend':t.role==='b'&&t.to.endsWith(':m')?'Sweep':t.role==='t'?'Pass / advance':t.role==='s'?(/shoot|trip|armdrag/.test(t.id)?'Takedown':'Pull guard'):'Escape / recover guard';
+function legal(m,w,t){if(w==='p'&&S.pl.lv<t.lvl)return 0;if(['triangle','armbar'].includes(t.id)&&GUARD.includes(m.pos)&&!(m.br&&m.br[w==='p'?'o':'p']))return 0;if(t.to==='DEF')return 1;if(!t.from.includes(m.pos))return 0;const top=m.top===w;
+ if(t.role==='s')return m.pos==='stand';if(m.pos==='stand')return 1;if(t.role==='b')return!top;if(t.role==='t')return top;
+ if(GUARD.includes(m.pos))return!top;return['half','deep'].includes(m.pos)?1:top}
+function gain(n,why){const m=S.m;S.pl.xp+=n;m.xl.push('+'+n+' '+why);while(S.pl.xp>=need(S.pl.lv)){S.pl.xp-=need(S.pl.lv);S.pl.lv++;S.pl.pts+=2;m.cl.push('LEVEL UP: level '+S.pl.lv+' ('+belt(S.pl.lv)+' belt). You earned 2 attribute points.')}}
+function doAct(w,t){const m=S.m,d=w==='p'?'o':'p',O=OPP[m.opp],who=w==='p'?'You':O.n,pos0=m.pos;m.br=m.br||{p:0,o:0};
+ if(t.to==='DEF'){m.def[w]=1;m.br[w]=0;m.st[w]=Math.min(100,m.st[w]+4);m.log.push(`<b class="${w==='p'?'y':'r'}">${who}</b>: ${t.n}. Base set, breathing.`);if(w==='p')gain(3,'staying composed');return}
+ const r1=R(20),r2=R(20),at=att(m,w)[t.at],dk=t.to==='SUB'?'i':pos0==='stand'?'t':d===m.top?'c':'g',da=att(m,d)[dk];
+ const pw=pm(m,w),pd=pm(m,d),gr=m.grip[w]-m.grip[d]+(m.br[d]?2:0),mm=w==='p'?Math.min(4,Math.floor((S.mem[m.opp][t.id]||0)/3)):0,pb=w==='o'&&m.pb?2:0,pnw=pen(m,w),pnd=pen(m,d),dd=Math.round(t.d*.5),mo=m.mom[w],md=m.mom[d];
+ const A=r1+at+pw+gr+mo-pnw-dd+(m.sub&&m.sub.w===w&&m.sub.id===t.id?3:0),D=r2+da+pd+(m.def[d]?3:0)+mm+pb+md-pnd,x=A-D;RQ.push(w==='p'?[r1,r2]:[r2,r1]);
+ const o=(r1===1&&x<0)||x<=-10?'critfail':x<=-6?'countered':x<=-3?'fail':x<=0?'stalemate':x<=2?'partial':(r1===20&&x>=3)||x>=8?'crit':'success';
+ const good=['partial','success','crit'].includes(o),win=o==='success'||o==='crit',bad=['fail','countered','critfail'].includes(o);
+ m.mom[w]=m.mom[d]=0;m.def[w]=m.def[d]=0;if(w==='o')m.pb=0;
+ m.st[w]=Math.max(0,m.st[w]-Math.round(t.st*(o==='stalemate'?.7:1)));m.st[d]=Math.max(0,m.st[d]-Math.floor(t.st/3));if(o==='critfail')m.st[w]=Math.max(0,m.st[w]-4);
+ let eff='';
+ if(t.to==='GRIP'){if(good)m.grip[w]=Math.min(2,m.grip[w]+(o==='crit'?2:1));else if(o==='countered'||o==='critfail'){m.grip[w]=0;m.grip[d]=Math.min(2,m.grip[d]+1)}}
+ else if(t.to==='BRK'){if(good){m.br[d]=1;eff=' Their posture is broken: triangles and armbars are now live.'}}else if(t.to==='CTL'){if(win){m.st[d]=Math.max(0,m.st[d]-7);m.mom[w]=2;eff=' Their stamina drains under the weight.'}}
+ else if(t.to==='SUB'){if(win){if(o==='crit'||(m.sub&&m.sub.w===w&&m.sub.id===t.id)){fin(w,t.n);eff=' TAP!'}else{m.sub={w,id:t.id,r:m.round};m.mom[w]=3;eff=' LOCKED IN! Finish it next turn unless they escape.'}}else if(o==='partial'){m.mom[w]=3;eff=' The attack is tight but defended: you stay on it (+3 next roll).'}}
+ else if(win){const[np,wh]=(o==='crit'&&t.to2?t.to2:t.to).split(':'),old=m.pos,was=m.top;m.pos=np;m.top=wh==='m'?w:wh==='o'?d:null;(m.tl=m.tl||[]).push(POS[np]+(m.top===w?(w==='p'?' (you)':' (opp)'):''));m.grip={p:0,o:0};m.br={p:0,o:0};m.sub=null;let s=0;
+  if(m.top===w){s=was===w?({mount:4,back:4,kob:2}[np]||((np==='side'||np==='ns')&&(GUARD.includes(old)||old==='half'||old==='deep')?3:0)):(np==='mount'||np==='back'?4:np==='kob'?2:(np==='side'||np==='ns')&&(GUARD.includes(old)||old==='half')?3:2)}
+  if(o==='crit'&&!t.to2){m.mom[w]=2;m.st[d]=Math.max(0,m.st[d]-4)}m.sc[w]+=s;eff=` → ${POS[np]}${m.top===w?' (top)':m.top===d?' (bottom)':''}${s?`, +${s} pts`:''}.`}
+ else if(o==='partial'){m.mom[w]=2;m.grip[w]=Math.min(2,m.grip[w]+1);eff=' You gain a grip and momentum (+2 next roll) but not the full result.'}
+ if(bad)m.mom[d]=o==='fail'?1:3;if(bad&&t.to==='SUB')m.sub=null;if((o==='countered'||o==='critfail')&&t.to.includes(':')){const r=t.role;if(r==='s'||(r==='b'&&GUARD.includes(pos0)&&t.to.endsWith(':m'))||(r==='t'&&t.to.endsWith(':m'))){m.top=d;m.pos=r==='t'||GUARD.includes(pos0)||pos0==='stand'?'half':m.pos;m.sc[d]+=2;m.grip={p:0,o:0};m.br={p:0,o:0};m.sub=null;eff+=' REVERSED: '+(d==='p'?'you end up on top':O.n+' ends up on top')+', +2 pts.'}}
+ m.log.push(`<b class="${w==='p'?'y':'r'}">${who}</b>: ${t.n}. Roll ${r1}${f(at)}${f(pw)}${f(gr)}${f(mo)}${f(-pnw)}${f(-dd)} = <b>${A}</b> vs ${r2}${f(da)}${f(pd)}${f(m.def[d]?3:0)}${f(mm+pb)}${f(md)}${f(-pnd)} = <b>${D}</b> → <b class="gd">${o.toUpperCase()}</b>.${eff}`);
+ const why=win?(gr>0?'your grip advantage decided it':pw>=2?'dominant position gave leverage':at>da?`your ${AT[t.at]} edge told`:'clean timing'):(pnw>0?'fatigue is costing you':mm>0?'they recognized your pattern':pd>=2?'their dominant position gave them leverage':dd>=2?'it is a high-difficulty technique':gr<0?'you were behind on grips':da>at+1?`their ${AT[dk]} outranks your ${AT[t.at]}`:'the timing favored the defender');
+ if(w==='p'){if(['countered','critfail'].includes(o)||(o==='fail'&&(pnw>0||mm>0)))(m.mis=m.mis||[]).push(`Round ${m.round}: ${t.n} from ${POS[pos0]} (${why})`);m.cl.push(`${t.n}: ${o}. Why: ${why}.`+(bad?' Try a setup first: grips, a feint, or a safer position.':''));
+  const xp={crit:22,success:14,partial:8,stalemate:4,fail:6,countered:6,critfail:5}[o];gain(xp,t.n+(bad?' (learning from the attempt)':''));
+  if(t.to==='SUB')gain(3,'attacking');if(win&&m.chain>=1)gain(8,'combination chain');if(win&&t.role==='b'&&t.to.endsWith(':o'))gain(8,'escape');if(win&&m.top==='p'&&top0(m,pos0))gain(6,'new advantage');
+  m.chain=win?m.chain+1:0;S.pl.fav[t.id]=(S.pl.fav[t.id]||0)+1;S.mem[m.opp][t.id]=(S.mem[m.opp][t.id]||0)+1;m.last.push(t.id)}
+ else{const c=cat(t);if(win&&t.to==='SUB')(m.mis=m.mis||[]).push(`Round ${m.round}: you let ${O.n} lock in ${t.n} from ${POS[pos0]}`);m.cl.push(`${O.n} went for ${t.n} (${c}): ${o}. Counter: ${COUNTER[c]}`);
+  if(bad||o==='stalemate'){gain(bad?10:6,'good defense')}else gain(3,'surviving');if(bad&&O.oc)m.mom.p+=2,m.cl.push('He overcommitted his weight: look for the back or an underhook (+2 to your next roll).')}}
+const top0=(m,p)=>m.top==='p'&&p!==m.pos;
+function fin(w,how){const m=S.m,P=S.pl;if(m.over)return;m.over={w,how};const I=P.inj;if(I&&I.left>0)I.left--;if(w==='o'&&!m.ch){const k=/armbar|kimura|omoplata/i.test(how)?['Elbow/shoulder strain','s']:/heel|kneebar|ankle/i.test(how)?['Knee injury','t']:null;if(k){P.inj={n:k[0],k:k[1],p:1,left:2};m.cl.push('Injury: '+k[0]+' (−1 '+AT[k[1]]+' for 2 matches).')}}const ch=m.ch&&CH.find(c=>c.id===m.ch);
+ if(ch){if(w==='p'){gain(60,'challenge complete');P.tr[ch.id]=(P.tr[ch.id]||0)+1}else gain(15,'training attempt')}
+ else{if(w==='p'){P.w++;gain(40,'match win')}else if(w==='o'){P.l++;gain(15,'match experience')}else{P.d++;gain(25,'draw')}
+  P.hist.unshift({o:OPP[m.opp].n,r:w==='p'?'W':w==='o'?'L':'D',s:m.sc.p+'-'+m.sc.o,h:how});P.hist=P.hist.slice(0,12)}
+ m.cl.push((w==='p'?'Victory: ':w==='o'?'Defeat: ':'Draw: ')+how+'.');if(m.tl&&m.tl.length)m.cl.push('Match review: '+m.tl.join(' → ')+'.');if(m.mis&&m.mis.length)m.cl.push('Biggest mistakes: '+m.mis.slice(0,3).join('; ')+'.');else m.cl.push('No major mistakes: a clean match.');m.cl.push('Final stamina: you '+m.st.p+', opponent '+m.st.o+'.');const fv=Object.entries(m.last.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).sort((a,b)=>b[1]-a[1])[0];if(fv&&fv[1]>2)m.cl.push('Tip: you leaned on '+TT.find(t=>t.id===fv[0]).n+' '+fv[1]+' times. Predictable players get read.')}
+function chk(){const m=S.m,ch=m.ch&&CH.find(c=>c.id===m.ch);if(!m.over&&ch&&ch.win&&ch.win(m))fin('p','Objective complete')}
+function endRound(){const m=S.m,dr=DOM[m.pos]||0;if(m.top&&dr>=1){m.st[m.top]-=1;m.st[m.top==='p'?'o':'p']-=2}
+ for(const w of['p','o'])m.st[w]=Math.max(0,Math.min(100,m.st[w]+3));m.round++;if(m.over)return;if(m.sub&&m.round-m.sub.r>2){m.sub=null;m.cl.push('The submission slipped away.')}chk();if(m.over)return;
+ const ch=m.ch&&CH.find(c=>c.id===m.ch);
+ if(ch){if(m.round>ch.turns)fin(ch.hold&&ch.hold(m)?'p':'o',ch.hold&&ch.hold(m)?'Objective held':'Out of turns')}
+ else if(m.round>24)fin(m.sc.p>m.sc.o?'p':m.sc.p<m.sc.o?'o':'d','Time: points '+m.sc.p+'-'+m.sc.o)}
+const late=(m,t)=>{if(m.ch||m.round<17)return 1;const l=m.sc.o-m.sc.p;return l>0?(t.to==='DEF'||t.to==='CTL'?2.5:t.to==='SUB'?.5:1):l<0?(t.to==='SUB'||t.st>=6?2.5:t.to==='DEF'?.2:1):1};
+function aiPick(m){const o=OPP[m.opp],c=TT.filter(t=>legal(m,'o',t));if(Math.random()<.12)return c[R(c.length)-1];
+ const rep=m.last.length>1&&m.last.at(-1)===m.last.at(-2),ws=c.map(t=>t.to==='DEF'?(rep?3:.3)*late(m,t):(o.w[t.id]??1)*(m.st.o<35&&t.st>5?.4:1)*(t.to==='SUB'&&m.mom.o?2:1)*(m.sub&&m.sub.w==='o'&&t.id===m.sub.id?8:1)*(m.sub&&m.sub.w==='p'&&t.to.includes(':')?4:1)*late(m,t));
+ let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<c.length;i++){r-=ws[i];if(r<=0)return c[i]}return c.at(-1)}
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function startTurn(){const m=S.m;if(m.over)return;const t=aiPick(m);m.cm=t.id;m.pq=null;if(t.to!=='DEF'&&(m.round%2===0||t.to==='SUB')){const c=cat(t);m.pq={o:shuf([c,...shuf(ALL.filter(x=>x!==c)).slice(0,3)]),c}}}
+function runOpp(){const m=S.m,t=TT.find(x=>x.id===m.cm);if(!t)return;
+ if(!legal(m,'o',t)){m.pb=0;gain(6,'your move disrupted their plan');m.cl.push(`${OPP[m.opp].n} was going for ${t.n}, but your move took it away.`);m.st.o=Math.max(0,m.st.o-2);chk();if(!m.over)endRound();return}
+ doAct('o',t);chk();if(!m.over)endRound();else m.round++}
+function play(t,x){const m=S.m;if(m.over||m.pq||!t)return;m.cl=x?[`You wrote “${x.slice(0,80).replace(/[<>&"]/g,'')}” → ${t.n}.`]:[];m.xl=[];m.note='';doAct('p',t);chk();if(!m.over)runOpp();if(!m.over)startTurn();
+ if(!m.over&&!m.pq&&m.cl.length&&0)0;m.cl.push('Next: '+NEXT[m.pos]);save();render()}
+function parse0(x){const m=S.m,L=TT.filter(t=>t.re.test(x)&&t.to!=='DEF'),ok=L.find(t=>legal(m,'p',t))||(/defend|base|posture/i.test(x)?TT.at(-1):0);
+ if(!ok)m.note=L.length?(S.pl.lv<L[0].lvl?`${L[0].n} unlocks at level ${L[0].lvl}.`:`${L[0].n} is not possible from ${POS[m.pos]} in your role here. Check the suggestions.`):'Not recognized. Try wording like "arm drag", "knee cut", "armbar", or tap a suggestion.';return ok}
+const VOC=[...new Set(TT.flatMap(t=>t.re.source.split(/[^a-z]+/i)).filter(w=>w.length>3))];
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const ALIAS=[[/take (him|her|them|the opponent) down|tackle|blast|level change|hip toss/g,' takedown '],[/(get|go) (to|for) (his|her|their|the) back|take (his|her|their|the) back/g,' take the back '],[/(pass|get past|get around) (his|her|their|the) guard/g,' pass '],[/arm ?lock|straight arm|hyperextend/g,' armbar '],[/neck|strangle|choke (him|her|them)/g,' choke '],[/get out|survive|escape from/g,' escape '],[/stand (back )?up|get to my feet|come up to (my )?feet/g,' stand up '],[/(sit|fall) back into guard/g,' pull guard ']];
+const fix=x=>{x=x.toLowerCase();for(const[r,s]of ALIAS)x=x.replace(r,s);return x.replace(/[a-z]{5,}/g,w=>{if(VOC.includes(w))return w;let b=w,bd=9;for(const v of VOC){const d=lev(w,v);if(d<bd&&d<=(w.length>7?2:1)){bd=d;b=v}}return b})};
+function parse(x){const m=S.m,s=fix(x),c=TT.filter(t=>t.to!=='DEF').map(t=>{const r=t.re.exec(s);return r&&{t,l:r[0].length,i:r.index}}).filter(Boolean),ok=c.filter(e=>legal(m,'p',e.t)).sort((a,b)=>b.l-a.l||a.i-b.i)[0];
+ if(ok)return ok.t;if(/defend|base|posture|block|survive|protect/.test(s))return TT.at(-1);
+ const lg=TT.filter(t=>legal(m,'p',t)&&t.to!=='DEF').slice(0,6).map(t=>t.n).join(', '),lk=c.find(e=>S.pl.lv<e.t.lvl&&e.t.from.includes(m.pos));
+ m.note=lk?`${lk.t.n} unlocks at level ${lk.t.lvl}.`:c.length?`${c[0].t.n} isn't possible from ${POS[m.pos]} in your role. From here you could try: ${lg}.`:`I couldn't match that to a move. From ${POS[m.pos]} you could try: ${lg}.`;return 0}
+function start(oid,ch){const o=OPP[oid];S.mem[oid]=S.mem[oid]||{};S.m={opp:oid,pos:ch?ch.pos:'stand',top:ch?ch.top:null,grip:{p:0,o:0},br:{p:0,o:0},st:{p:100,o:100},sc:{p:0,o:0},round:1,mom:{p:0,o:0},def:{p:0,o:0},log:[],cl:['Fight for grips and read '+o.n+'.'],xl:[],mode:ch?'train':'match',ch:ch?ch.id:null,chain:0,last:[],pb:0,pq:null,over:null,note:''};S.scr='match';startTurn();save();render()}
+const RQ=[];
+const DICE=(()=>{const T=window.THREE,rd=Math.random,V=(x,y,z)=>new T.Vector3(x,y,z),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let ren,sc,cam,ds=[],pan,cap,q=[],busy=0,an=null,ok=0;
+ function tex(n,ink){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='800 80px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink;x.fillText(n+(n==6||n==9?'.':''),64,70);return new T.CanvasTexture(c)}
+ function mk(hex,ink){const g=new T.IcosahedronGeometry(1.15,0),p=g.attributes.position,die=new T.Group(),faces=[];g.computeVertexNormals();
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({color:hex,roughness:.3,metalness:.25,flatShading:true}));m.castShadow=true;die.add(m);die.add(new T.LineSegments(new T.EdgesGeometry(g,1),new T.LineBasicMaterial({color:0xe2b84d,transparent:true,opacity:.5})));
+  for(let i=0;i<20;i++){const v=[0,1,2].map(k=>new T.Vector3().fromBufferAttribute(p,i*3+k)),c=v[0].clone().add(v[1]).add(v[2]).divideScalar(3),n=c.clone().normalize(),l=new T.Mesh(new T.PlaneGeometry(.72,.72),new T.MeshBasicMaterial({map:tex(i+1,ink),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+   l.position.copy(c).addScaledVector(n,.012);l.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(n,V(0,0,0),Math.abs(n.y)>.95?V(0,0,1):V(0,1,0)));die.add(l);faces.push({n,d:n.dot(v[0])})}
+  return{die,faces}}
+ const qFor=f=>new T.Quaternion().setFromUnitVectors(f.n,V(0,1,0)).premultiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),rd()*6.283));
+ function init(){if(!T)return 0;try{ren=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){return 0}
+  ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;sc=new T.Scene();cam=new T.PerspectiveCamera(35,2.4,.1,40);cam.position.set(0,6.5,4.2);cam.lookAt(0,0,0);
+  sc.add(new T.AmbientLight(0xffe9cc,.6));const s=new T.DirectionalLight(0xfff1dc,.9);s.position.set(3,8,3);s.castShadow=true;Object.assign(s.shadow.camera,{left:-6,right:6,top:6,bottom:-6});sc.add(s);
+  const fl=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.45}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+  [[0x1f4e8c,-1.7],[0x9b1c1c,1.7]].forEach(([h,x])=>{const d=mk(h,'#f3d98a'),f=d.faces[19];d.x=x;d.die.quaternion.copy(qFor(f));d.die.position.set(x,f.d,0);sc.add(d.die);ds.push(d)});
+  pan=document.createElement('div');pan.style.cssText='position:relative;height:150px';ren.domElement.style.cssText='width:100%;height:100%;display:block';cap=document.createElement('div');cap.className='mu';cap.style.cssText='position:absolute;left:0;right:0;bottom:4px;text-align:center';cap.textContent='You (blue) vs opponent (red)';pan.append(ren.domElement,cap);ok=1;requestAnimationFrame(loop);return 1}
+ function next(){const r=q.shift();if(!r){busy=0;document.querySelectorAll('.veil').forEach(e=>e.classList.remove('veil'));return}busy=1;an={t0:performance.now(),dur:reduce?.4:1.7,r,s:ds.map((d,i)=>{const f=d.faces[r[i]-1];return{f,qE:qFor(f),ax:V(rd()-.5,rd()-.5,rd()-.5).normalize(),ang:reduce?0:(5+rd()*3)*Math.PI,tx:d.x+(rd()-.5)*.8,tz:(rd()-.5)*1.2,sx:d.x+(rd()-.5)*2,sz:5}})};cap.textContent='…'}
+ function loop(now){requestAnimationFrame(loop);if(!pan.isConnected)return;
+  if(an){const p=Math.min(1,(now-an.t0)/(an.dur*1000)),u=1-(1-p)*(1-p);an.s.forEach((s,i)=>{const d=ds[i];d.die.quaternion.copy(new T.Quaternion().setFromAxisAngle(s.ax,s.ang*(1-p)*(1-p)).multiply(s.qE));d.die.position.set(s.sx+(s.tx-s.sx)*u,s.f.d+(reduce?0:(1-p)*(1-p)*3+Math.abs(Math.sin(p*Math.PI*2.4))*1.4*Math.pow(1-p,1.6)),s.sz+(s.tz-s.sz)*u)});
+   if(p>=1){const r=an.r;an=null;cap.textContent='You '+r[0]+'   ·   Opponent '+r[1];setTimeout(next,800)}}
+  ren.render(sc,cam)}
+ return{mount(){const z=document.getElementById('dz');if(!z||(!ok&&!init())){RQ.length=0;return}z.appendChild(pan);const w=pan.clientWidth||320;ren.setSize(w,150,false);cam.aspect=w/150;cam.updateProjectionMatrix();if(RQ.length){q.push(...RQ.splice(0));if(!busy)next()}document.querySelectorAll('.hold').forEach(e=>e.classList.toggle('veil',!!busy))}}})();
+const LAY={stand:[110,62,0,190,62,0],cg:[168,54,0,140,98,-90],og:[198,50,0,135,98,-90],dlr:[198,50,0,135,98,-90],spider:[198,50,0,135,98,-90],rdlr:[198,50,0,135,98,-90],ashi:[196,50,0,130,100,-90],butterfly:[188,52,0,135,90,-35],half:[150,78,-78,150,100,-90],deep:[178,54,8,150,100,90],side:[140,66,14,150,100,-90],ns:[128,64,180,165,100,-90],kob:[150,62,0,150,100,-90],mount:[150,70,0,150,100,-90],back:[124,74,0,152,68,0],turtle:[150,58,12,150,92,-80]};
+const man=(x,y,r,c)=>`<g transform="translate(${x} ${y}) rotate(${r})" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="0" cy="-22" r="6" fill="${c}"/><path d="M0 -14V10M0 -9L-10 3M0 -9L10 3M0 10L-7 28M0 10L7 28"/></g>`;
+function fig(m){const L=LAY[m.pos]||LAY.stand,tw=m.top||'p',bw=tw==='p'?'o':'p',c=w=>w==='p'?'#5b8def':'#d4574a',tr=L[2]+(m.top&&m.br&&m.br[tw]?-25:0);
+ return`<svg viewBox="0 0 300 126" style="width:100%;max-width:420px;display:block;margin:4px auto" role="img" aria-label="${POS[m.pos]} diagram"><text x="10" y="14" fill="#5b8def" font-size="11">You</text><text x="38" y="14" fill="#d4574a" font-size="11">Opponent</text><line x1="10" y1="118" x2="290" y2="118" stroke="#2b3343" stroke-width="3"/>${m.grip.p||m.grip.o?`<line x1="${L[0]}" y1="${L[1]}" x2="${L[3]}" y2="${L[4]}" stroke="#e0b64a" stroke-width="3" stroke-dasharray="4 4"/>`:''}${man(L[3],L[4],L[5],c(bw))}${man(L[0],L[1],tr,c(tw))}${m.sub?`<circle cx="${L[3]}" cy="${L[4]}" r="34" fill="none" stroke="#e0b64a" stroke-width="2" stroke-dasharray="3 3"/>`:''}</svg>`}
+const bar=(m,w)=>`<div class="bar ${w==='p'?'pb':'ob'}"><i style="width:${m.st[w]}%"></i></div>`;
+function home(){const P=S.pl,m=S.m;return`<div class="pn"><h1>Mat Chess</h1><div class="mu">A BJJ RPG. Think three moves ahead; the dice do not care.</div>
+<div class="row sp" style="margin-top:8px"><div><h3>${belt(P.lv)} belt · Level ${P.lv}</h3><div class="mu">${P.w}W ${P.l}L ${P.d}D · ${P.xp}/${need(P.lv)} XP</div></div>${m&&!m.over?'<button class="pr" data-a="cont">Continue match</button>':''}</div>
+<div class="bar xb" style="margin-top:6px"><i style="width:${100*P.xp/need(P.lv)}%"></i></div></div>
+<div class="g2"><div><div class="pn"><h3>Match: choose an opponent</h3><div class="cards">${Object.entries(OPP).map(([k,o])=>`<button data-a="opp" data-v="${k}" style="text-align:left"><b>${o.n}</b><br><span class="gd">${o.s} · ${o.wt} kg</span><br><span class="mu">${o.d}</span></button>`).join('')}</div></div>
+<div class="pn"><h3>Training challenges</h3><div class="cards">${CH.map(c=>`<button data-a="train" data-v="${c.id}" style="text-align:left"><b>${c.n}</b><br><span class="mu">${c.g} ${c.turns} turns.${S.pl.tr[c.id]?' <span class="gd">Done ×'+S.pl.tr[c.id]+'</span>':''}</span></button>`).join('')}</div></div></div>
+<div><div class="pn"><h3>Your build</h3><div class="mu">Body type</div><div class="chips">${Object.keys(BT).map(k=>`<button data-a="bt" data-v="${k}" aria-pressed="${(P.bt||'lean')===k}">${k}</button>`).join('')}</div><div class="mu" style="margin-top:6px">Weight class</div><div class="chips">${[66,77,88].map(k=>`<button data-a="wt" data-v="${k}" aria-pressed="${(P.wt||77)===k}">${k} kg</button>`).join('')}</div><p class="mu">Lean: +1 Guard. Stocky: +1 Takedowns and Control. Rangy: +1 Submissions and Passing. Each 10 kg heavier than your opponent: +1 Takedowns, Control and Passing; lighter: +1 Guard.${P.inj&&P.inj.left?` <b class="r">Injury: ${P.inj.n}, ${P.inj.left} matches left.</b>`:''}</p></div><div class="pn"><h3>Attributes ${P.pts?`<span class="gd">(${P.pts} points)</span>`:''}</h3>${Object.keys(AT).map(k=>`<div class="at"><span>${AT[k]}</span><span><b>${P.a[k]}</b> ${P.pts?`<button data-a="up" data-v="${k}" style="min-height:30px;padding:2px 10px">+</button>`:''}</span></div>`).join('')}
+<p class="mu">Locked: ${TT.filter(t=>t.lvl>P.lv).map(t=>t.n+' (Lv '+t.lvl+')').join(', ')||'none'}</p></div>
+<div class="pn"><h3>History</h3>${P.hist.map(h=>`<div class="mu">${h.r} vs ${h.o} ${h.s} · ${h.h}</div>`).join('')||'<span class="mu">No matches yet.</span>'}
+<p class="mu">Favorites: ${Object.entries(P.fav).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>TT.find(t=>t.id===k).n+' ×'+v).join(', ')||'none yet'}</p>
+<button data-a="reset">${S.arm?'Click again to erase everything':'Reset campaign'}</button></div></div></div>`}
+function matchUI(){const m=S.m,P=S.pl,O=OPP[m.opp],ch=m.ch&&CH.find(c=>c.id===m.ch),sec=Math.max(0,360-(m.round-1)*15),T=TT.filter(t=>legal(m,'p',t));
+ const dfn=T.filter(t=>t.to==='DEF'||(t.role==='b'&&t.to.endsWith(':o'))),atk=T.filter(t=>!dfn.includes(t)),adv=m.top==='p'?(DOM[m.pos]||0):m.top==='o'?-(DOM[m.pos]||0):0;
+ const chips=l=>l.map(t=>`<button data-a="sug" data-v="${t.id}">${t.n} <span class="mu">${AT[t.at]||''}</span></button>`).join('');
+ return`<div class="pn row sp"><div><b>${belt(P.lv)} belt · Lv ${P.lv}</b><div class="bar xb" style="width:130px"><i style="width:${100*P.xp/need(P.lv)}%"></i></div></div>
+<div class="sc"><span class="y">${m.sc.p}</span> – <span class="r">${m.sc.o}</span></div><div class="mu">${ch?'Turn '+Math.min(m.round,ch.turns)+'/'+ch.turns:'Round '+Math.min(m.round,24)+'/24 · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}</div><button data-a="home">Menu</button></div>
+<div class="g2"><div><div class="pn hold"><div class="mu">${ch?'Challenge: '+ch.n+'. '+ch.g:O.n+' · '+O.s}</div><div class="pos">${POS[m.pos]}</div>${fig(m)}
+<div>${m.top==='p'?'<b class="y">You are on top</b>':m.top==='o'?'<b class="r">Opponent is on top</b>':'Neutral'} · advantage: ${adv>0?'<span class="y">you +'+adv+'</span>':adv<0?'<span class="r">opp +'+-adv+'</span>':'even'}</div>
+<div class="mu">Grips: you ${m.grip.p}/2, opp ${m.grip.o}/2 · momentum: you +${m.mom.p}, opp +${m.mom.o}${m.br&&(m.br.p||m.br.o)?' · posture broken: '+(m.br.p?'you ':'')+(m.br.o?'opp':''):''}</div>${m.sub?`<div class="gd"><b>${m.sub.w==='p'?'Submission locked in: finish it!':'You are caught in a submission: escape now!'}</b></div>`:''}
+<div style="margin-top:8px">You · stamina ${m.st.p}${pen(m,'p')?' (fatigued −'+pen(m,'p')+')':''}${bar(m,'p')}</div><div style="margin-top:6px">${O.n} · stamina ${m.st.o}${bar(m,'o')}</div></div><div id="dz"></div>
+<div class="pn">${m.over?`<h3>${m.over.w==='p'?'Victory':m.over.w==='o'?'Defeat':'Draw'}: ${m.over.how}</h3><div class="row"><button class="pr" data-a="home">Back to menu</button><button data-a="${ch?'train':'opp'}" data-v="${ch?ch.id:m.opp}">Rematch</button></div>`
+ :m.pq&&m.pq.o?`<h3>Read your opponent</h3><div class="mu">${O.n} has already committed to a move this turn. What are they trying to do?</div><div class="chips" style="margin-top:8px">${m.pq.o.map((c,i)=>`<button data-a="pred" data-v="${i}">${c}</button>`).join('')}<button data-a="pred" data-v="-1" class="mu">Skip</button></div>`
+ :`<div class="row"><input id="in" placeholder="Describe your move: “I attempt an arm drag”" autocomplete="off"><button class="pr" data-a="send">Act</button></div>
+<div class="mu" style="margin-top:6px">Write your move in your own words. Casual phrasing and typos are fine; one move per turn.</div>${S.hide?'':`<div class="mu" style="margin:8px 0 4px">Attacks and transitions</div><div class="chips">${chips(atk)}</div><div class="mu" style="margin:8px 0 4px">Defense and escapes</div><div class="chips">${chips(dfn)}</div>`}<div style="margin-top:8px"><button data-a="hint">${S.hide?'Show move hints':'Hide move hints'}</button></div>`}</div></div>
+<div><div class="pn hold"><h3>Coaching</h3>${m.note?`<p class="r">${m.note}</p>`:''}${m.cl.map(c=>`<p style="margin:0 0 6px">${c}</p>`).join('')}${m.xl.length?`<p class="gd">${m.xl.join(' · ')}</p>`:''}</div>
+<div class="pn hold"><h3>Combat log</h3><div class="log">${m.log.slice().reverse().map(l=>`<p>${l}</p>`).join('')||'<span class="mu">Nothing yet.</span>'}</div></div></div></div>`}
+function render(){$('#app').innerHTML=S.scr==='match'&&S.m?matchUI():home();DICE.mount();const i=$('#in');if(i){i.addEventListener('keydown',e=>{if(e.key==='Enter')A.send()});if(S.hide)i.focus()}}
+const A={opp:v=>start(v),train:v=>{const c=CH.find(x=>x.id===v);start(c.o,c)},cont:()=>{S.scr='match';if(S.m&&!S.m.over&&!S.m.cm)startTurn();render()},home:()=>{S.scr='home';render()},
+ sug:v=>play(TT.find(t=>t.id===v)),send:()=>{const i=$('#in'),x=i&&i.value.trim();if(!x)return;const t=parse(x);if(t)play(t,x);else{render();const j=$('#in');if(j){j.value=x;j.focus()}}},
+ bt:v=>{S.pl.bt=v;save();render()},wt:v=>{S.pl.wt=+v;save();render()},hint:()=>{S.hide=!S.hide;save();render()},pred:v=>{const m=S.m,pq=m.pq;m.pq=null;if(+v>=0){if(pq.o[+v]===pq.c){m.pb=1;gain(15,'Fight IQ: you read the intent');m.cl=['Read correct: they are going for "'+pq.c+'". You defend it at +2. Counter idea: '+COUNTER[pq.c]]}else{gain(4,'learning from a missed read');m.cl=['Your read missed. Stay flexible.']}}save();render()},up:k=>{if(S.pl.pts>0){S.pl.a[k]++;S.pl.pts--;save();render()}},
+ reset:()=>{if(!S.arm){S.arm=1}else{S={pl:newPl(),mem:{},m:null,scr:'home'};}save();render()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){if(b.dataset.a!=='reset')S.arm=0;A[b.dataset.a](b.dataset.v)}});
+render();
+</script></body></html>
