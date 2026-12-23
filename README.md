@@ -3,6 +3,8 @@
 A turn-based grappling game, and a learning tool, built on the real network of positions and transitions in
 [GrappleMap](https://github.com/Eelis/GrappleMap): 725 positions and 1,485 transitions, all animated in 3D.
 
+Play it in the browser: https://snoopyjackson.github.io/mat_chess/
+
 - **Fight:** scored like IBJJF. Takedown, sweep and knee on belly 2, guard pass 3, mount and back 4, once you hold the
   position through the opponent's next turn. Near misses give advantages; passive play is penalised.
 - **Learn:** no dice. Look up a guard, move or submission, watch it at any speed and angle, and see its grips, steps,
