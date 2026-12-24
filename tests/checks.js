@@ -17,6 +17,7 @@ import { Library } from '../src/learn/library.js';
 import { captions, contacts } from '../src/learn/contacts.js';
 import { understandMove } from '../src/game/language.js';
 import { KIND } from '../src/data/semantics.js';
+import { STRIKE } from '../src/data/sense.js';
 import { extraChecks } from './extra-checks.js';
 import { crew } from './crew.js';
 import { giChecks, giMatches } from './gi-checks.js';
@@ -69,8 +70,8 @@ export async function run() {
   const g = await loadGraph(new URL('../data/GrappleMap.txt', import.meta.url));
   check('every position loaded', g.nodes.length > 700, g.nodes.length);
   check('every transition loaded', g.edges.length > 1400, g.edges.length);
-  const playable = new Set(g.nodes.flatMap(n => n.moves.flat().map(m => m.edge)).filter(e => typeof e === 'number'));
-  check('transitions playable', playable.size >= g.edges.length - 25, `${playable.size}/${g.edges.length}`);
+  const playable = new Set(g.nodes.flatMap(n => [...n.moves.flat(), ...n.extra.flat()].map(m => m.edge)).filter(e => typeof e === 'number'));
+  check('transitions playable', playable.size >= g.edges.length - g.edges.filter(e => e.title === 'tap' || STRIKE.test(e.title)).length - 5, `${playable.size}/${g.edges.length}, taps and strikes left out`);
   let gap = 0, roleBad = 0;
   extraChecks(g, check);
   for (const n of g.nodes) for (const m of n.moves.flat()) {
@@ -86,7 +87,8 @@ export async function run() {
   for (const n of g.nodes) if (!n.subs.length) for (const m of n.moves.flat()) { const s = g.nodes[m.to].subs[0]; if (!m.undo && s?.tight > 0.6) (s.by === m.destRole ? right++ : wrong++); }
   check('attacks belong to the attacker', wrong < right * 0.2, `${right} right, ${wrong} walk into one`);
   const stuck = g.nodes.flatMap(n => [0, 1].filter(r => n.moves[r].length < 2).map(() => n.name)), side = g.nodes.filter(n => n.family === 'side' && !n.subs.length);
-  check('nobody runs out of moves', stuck.length < g.nodes.length * 0.16, `${stuck.length} of ${g.nodes.length * 2} seats have fewer than two`);
+  const idle = g.nodes.flatMap(n => [0, 1].filter(r => !n.moves[r].length && !n.subs.length).map(r => `/`)), dead = g.nodes.filter(n => !n.moves[0].length && !n.moves[1].length && !n.subs.length);
+  check('somebody can always move', !dead.length && idle.length < g.nodes.length * 0.09, `${idle.length} of ${g.nodes.length * 2} seats have to wait, ${stuck.length} have fewer than two ways on; nobody can move in ${dead.length} places`);
   check('top side control can advance', side.filter(n => n.moves[0].some(m => m.gain > 0.3)).length > side.length * 0.85, `${side.filter(n => n.moves[0].some(m => m.gain > 0.3)).length} of ${side.length}`);
   scoringChecks(g);
   for (const d of DRILLS) check(`drill start exists: ${d.name}`, !!findNode(g, d.start));

@@ -7,17 +7,19 @@ import { alignTo, swapped } from '../src/gi/pose.js';
 import { swapText } from '../src/gi/graph.js';
 import { pack } from '../src/gi/films.js';
 import { router } from './gi-routes.js';
+import { work } from '../src/data/sense.js';
+import { anchor } from './exits.js';
 
 const ODD = /lockdown|alcatraz|k-control|capoeira|truck|twister|chest pass|head drive|octopus|crucif|leg lever|flying|kick-up|ankle pick|x-?pass|aldo|suspended|safe haven/i;
 // Read by eye: here the real routes reach the right place by another technique, so the move is worked out from its two poses instead.
-const OWN = new Set(`standing>closed s, standing>butterfly s, standing>half s, standing>dlr, standing>dlr s, standing>turtle, standing>turtle s, closed>crosschoke, dlrlapel>toreando, worm>toreando, slx>ontop, kneecut>side, triangle>armbar, armbar>triangle, armbar>closed, single>closed, half>halfflat G, half>back, half>xguard, halfflat>mount, halfflat>back, butterfly>halfflat, xguard>slx, xguard>ontop, xguard>halfflat, turtle>northsouth, turtle>half, turtle>standing, turtle>single, toreando>northsouth, side>northsouth, northsouth>side, northsouth>collarsleeve, side>topbar, kob>topbar, mount>topbar, mountchoke>topbar, topbar>turtle, back>turtle`.split(', '));
-const AVOID = { 'closed>mount': /pendulum|hip bump/, 'turtle>back': /plant feet/ };
+const OWN = new Set(`standing>closed s, standing>butterfly s, standing>half s, standing>dlr, standing>dlr s, standing>turtle, standing>turtle s, closed>crosschoke, dlrlapel>toreando, worm>toreando, slx>ontop, kneecut>side, triangle>armbar, armbar>triangle, armbar>closed, single>closed, half>halfflat G, half>back, half>xguard, halfflat>mount, halfflat>back, butterfly>halfflat, xguard>slx, xguard>ontop, xguard>halfflat, turtle>northsouth, turtle>half, turtle>standing, turtle>single, toreando>northsouth, side>northsouth, northsouth>side, northsouth>collarsleeve, side>topbar, kob>topbar, mount>topbar, mountchoke>topbar, topbar>turtle, back>turtle, kimuratop>topbar, kneeshield>side, fifty>toreando, doubleunder>closed`.split(', '));
+const AVOID = { 'Scissor sweep': /pendulum|hip bump/, 'Hip bump sweep': /^(?!.*hip bump)/, 'turtle>back': /plant feet/ };
 export const own = (m, swap) => [`${m.from}>${m.to}`, `${m.from}>${m.to} ${m.by}`].some(k => OWN.has(k + (swap ? ' s' : '')));
 export async function jobs(graph, gi, ms = 9000, want = () => true) {
   const way = router(graph), list = [];
   for (const m of gi.moves.filter(want)) for (const swap of m.from === 'standing' ? [false, true] : [false]) {
     const A = gi.position(m.from), B = gi.position(m.to), a = swap ? swapped(A.frame) : A.frame, target = m.flip ? swapped(B.frame) : B.frame, after = m.flip ? B.grips.map(swapText) : B.grips, keep = m.clip ? m.clip.hold : A.grips.filter(g => after.includes(g) && !/tail/.test(g));
-    let routes = []; if (!m.clip && !own(m, swap) && A.seed !== B.seed) { routes = way(m, { max: 11, count: 8, most: 7, swap: swap ? 1 : 0 }).filter(r => !ODD.test(r.words) && !AVOID[`${m.from}>${m.to}`]?.test(r.words)).slice(0, 3).map(r => ({ words: r.words, cost: r.cost, steps: r.steps, frames: r.frames })); }
+    let routes = []; if (!m.clip && !own(m, swap) && A.seed !== B.seed && typeof A.seed === 'number' && typeof B.seed === 'number') { routes = way(m, { max: 11, count: m.name === 'Hip bump sweep' ? 60 : 8, most: 7, swap: swap ? 1 : 0 }).filter(r => (!ODD.test(r.words) || (m.name === 'Out the back door' && /chest pass/.test(r.words))) && !(AVOID[m.name] || AVOID[`${m.from}>${m.to}`])?.test(r.words)).slice(0, 3).map(r => ({ words: r.words, cost: r.cost, steps: r.steps, frames: r.frames })); }
     list.push({ id: m.id, swap, a, target, keep, clip: !!m.clip, routes, direct: gi.make(m.id, swap), ms });
   }
   return list;
@@ -39,3 +41,9 @@ export function guided(gi, id, frames, name) {
 export const chain = (...lists) => lists.reduce((x, y) => { const t = alignTo(y[0], x[x.length - 1]); return [...x, ...y.slice(1).map(f => applyTransform(t, f))]; });
 /** The films as they are saved now, to polish some and save them all again. */
 export const current = gi => Object.keys(gi.saved).map(k => { const id = parseInt(k, 10), swap = k.endsWith('s'), f = gi.film(id, swap); return { id, swap, name: gi.saved[k].free ? '(free)' : '', frames: f.frames, keep: f.keep, align: f.align, letGo: f.letGo }; });
+/** The one lying there stays put and the one doing the move goes round: films drift the other way because poses are laid over each other by their middle. */
+export const grounded = (made, gi) => made.map(d => {
+  const p = (gi.moves[d.id].by === 'G' ? 1 : 0) ^ (d.swap ? 1 : 0), was = work(d.frames, p).share; if (was >= 0.5) return d;
+  const { target } = gi.ends(d.id, d.swap), frames = anchor(d.frames, 1 - p); if (work(frames, p).share < was + 0.04) return d;
+  const align = alignTo(target, frames[frames.length - 1]); return { ...d, frames, align };
+});

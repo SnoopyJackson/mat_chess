@@ -74,9 +74,9 @@ export const SITUATIONS = [
   /* ---------- purple ---------- */
   s('armbargrip', 2, ['spiderweb w/ arms locked and leg control', 0], 'Your armbar is stalled: they clasp their hands to defend.',
     ['Break the grip by attacking one wrist or forearm at an angle', 'The grip opens at its weakest point and the arm straightens.', 'Extend arm'],
-    [['Yank with your arms only', 'Their two arms are stronger than your two. Your legs loosen and they work out.', 'Adjust the guard', 'Escape'],
-      ['Let both legs go slack', 'Your legs were holding them down. They come up on top of you.', 'Adjust the guard', 'Escape'],
-      ['Release and lie flat', 'You lose the arm and the position together.', 'Release leg', 'Escape']],
+    [['Yank with your arms only', 'Their two arms are stronger than your two. Your legs loosen and they work out.', 'Release leg'],
+      ['Let both legs go slack', 'Your legs were holding them down. They come up on top of you.', 'Release leg'],
+      ['Release and lie flat', 'You lose the arm and the position together.', 'Release leg']],
     'Use your whole body against one weak point of the grip, with control.'),
   s('trianglesquare', 2, ['locked triangle', 1], 'Your triangle is locked but loose, and they are square to you.',
     ['Cut an angle by hooking their leg and turning across them', 'Your calf now lies straight across the neck and the space is gone.', 'Rotate', 'Threaten the finish'],

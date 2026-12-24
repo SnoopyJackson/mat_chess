@@ -143,4 +143,60 @@ export const POSITIONS = {
     name: 'Armbar from the top', group: 'Finishes', seed: 364, sure: 0, finish: 'T',
     grips: ['T.L>G.sleeveR', 'T.R>G.elbowR'], apart: [['G.RShoulder', 'G.RWrist', .5]],
   },
+  bow: {
+    name: 'Bow and arrow choke', group: 'Finishes', seed: 'bow', sure: 2, finish: 'G',
+    grips: ['G.R>T.collarL', 'G.L>T.kneeL'],
+  },
+  rnc: {
+    name: 'Rear naked choke in the gi', group: 'Finishes', seed: 5, swap: true, sure: 0, finish: 'G',
+    grips: [],
+  },
+  clock: {
+    name: 'Clock choke', group: 'Finishes', seed: 'clock', sure: 3, finish: 'T',
+    grips: ['T.L>G.collarR', 'T.R>G.sleeveR'],
+  },
+  loop: {
+    name: 'Loop choke', group: 'Finishes', seed: 'loop', sure: 2, finish: 'G',
+    grips: ['G.R>T.collarR'], near: [['G.LHand', 'G.RWrist', .09]],
+  },
+  baseball: {
+    name: 'Baseball bat choke', group: 'Finishes', seed: 'baseball', sure: 1, finish: 'T',
+    grips: ['T.L>G.collarR', 'T.R>G.collarL'],
+  },
+  papercutter: {
+    name: 'Paper cutter choke', group: 'Finishes', seed: 'papercutter', sure: 2, finish: 'T',
+    grips: ['T.R>G.nape', 'T.L>G.collarL'],
+  },
+  kimura: {
+    name: 'Kimura from the guard', group: 'Finishes', seed: 4, sure: 0, finish: 'G',
+    grips: ['G.L>T.sleeveR'], near: [['G.RHand', 'G.LWrist', .075]],
+  },
+  kimuratop: {
+    name: 'Kimura from side control', group: 'Finishes', seed: 256, sure: 0, finish: 'T',
+    grips: ['T.R>G.sleeveL'], near: [['T.LHand', 'T.RWrist', .1]],
+  },
+  kneeshield: {
+    name: 'Knee shield: collar and sleeve', group: 'Half guard', seed: 195, sure: 0,
+    grips: ['G.R>T.collarR', 'G.L>T.sleeveR'],
+  },
+  deephalf: {
+    name: 'Deep half guard: trousers and belt', group: 'Half guard', seed: 177, sure: 0,
+    grips: ['G.L>T.kneeR', 'G.R>T.beltR'],
+  },
+  shins: {
+    name: 'Shin on shin: trousers and sleeve', group: 'Open guard', seed: 435, sure: 0,
+    grips: ['G.R>T.kneeL', 'G.L>T.sleeveR'],
+  },
+  fifty: {
+    name: '50/50 guard in the gi', group: 'Open guard', seed: 598, swap: true, sure: 0,
+    grips: ['G.R>T.sleeveL', 'T.R>G.lapelL'],
+  },
+  overunder: {
+    name: 'Over-under pass: belt and trouser knee', group: 'Passing', seed: 187, sure: 0,
+    grips: ['T.R>G.beltL', 'T.L>G.kneeR'],
+  },
+  doubleunder: {
+    name: 'Double under pass: both sides of the belt', group: 'Passing', seed: 576, sure: 0,
+    grips: ['T.L>G.beltR', 'T.R>G.beltL'],
+  },
 };

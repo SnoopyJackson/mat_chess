@@ -17,13 +17,13 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
 - **Learn:** no dice. Look up a guard, move or submission, watch it at any speed and angle, and see its grips, steps,
   follow-ups and counters. Your own notes stay in this browser.
   Every topic explains when to use it, each step and why, common problems, and a drill.
-- **Library:** more than 300 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
+- **Library:** more than 400 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
   points, for no-gi and gi. Search or filter them; a card opens its page in Learn or Gi, and Back returns to the same place.
 - **Game plans:** in Learn, build your own tree of "my move, if they do this, my answer". Play it in 3D, spar from its
   start, and see its moves marked during matches. Saved in this browser.
 - **Gi matches:** under Fight, set Wear to Gi, then choose an opponent. Same dice and IBJJF points on the gi graph, starting from
-  collar and sleeve grips, with three throws, collar chokes, a triangle and an armbar. Progress in the gi is counted apart.
-- **Gi mode (first version, for review):** a separate graph of 33 positions and 154 moves with a kimono: collar-sleeve, spider,
+  collar and sleeve grips, with ten throws, collar chokes such as bow and arrow, clock and loop, kimuras, a triangle and an armbar. Progress in the gi is counted apart.
+- **Gi mode (first version, for review):** a separate graph of 47 positions and 217 moves with a kimono: collar-sleeve, spider,
   lasso, De La Riva, lapel and worm guard, passes and pins. Every grip is named and explained. You can mark a pose as right or
   wrong, drag its joints to correct it, and download your review. No coach has checked the poses yet.
 - **Music and sound:** four original synth tracks, sound effects, or your own audio files. The Music button is on every screen.
@@ -80,6 +80,11 @@ Opponents live in `src/game/opponents.js`, their look in `src/render/kits.js` an
 The opponents marked `real` are real athletes, included as an unofficial tribute: styles are simplified, weights approximate
 and kits invented. They have not approved or taken part in this. Get permission before publishing or selling it.
 
+A gi position with a name as its `seed` starts from `src/gi/seeds.js`, made by `tests/gi-seeds.js`. `await (await import('/tests/bench.js')).open(app)` in the console
+loads all these tools without touching saved progress.
+
+`src/data/sense.js` measures who does the work in a movement. It decides whose move it is and whether it can be played backwards: a throw or a sweep cannot.
+
 Game plans store GrappleMap position numbers, so they may not survive swapping in a newer `GrappleMap.txt`.
 
 `Mat Chess_ BJJ RPG.html` is the original single-file version, kept for reference.
@@ -88,15 +93,16 @@ GrappleMap's data is in the public domain (see `data/GrappleMap-LICENSE.txt`).
 
 ## Moves beyond GrappleMap
 
-`src/data/basics.js` adds everyday no-gi techniques that GrappleMap does not connect (guard pulls, stand-ups, guard changes). They are explained under "Added techniques" below. Each position shows its best moves; the rest are in `node.extra`, reached by search or "Show more". `src/game/reach.js` finds positions several moves away. All of these additions, and the 11 newest gi positions, have not been checked by a coach.
+`src/data/basics.js` adds everyday no-gi techniques that GrappleMap does not connect (guard pulls, stand-ups, guard changes). They are explained under "Added techniques" below. Each position shows its best moves; the rest are in `node.extra`, reached by search or "Show more". `src/game/reach.js` finds positions several moves away. All of these additions, and the 25 newest gi positions, have not been checked by a coach.
 
 ## Added positions
 
-`data/MatChess.txt` holds twelve positions GrappleMap does not have, with the movements in and out of them: americana (side control and mount),
+`data/MatChess.txt` holds fourteen positions GrappleMap does not have, with the movements in and out of them: americana (side control and mount),
 Ezekiel choke, body triangle, rear naked choke with body triangle, straight ankle lock, Peruvian necktie, buggy choke, K-guard, matrix,
-kiss of the dragon and gift wrap. `tests/finishes.js` makes the file:
+kiss of the dragon, gift wrap, false reap and backside 50/50. It also holds four throws (harai goshi, tai otoshi, tomoe nage, sumi gaeshi) and about
+seventy ways on from places where a player had too little to do. `tests/finishes.js` makes the positions and the ways in and out:
 each pose is a GrappleMap position plus a list of what is different, solved so bones keep their length and nothing overlaps. To make it again, from the console:
-`await polish(graph); write(graph)`, then save the text. The file is read last, so GrappleMap's own numbers stay the same. No coach has checked these poses.
+`await polish(graph); write(graph)`. That text has the positions and their own moves only, so add the changed entries to the file by hand instead of replacing it. `tests/throws.js` makes the throws and `tests/exits.js` finds ways on. New positions go after the last position and new moves at the end, or saved game plans point to the wrong place. The file is read last, so GrappleMap's own numbers stay the same. No coach has checked these poses.
 
 `src/data/aliases.js` lists other names for the same technique (saddle for honey hole, mat return for broomstick), used by every search.
 

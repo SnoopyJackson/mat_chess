@@ -16,8 +16,11 @@ const FACTS = {
   single: ['shot', .8], half: ['half', -.2], halfflat: ['half', .9], butterfly: ['butterfly', -.5], xguard: ['open', -1.8], rdlr: ['open', -1.2], omoplata: ['open', -2.4, ['Omoplata', 'G', 'arm', .55]],
   turtle: ['turtle', 1.6], northsouth: ['north', 2.4], legdrag: ['open', 1.7], topbar: ['mount', 3.9, ['Armbar', 'T', 'arm', .65]],
   side: ['side', 2.4], kob: ['knee', 2.8], mount: ['mount', 3.4], mountchoke: ['mount', 3.9, ['Cross collar choke', 'T', 'choke', .7]],
+  bow: ['back', -4.1, ['Bow and arrow choke', 'G', 'choke', .8]], rnc: ['back', -4, ['Rear naked choke', 'G', 'choke', .75]], clock: ['turtle', 2.7, ['Clock choke', 'T', 'choke', .65]], loop: ['butterfly', -2, ['Loop choke', 'G', 'choke', .6]],
+  baseball: ['side', 3.2, ['Baseball bat choke', 'T', 'choke', .65]], papercutter: ['side', 3.2, ['Paper cutter choke', 'T', 'choke', .65]], kimura: ['closed', -2, ['Kimura', 'G', 'arm', .6]], kimuratop: ['side', 3.2, ['Kimura', 'T', 'arm', .6]],
+  kneeshield: ['half', -.5], deephalf: ['half', -.9], shins: ['open', -.9], fifty: ['open', -.6], overunder: ['open', 1.3], doubleunder: ['open', 1.4],
 };
-const ZONE = { side: ['side', 0], northsouth: ['side', 0], kob: ['knee', 0], mount: ['mount', 0], mountchoke: ['mount', 0], back: ['back', 1] };
+const ZONE = { side: ['side', 0], northsouth: ['side', 0], kob: ['knee', 0], mount: ['mount', 0], mountchoke: ['mount', 0], back: ['back', 1], bow: ['back', 1], rnc: ['back', 1], baseball: ['side', 0], papercutter: ['side', 0], kimuratop: ['side', 0] };
 const NAMES = { ontop: 'Standing over a seated guard' }, TOP_IS_G = new Set(['ontop']), HARD = { takedown: 2, back: 2, sweep: -1, escape: -2, attack: 1 }, EFFORT = { takedown: 1.9, sweep: 1.5, pass: 1.3, attack: 1.1, back: 1.4, escape: 1.3, control: 0.8, guard: 0.6, standup: 1 };
 const SWAP = { ...identity(), swap: 1 }, GUARD = new Set(['closed', 'open', 'butterfly', 'half']);
 

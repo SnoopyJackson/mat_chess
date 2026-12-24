@@ -14,8 +14,8 @@ const ORDER = {
   concept: [...new Set(CONCEPTS.map(c => c.group))],
 };
 const TAKES = new Set(['matrix', 'kissdragon']); // back takes, listed with the back in Learn
-const STILL = new Set(['Guards', 'Top control', 'Back and turtle']), CAT = { matrix: 'Back takes', kissdragon: 'Back takes', pull: 'Guard pulls and guard work', legs: 'Leg entanglements', escturtle: 'Escapes' };
-const GI_GROUP = { standing: 'Standing', single: 'Standing', side: 'Top control', kob: 'Top control', mount: 'Top control', northsouth: 'Top control', ontop: 'Top control', toreando: 'Top control', kneecut: 'Top control', legdrag: 'Top control', back: 'Back and turtle', turtle: 'Back and turtle', crosschoke: 'Holding a submission', mountchoke: 'Holding a submission', triangle: 'Holding a submission', armbar: 'Holding a submission', topbar: 'Holding a submission', omoplata: 'Holding a submission' };
+const STILL = new Set(['Guards', 'Top control', 'Back and turtle']), CAT = { matrix: 'Back takes', kissdragon: 'Back takes', pull: 'Guard pulls and guard work', legs: 'Leg entanglements', falsereap: 'Leg entanglements', backside: 'Leg entanglements', escturtle: 'Escapes' };
+const GI_GROUP = { standing: 'Standing', single: 'Standing', side: 'Top control', kob: 'Top control', mount: 'Top control', northsouth: 'Top control', ontop: 'Top control', toreando: 'Top control', kneecut: 'Top control', legdrag: 'Top control', back: 'Back and turtle', turtle: 'Back and turtle', crosschoke: 'Holding a submission', mountchoke: 'Holding a submission', triangle: 'Holding a submission', armbar: 'Holding a submission', topbar: 'Holding a submission', omoplata: 'Holding a submission', bow: 'Holding a submission', rnc: 'Holding a submission', clock: 'Holding a submission', loop: 'Holding a submission', baseball: 'Holding a submission', papercutter: 'Holding a submission', kimura: 'Holding a submission', kimuratop: 'Holding a submission', overunder: 'Top control', doubleunder: 'Top control' };
 const GI_KIND = { takedown: 'Takedowns', guard: 'Guard pulls and guard work', sweep: 'Sweeps', pass: 'Passing', control: 'Control', back: 'Back takes', attack: 'Submissions', escape: 'Escapes', standup: 'Escapes' };
 
 // id, group, name on the card, one line, GrappleMap position, your role in it (0 top, 1 bottom)
@@ -59,6 +59,10 @@ const DEEDS = [
   ['duck', 'Takedowns', 'Duck under', 'Lift the arm and pass your head beneath it to the back.', 'Duck under', 'Two-on-one to chest'],
   ['osoto', 'Takedowns', 'Osoto gari', 'Reap the leg they are standing on, from the outside.', 'Osoto gari (outside trip)', 'Standing with wrist control'],
   ['seoi', 'Takedowns', 'Drop seoi-nage', 'Turn in under the arm, drop, and pull them over your back.', 'Drop seoi-nage', 'Standing over and under'],
+  ['harai', 'Takedowns', 'Harai goshi', 'Turn in like a hip throw and sweep both thighs away with a straight leg.', 'Harai goshi', 'Weak double unders'],
+  ['taiotoshi', 'Takedowns', 'Tai otoshi', 'Stretch a leg low across their shins and pull them over it.', 'Tai otoshi', 'Weak double unders'],
+  ['tomoe', 'Takedowns', 'Tomoe nage', 'Sit under them, foot on the belly, and throw them over your head.', 'Tomoe nage', 'Weak double unders'],
+  ['sumi', 'Takedowns', 'Sumi gaeshi', 'Fall back with a hook inside the thigh and lift them over your shoulder.', 'Sumi gaeshi', 'Weak double unders'],
   ['inside', 'Takedowns', 'Inside trip', 'From the clinch, hook a leg from the inside and drive.', 'Inside trip', 'Standing over and under'],
   ['footpick', 'Takedowns', 'Foot hook ankle pick', 'Hook one foot and pick up the ankle beside it.', 'Foot hook ankle pick', 'Standing collar-tie'],
   ['imanari', 'Takedowns', 'Imanari roll', 'Roll under them straight into a leg entanglement.', 'Imanari roll', 'Symmetric staggered'],
@@ -104,7 +108,7 @@ export function shelf(learn, arena, example) {
   for (const [id, group, name, line, at, role] of HOLDS) { const n = node(at); if (n) add({ id: 'x:' + id, kind: 'position', group, name, line, wear: 'nogi', page: { screen: 'learn', type: 'position', id: n.id, role }, show: { node: n, role }, more: at }); }
   for (const [id, group, name, line, what, from, role] of DEEDS) {
     if (!from) { const n = node(what); if (n) add({ id: 'x:' + id, kind: 'technique', group, name, line, wear: 'nogi', page: { screen: 'learn', type: 'position', id: n.id, role }, show: { node: n, role }, more: what }); continue; }
-    const x = learn.moves.find(m => m.move.name === what && m.from.name.startsWith(from)); if (x) add({ id: 'x:' + id, kind: 'technique', group, name, line, wear: 'nogi', page: { screen: 'learn', type: 'move', id: x.key }, show: { move: x.move }, more: `${what} ${x.from.name} ${x.to.name}` });
+    const fits = m => m.move.name === what && m.from.name.startsWith(from), x = learn.moves.find(fits) || [...learn.byId.values()].find(fits); if (x) add({ id: 'x:' + id, kind: 'technique', group, name, line, wear: 'nogi', page: { screen: 'learn', type: 'move', id: x.key }, show: { move: x.move }, more: `${what} ${x.from.name} ${x.to.name}` });
   }
   for (const key of Object.keys(POSITIONS)) { const p = POSITIONS[key], [name, rest] = p.name.split(': '); add({ id: 'g:' + key, kind: 'position', group: GI_GROUP[key] || 'Guards', name, line: rest ? rest[0].toUpperCase() + rest.slice(1) + '.' : p.finish ? 'A finish. Every grip is named.' : 'Every grip is named and explained.', wear: 'gi', page: { screen: 'gi', type: 'position', key }, show: { key }, more: `${p.name} ${p.group}` }); }
   for (const n of arena.nodes) for (const m of n.moves.flat()) if (!m.gi.other) { const g = arena.gi.moves[m.gi.id]; add({ id: 'm:' + g.id, kind: 'technique', group: GI_KIND[m.kind], name: g.name, line: `${POSITIONS[g.from].name} → ${POSITIONS[g.to].name}`, wear: 'gi', page: { screen: 'gi', type: 'move', id: g.id }, show: { film: g.id, end: m.kind === 'attack' }, more: g.steps.join(' ') }); }

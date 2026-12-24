@@ -3,7 +3,8 @@
 import { REACH, at, behind, chest, effort, trails } from './anatomy.js';
 import { basics } from './basics.js';
 import { LINKED, enrich, glideEdge } from './flow.js';
-import { J } from './grapplemap.js';
+import { J, applyTransform } from './grapplemap.js';
+import { STRIKE, adjusts, drives, takesBack, work } from './sense.js';
 import { nameMoves, namePositions } from './names.js';
 
 /* ---------- position families ---------- */
@@ -33,7 +34,7 @@ const FAMILY_RULES = [
   ['knee', /knee_on_belly|knee on belly|\bkob\b/],
   ['mount', /(^| )(mount|three_quarter_mount|s_mount)( |$)|mounted (triangle|arm)|3\/4 mount|¾ mount/],
   ['north', /north_south|north\/south|north south/],
-  ['legs', /\bashi( |$)|50_50|50\/50|heel_hook|knee_bar|toehold|honey hole|knee bar|calf crank|\bmatrix\b|leg knot|knee knot/],
+  ['legs', /\bashi( |$)|50_50|50\/50|heel_hook|knee_bar|toehold|honey hole|knee bar|calf crank|\bmatrix\b|false_reap|leg knot|knee knot/],
   ['half', /half_guard|quarter_guard|lockdown|deep_half|z_guard|knee_shield|dogfight|three_quarter_guard|half guard|¼|electric chair/],
   ['rubber', /rubber_guard|omoplata|monoplata|new york|chill dog|jiu-claw|mission control/],
   ['closed', /closed_guard|clamp guard/],
@@ -154,6 +155,8 @@ function whoPulls(nodes, edges) {
 }
 /** A sprawl answers a shot, so it belongs to whoever ends up on top of it, not to the one shooting. */
 function whoSprawls(nodes, edges) { for (const e of edges) if (/^sprawl/i.test(e.title) && nodes[e.from].family === 'shot' && nodes[e.to].family === 'turtle') e.actor = e.toT.swap; }
+/** Some titles say it: "bottom goes for single". */
+function whoIsNamed(nodes, edges) { for (const e of edges) { const m = /^(top|bottom)\s+(?!lock|half|gogo)/i.exec(e.title); if (e.actor < 0 && m) e.actor = /top/i.test(m[1]) ? 0 : 1; } }
 const upright = f => f === 'standing' || f === 'shot';
 /**
  * Everyday techniques GrappleMap lacks here (see basics.js). A few that open something new join the
@@ -177,13 +180,19 @@ function lonely({ nodes, edges }) {
   const mine = (n, r) => (r ? -1 : 1) * n.hold;
   for (const n of nodes) for (const role of [0, 1]) {
     const own = n.moves[role]; if (own.length > 1) continue; const kept = n.extra[role].sort((a, b) => b.gain - a.gain); while (kept.length && own.length < 2) own.push(kept.shift()); if (own.length > 1) continue;
-    const near = LINKED.filter(l => l[0] === n.id).map(l => nodes[l[1]]).filter(t => !own.some(m => m.to === t.id) && t.subs.every(s => s.by !== role || n.subs.some(x => x.name === s.name))).sort((a, b) => mine(b, role) - mine(a, role)).slice(0, 2 - own.length);
+    const near = LINKED.filter(l => l[0] === n.id).map(l => nodes[l[1]]).filter(t => adjusts(n.frame, applyTransform(glideEdge(n, t).toT, t.frame), role, role && PINS.has(n.family)) && !own.some(m => m.to === t.id) && t.subs.every(s => s.by !== role || n.subs.some(x => x.name === s.name))).sort((a, b) => mine(b, role) - mine(a, role)).slice(0, 2 - own.length);
     for (const t of near) { const edge = glideEdge(n, t); n.moves[role].push({ id: edge.id, links: [{ via: edge, reverse: false }], edge: edge.id, name: t.vague || t.family === n.family ? 'Adjust your angle' : `Slide to ${FAMILY[t.family].name.toLowerCase()}`, kind: role ? 'guard' : 'control', shift: true, undo: false, gain: mine(t, role) - mine(n, role), from: n.id, to: t.id, role, destRole: role, effort: 0.3, steps: 4 }); }
     if (own.length) continue;
     for (const l of n.links) {
-      const e = edges[l.edge], t = nodes[l.reverse ? e.from : e.to], [a, b] = l.reverse ? [e.toT, e.fromT] : [e.fromT, e.toT], destRole = role ^ a.swap ^ b.swap; if (e.title === 'tap' || t === n || t.subs.some(s => s.by !== destRole) || upright(n.family) !== upright(t.family) || (l.reverse && !e.twoWay && /throw|sweep|lever|roll|trip|takedown|finish/i.test(e.title))) continue;
+      const e = edges[l.edge], t = nodes[l.reverse ? e.from : e.to], [a, b] = l.reverse ? [e.toT, e.fromT] : [e.fromT, e.toT], destRole = role ^ a.swap ^ b.swap; if (e.title === 'tap' || t === n || (l.reverse && !e.twoWay ? !takesBack(e, role ^ a.swap) : e.actor >= 0 ? (role ^ a.swap) !== e.actor : !drives(e, role ^ a.swap)) || t.subs.some(s => s.by !== destRole) || upright(n.family) !== upright(t.family) || (l.reverse && !e.twoWay && /throw|sweep|lever|roll|trip|takedown|finish/i.test(e.title))) continue;
       n.moves[role].push({ id: `${e.id}${l.reverse ? 'r' : ''}`, links: [l], edge: e.id, name: l.reverse ? `Undo: ${e.title.toLowerCase()}` : VAGUE.test(e.title) ? 'Adjust your angle' : cap(e.title), kind: role ? 'guard' : 'control', undo: l.reverse, gain: mine(t, destRole) - mine(n, role), from: n.id, to: t.id, role, destRole, effort: effort(e.frames, role ^ a.swap), steps: e.frames.length - 1 }); break;
     }
+  }
+  // A place with a single way in and nothing after it: whoever does more of the work can go back the way they came.
+  for (const n of nodes) {
+    if (n.moves[0].length || n.moves[1].length || n.subs.length) continue;
+    const ways = n.links.map(l => { const e = edges[l.edge], t = nodes[l.reverse ? e.from : e.to], [a, b] = l.reverse ? [e.toT, e.fromT] : [e.fromT, e.toT], role = work(e.frames, a.swap).share >= 0.5 ? 0 : 1; return { l, e, t, role, destRole: role ^ a.swap ^ b.swap, side: role ^ a.swap }; }).filter(w => w.t !== n && w.e.title !== 'tap');
+    for (const { l, e, t, role, destRole, side } of ways.slice(0, 1)) n.moves[role].push({ id: `${e.id}${l.reverse ? 'r' : ''}`, links: [l], edge: e.id, name: 'Step back and reset', kind: 'grip', undo: l.reverse, gain: mine(t, destRole) - mine(n, role), from: n.id, to: t.id, role, destRole, effort: effort(e.frames, side), steps: e.frames.length - 1 });
   }
 }
 
@@ -202,7 +211,7 @@ export function understand(graph) {
     if (best) n.family = best[0];
   }
 
-  whoPulls(nodes, edges); whoSprawls(nodes, edges);
+  whoPulls(nodes, edges); whoSprawls(nodes, edges); whoIsNamed(nodes, edges);
   // For each position, how many more entries player 0 drives than player 1 (escapes do not count).
   const votes = nodes.map(() => 0);
   for (const e of edges) if (e.actor >= 0 && !/escape|tap/i.test(e.title)) votes[e.to] += ((e.actor ^ e.toT.swap) ? -1 : 1) * (/^(knee ?bar|toe hold|heel hook)$/i.test(e.title) ? 2 : 1); // whoever goes for the leg lock has it
@@ -237,11 +246,12 @@ export function understand(graph) {
     for (const role of [0, 1]) {
       const inEdge = role ^ startT.swap, destRole = inEdge ^ endT.swap;
       const undo = l.reverse && !e.twoWay;
+      if (STRIKE.test(e.title) || (undo && !takesBack(e, inEdge))) continue;
       // Forward: whoever GrappleMap says drives it. Undoing a move belongs to the player it was done to.
       if (e.actor >= 0 && (undo ? inEdge === e.actor : inEdge !== e.actor)) continue;
       const mine = (node, r) => (r ? -1 : 1) * node.hold;
       const gain = mine(dest, destRole) - mine(n, role);
-      if (e.actor < 0 && gain < -0.5) continue; // unattributed moves belong to whoever they help
+      if (e.actor < 0 && !undo && (gain < -0.5 || (gain < 0.8 && !drives(e, inEdge)))) continue; // unattributed moves belong to whoever they help (a throw moves the one who falls), or else to whoever does the work
       const kind = classify(e, e.title, destRole, mine(n, role) < -1, n.family, dest.family, dest, gain, role === 1 && destRole === 0);
       const clean = cap(e.title.replace(/\s*\(wip\)/, '').replace(/\(un\)/, '').replace(/^(top|bottom) /i, ''));
       const name = undo ? (VAGUE.test(e.title) ? `Reset to ${FAMILY[dest.family].name.toLowerCase()}` : `Undo: ${clean.toLowerCase()}`) : VAGUE.test(e.title) ? VERB[kind] : clean;

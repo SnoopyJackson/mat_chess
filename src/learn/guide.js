@@ -479,6 +479,21 @@ Object.assign(GUIDE, {
     ['Hold the hips, put in the second hook and climb', 'You are behind them now. Hold the upper body before you let the legs go.'],
   ], [['They turn and face you', 'You let the hook go too early. Keep it until you hold their waist.'], ['They sit on your legs', 'Move your hips further out, behind them, before you chop the knee.']],
   'Partner kneels on the hooked leg. Hook, lay the second leg over it, hold the hips. No force on the knee.', 'The hook squeezes the back of the knee. Close it slowly, and tap early.'),
+  falsereap: g('They stand in your reverse De La Riva or stand up out of your K-guard.', [
+    ['Hug the near calf and hold the heel', 'If the foot can step away, nothing else works.'],
+    ['Hook your inside foot behind the thigh', 'It lifts the leg and keeps the space between you.'],
+    ['Lay your outside leg over the front of their hips', 'It stops them from turning to face you.'],
+    ['Roll onto your shoulders with your head under them', 'You turn round their leg, so you arrive behind it.'],
+    ['Follow their hips when they fall forward', 'Their hands go to the mat: close your legs for the backside 50/50, or go on to the back.'],
+  ], [['They step out backward', 'Your arms were too low or too loose. Hug the leg above the heel first.'], ['You are stuck on your neck', 'Move your hips closer before you turn, and roll on the shoulders.']],
+  'Partner stands still. Hold, hook, leg over, roll under, and come back. Slowly, five times each side.', 'The top leg only rests on the hip. If the partner\'s knee is pushed inward, open your legs at once.'),
+  backside: g('They fall onto their hands with one leg between yours, facing away.', [
+    ['Pull the foot to your chest', 'The leg is now longer than their reach.'],
+    ['Put one leg over the thigh and lock it with the other knee', 'The lock holds the knee line. Without it they simply pull the leg out.'],
+    ['Pinch your knees and bring your hips up to theirs', 'Space behind the knee is their way out.'],
+    ['Control the heel, or let them hide it', 'If the heel is hidden, the back is open: change to the matrix.'],
+  ], [['They turn and face you', 'Your knees were open. Close them before you use your hands.'], ['They crawl away and pull you', 'Hold the hips to yours and follow, sitting up.']],
+  'Only the position: ten seconds of holding while the partner crawls and turns. No heel hook.', 'Heel hooks hurt the knee before you feel pain. Practice the finish only with a coach, and tap early.'),
   kissdragon: g('You are in reverse De La Riva and they stand with their weight coming toward you.', [
     ['Hold the far ankle and keep your hook in', 'The ankle stops them from stepping over you.'],
     ['Bring your hips close, under theirs', 'From far away you end up in front of them, not behind.'],

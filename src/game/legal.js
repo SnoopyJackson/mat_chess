@@ -9,7 +9,7 @@ const FINISH = {
 const MOVES = [
   [/flying scissor|scissor takedown/i, () => NEVER], [/roundhouse|strike/i, () => NEVER],
   [/jump(s|ing)? guard|guard jump|flying triangle|flying armbar/i, () => 1], // 2027: disqualification for white belts
-  [/honey hole|heel hook/i, gi => (gi ? NEVER : BROWN)], // reaps the knee
+  [/honey hole|heel hook|false reap|backside 50\/50/i, gi => (gi ? NEVER : BROWN)], // reaps the knee
 ];
 export const BELT_NAMES = ['white', 'blue', 'purple', 'brown', 'black'];
 

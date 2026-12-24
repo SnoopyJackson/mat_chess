@@ -7,6 +7,7 @@ import { FRAME, applyTransform, compose, identity, invert } from './grapplemap.j
 import { filmEdge } from './films.js';
 import { LINKS } from './ways.js';
 import { effort } from './anatomy.js';
+import { adjusts } from './sense.js';
 
 const MIRROR = { ...identity(), a: -1 }, SWAP = { ...identity(), swap: 1 };
 const CLOSE = 0.21, REACH = 0.72; // metres: average joint distance, and the furthest any joint may move
@@ -54,7 +55,9 @@ export function enrich(nodes, familyName) {
     if ((a.family !== b.family && !(PINNED.has(a.family) && PINNED.has(b.family)))) continue;
     if (b.subs.length && !b.subs.every(s => a.subs.some(x => x.name === s.name && x.by === s.by))) continue; // no sliding into a finish
     const p = fit(b.frame, a.frame), q = fit(applyTransform(MIRROR, b.frame), a.frame), best = p.mean <= q.mean ? p : q;
-    if (best.mean < FAR && best.max < STRETCH) shifts[i].push({ to: b, mean: best.mean, close: best.mean < CLOSE && best.max < REACH, t: best === p ? p.t : compose(q.t, MIRROR) });
+    if (best.mean >= FAR || best.max >= STRETCH) continue;
+    const t = best === p ? p.t : compose(q.t, MIRROR), end = applyTransform(t, b.frame);
+    shifts[i].push({ to: b, mean: best.mean, close: best.mean < CLOSE && best.max < REACH, t, can: [0, 1].map(r => adjusts(a.frame, end, r, r && PINNED.has(a.family))) });
   }
   const asMove = (n, s, role) => {
     const edge = glideEdge(n, s.to), gain = mine(s.to, role) - mine(n, role);
@@ -77,7 +80,7 @@ export function enrich(nodes, familyName) {
       for (let depth = 1; depth <= deep; depth++) {
         const next = [];
         for (const s of front) {
-          const ways = [...real[s.at.id][s.role], ...(s.slid ? [] : shifts[s.at.id].slice(0, 5).map(x => asMove(s.at, x, s.role)))];
+          const ways = [...real[s.at.id][s.role], ...(s.slid ? [] : shifts[s.at.id].slice(0, 5).filter(x => x.can[s.role]).map(x => asMove(s.at, x, s.role)))];
           for (const m of ways) {
             const to = nodes[m.to], gain = mine(to, m.destRole) - mine(n, role), path = [...s.path, m];
             if (to === n || s.path.some(x => x.to === m.to)) continue;
@@ -99,9 +102,9 @@ export function enrich(nodes, familyName) {
 
     // Shifts: prefer places that open something new, and never trade down.
     const want = Math.max(1, 4 - own.length - combos.length);
-    const slides = shifts[n.id].map(s => asMove(n, s, role)).filter(m => m.gain > -0.2 && !have.has(m.to))
+    const slides = shifts[n.id].filter(s => s.can[role]).map(s => asMove(n, s, role)).filter(m => m.gain > -0.2 && !have.has(m.to))
       .map(m => [m, real[m.to][role].length + 2 * real[m.to][role].filter(x => x.gain > GOOD).length]).sort((a, b) => b[1] - a[1]).slice(0, want).map(x => x[0]);
-    const used = new Set(slides.map(m => m.to)); n.extra[role].push(...shifts[n.id].filter(s => !have.has(s.to.id) && !used.has(s.to.id)).map(s => asMove(n, s, role)).filter(m => m.gain > -1.6));
+    const used = new Set(slides.map(m => m.to)); n.extra[role].push(...shifts[n.id].filter(s => s.can[role] && !have.has(s.to.id) && !used.has(s.to.id)).map(s => asMove(n, s, role)).filter(m => m.gain > -1.6));
     n.moves[role].push(...combos, ...slides); added.combos += combos.length; added.shifts += slides.length;
   }
   return added;

@@ -5,6 +5,7 @@ import { LESSONS } from './lessons.js';
 import { MOVES } from './moves.js';
 import { alignTo, between, inspect, mirrored, solve, swapped } from './pose.js';
 import { POSITIONS } from './positions.js';
+import { seed } from './seeds.js';
 import { wrapOf } from './wrap.js';
 
 const swapText = t => t.replace(/[TG]\./g, m => (m === 'T.' ? 'G.' : 'T.'));
@@ -14,10 +15,12 @@ export class GiGraph {
   constructor(nodes, corrections = {}, edges = [], saved = {}) { this.saved = {}; if (saved.then) this.loading = saved.then(s => { this.saved = s; this.loading = null; this.onFilm?.(); }); else this.saved = saved; this.nodes = nodes; this.edges = edges; this.frames = {}; this.version = 1; this.corrections = corrections; this.keys = Object.keys(POSITIONS); this.moves = MOVES.map((m, id) => ({ ...m, id })); this.solved = {}; this.films = {}; }
   position(key) {
     if (this.solved[key]) return this.solved[key];
-    const d = POSITIONS[key], fix = this.corrections[key]; let f = this.nodes[d.seed].frame; if (d.swap) f = swapped(f); if (d.mirror) f = mirrored(f);
+    const d = POSITIONS[key], fix = this.corrections[key]; let f = (typeof d.seed === 'string' ? seed(d.seed) : this.nodes[d.seed]).frame; if (d.swap) f = swapped(f); if (d.mirror) f = mirrored(f);
     const frame = fix ? Float32Array.from(fix) : this.frames[key] || solve(f, d, { hold: d.hold ?? 0.02, loose: d.loose });
     return this.solved[key] = { key, ...d, ...LESSONS[key], frame, corrected: !!fix, truth: inspect(frame, d), wrap: wrapOf(d.wrap, d.grips), wrapKind: d.wrap };
   }
+  /** The recorded throws a move uses. One of our own is found by its title, because its number can change. `below`: the one drawn below throws. That and `mirror` can be a list with one answer for each piece. */
+  clips(m) { return (m.clip?.edges || []).map(e => (typeof e === 'string' ? Object.keys(this.edges).find(k => this.edges[k].title === e) : e)); }
   nameOf(key) { return POSITIONS[key].name; }
   /** Prepare every film in the background, the moves out of `keys` first. Without workers they are made when needed. */
   prepare(first = null) {
@@ -30,7 +33,7 @@ export class GiGraph {
       this.worker.onmessage = ({ data }) => { if (data.version !== this.version || !data.made) return; for (const [k, f] of data.poses) if (!this.solved[k]) this.frames[k] = f; this.films[data.key] ||= data.made; this.onFilm?.(); };
     } catch { this.noWorker = true; return; }
     if (this.sent !== this.version) {
-      this.sent = this.version; const nodes = {}, edges = {}; for (const k of this.keys) { const s = POSITIONS[k].seed; nodes[s] = { frame: this.nodes[s].frame }; } for (const m of this.moves) for (const e of m.clip?.edges || []) edges[e] = { frames: this.edges[e].frames };
+      this.sent = this.version; const nodes = {}, edges = {}; for (const k of this.keys) { const s = POSITIONS[k].seed; if (typeof s === 'number') nodes[s] = { frame: this.nodes[s].frame }; } for (const m of this.moves) for (const e of this.clips(m)) edges[e] = { title: this.edges[e].title, frames: this.edges[e].frames };
       this.worker.postMessage({ start: true, version: this.version, nodes, edges, missing, corrections: this.corrections });
     }
     if (first) this.worker.postMessage({ first });
@@ -57,7 +60,7 @@ export class GiGraph {
     const { m, a, target, keep } = this.ends(id, swap), join = (...l) => l.reduce((x, y) => [...x, ...y.slice(1)]);
     let start = a, frames = null;
     if (m.clip) { // a throw from GrappleMap, with the hands put onto the gi
-      let at = null; const raw = join(...m.clip.edges.map(e => this.edges[e].frames.map(f => { if (m.clip.mirror) f = mirrored(f); return m.flip ? swapped(f) : f; })).map((l, i, all) => { if (!i) { at = alignTo(l[0], a); return l.map(f => applyTransform(at, f)); } const prev = applyTransform(at, all[i - 1][all[i - 1].length - 1]); at = alignTo(l[0], prev); return l.map(f => applyTransform(at, f)); }));
+      let at = null; const raw = join(...this.clips(m).map((e, i) => this.edges[e].frames.map(f => { if (m.clip.mirror?.[i] ?? m.clip.mirror) f = mirrored(f); return m.flip && !(m.clip.below?.[i] ?? m.clip.below) ? swapped(f) : f; })).map((l, i, all) => { if (!i) { at = alignTo(l[0], a); return l.map(f => applyTransform(at, f)); } const prev = applyTransform(at, all[i - 1][all[i - 1].length - 1]); at = alignTo(l[0], prev); return l.map(f => applyTransform(at, f)); }));
       const held = raw.map(f => solve(f, { grips: keep }, { steps: 90, hold: 0.2 })); start = held[held.length - 1]; frames = join(between(a, held[0], keep, { n: m.clip.lead || 4 }), held);
     } else if (m.through) { const mid = this.position(m.through).frame, way = applyTransform(alignTo(mid, a), mid); frames = between(a, way, keep, { n: 7 }); start = way; }
     const letGo = m.clip ? frames.length : Infinity; // after a throw lands, the hands leave for their new grips

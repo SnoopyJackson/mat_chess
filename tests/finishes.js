@@ -46,6 +46,12 @@ export const POSES = {
   'kiss of the dragon': { from: 'standing vs reverse dlr', tags: 'reverse_de_la_riva inverted top_standing', turn: [-80, .3, .05],
     put: [['G.LHip', [.36, .36, .2], .4], ['G.RHip', [.38, .36, .03], .4], ['G.Core', [.47, .2, .06], .3], ['G.Neck', [.72, .1, -.1], .3], ['G.Head', [.84, .12, -.18], .2], ['G.RKnee', [.6, .62, -.1], .3], ['G.RAnkle', [.3, .64, -.32], .4], ['G.LKnee', [.58, .66, .34], .3], ['G.LAnkle', [.8, .62, 0], .3], ['G.LElbow', [.55, .08, .3], .1]],
     near: [['G.RHand', 'T.LAnkle', .08]], loose: .3 },
+  'false reap': { from: 'kiss of the dragon', tags: 'false_reap leg_entanglement inverted top_standing',
+    first: { put: [['G.LHip', [.33, .34, .3], .4], ['G.RHip', [.38, .34, .12], .4], ['G.Core', [.42, .18, .08], .3], ['G.Neck', [.6, .12, -.22], .3], ['G.Head', [.68, .13, -.36], .2], ['G.RKnee', [.6, .6, -.02], .3], ['G.RAnkle', [.28, .6, -.28], .4], ['G.LKnee', [.36, .74, .2], .4], ['G.LAnkle', [.76, .84, .02], .4], ['G.LHand', [.24, .2, .02], .2], ['G.RHand', [.34, .14, -.24], .2]], loose: .4 },
+    put: [['G.LAnkle', [.76, .84, .02], .1]], near: [['G.RHand', 'T.RHeel', .09], ['G.LHand', 'T.RAnkle', .12]], loose: .2 },
+  'backside 50/50': { from: 'matrix', tags: 'backside_50_50 leg_entanglement heel_hook bottom_seated top_kneeling',
+    first: { put: [['T.RKnee', [.38, .33, .5], .4], ['T.RAnkle', [.78, .42, .5], .4], ['T.LKnee', [-.1, .08, .86], .3], ['T.LAnkle', [.3, .08, .95], .3], ['G.LHip', [.5, .1, .63], .3], ['G.RHip', [.5, .1, .4], .3], ['G.Core', [.7, .2, .52], .3], ['G.Neck', [.98, .46, .52], .3], ['G.LKnee', [.2, .42, .74], .4], ['G.LAnkle', [.14, .56, .33], .4], ['G.RKnee', [.2, .42, .22], .3], ['G.RAnkle', [.06, .14, .42], .3], ['G.LHand', [.82, .42, .6], .2], ['G.RHand', [.84, .44, .42], .2]], loose: .4 },
+    put: [['T.RAnkle', [.78, .42, .5], .1], ['G.Neck', [.98, .46, .52], .1]], near: [['G.RHand', 'T.RHeel', .07], ['G.LHand', 'T.RAnkle', .08], ['G.LAnkle', 'G.RKnee', .13]], loose: .2 },
   'gift wrap': { from: 'rolled onto side in mount', tags: 'mount technical_mount gift_wrap bottom_on_side',
     put: f => { const a = axes(f, 1), n = joint(f, 1, J.Neck), p = (l, u, w) => [0, 1, 2].map(i => n[i] + a.chestLeft[i] * l + a.chestUp[i] * u + a.chestFront[i] * w);
       return [['G.RElbow', p(-.06, -.04, .22), .4], ['G.RWrist', p(.17, .05, .1), .4], ['T.LElbow', p(.02, .1, -.24), .3], ['T.LWrist', p(.16, .08, -.03), .3]]; },
@@ -79,13 +85,13 @@ export const MOVES = [
   ['mount w/ head&arm', 'ezekiel choke from mount', 'ezekiel choke', 'top'], ['mount', 'ezekiel choke from mount', 'ezekiel choke', 'top'],
   ['ezekiel choke from mount', 'mount w/ head&arm', 'escape, peel the choking hand', 'bottom'],
   [OPEN, 'back control w/ body triangle', 'body triangle', 'top'],
-  ['back control w/ body triangle', OPEN, 'escape, unlock the foot', 'bottom'],
+  ['back control w/ body triangle', 'closed guard w/ arm trapped', 'turn in to their guard', 'bottom', 'swap'],
   ['back control w/ body triangle', 'rear naked choke w/ body triangle', 'rear naked choke', 'top'],
   ['rear naked choke w/ body triangle', 'back control w/ body triangle', 'escape, strip the choking arm', 'bottom'],
   ['ashi', 'straight ankle lock', 'straight ankle lock', 'bottom'],
   ['straight ankle lock', 'ashi', 'escape, push the foot through', 'top'],
   [HEAD, 'peruvian necktie', 'peruvian necktie', 'top'],
-  ['peruvian necktie', HEAD, 'escape, posture up and clear the leg', 'bottom'],
+  ['peruvian necktie', 'combat base vs butterfly', 'drive forward into their guard', 'bottom', 'swap'],
   [UNDER, 'buggy choke', 'buggy choke', 'bottom'],
   ['buggy choke', UNDER, 'escape, pull the head out', 'top'],
   ['back control w/ body triangle', OPEN, 'back to the hooks', 'top'],
@@ -96,10 +102,16 @@ export const MOVES = [
   ['k-guard', 'matrix', 'matrix', 'bottom'], ['matrix', 'k-guard', 'escape, turn and face them', 'top'],
   [SLX, 'matrix', 'matrix', 'bottom'],
   ['matrix', CRAB, 'second hook, to crab ride', 'bottom'],
-  [RDLR, 'kiss of the dragon', 'kiss of the dragon', 'bottom'], ['kiss of the dragon', RDLR, 'escape, step back and square up', 'top'],
+  [RDLR, 'kiss of the dragon', 'kiss of the dragon', 'bottom'], ['kiss of the dragon', 'standing vs supine w/ legs extended', 'step out and turn to face them', 'top'],
   ['kiss of the dragon', UNDERNEATH, 'come out behind', 'bottom'],
-  [ROLLED, 'gift wrap', 'gift wrap', 'top'], ['mount', 'gift wrap', 'gift wrap', 'top'], ['gift wrap', ROLLED, 'escape, free the wrist', 'bottom'],
+  [ROLLED, 'gift wrap', 'gift wrap', 'top'], ['mount', 'gift wrap', 'gift wrap', 'top'], ['gift wrap', '¼ clinch', 'knee in, to quarter guard', 'bottom'],
   ['gift wrap', 'back w/ arm trapped', 'take the back', 'top'], ['gift wrap', 'mount', 'back to mount', 'top'],
+  // One group: K-guard, reverse De La Riva, false reap, matrix, backside 50/50.
+  [RDLR, 'false reap', 'false reap', 'bottom'], ['k-guard', 'false reap', 'they stand up: false reap', 'bottom'], ['kiss of the dragon', 'false reap', 'leg over the hip, false reap', 'bottom'],
+  ['false reap', 'standing vs supine w/ legs extended', 'step back and turn to face them', 'top'],
+  ['false reap', 'backside 50/50', 'backside 50/50', 'bottom'], ['matrix', 'backside 50/50', 'backside 50/50', 'bottom'],
+  ['false reap', 'kiss of the dragon', 'spin under to the back', 'bottom'], ['backside 50/50', 'matrix', 'back to the matrix', 'bottom'],
+  ['backside 50/50', 'combat base vs butterfly', 'kick the leg free and face them', 'top'],
   // Coming out on top: the guard player ends in the other seat.
   ['matrix', 'turtle w/ seatbelt and near hook', 'climb to the back', 'bottom', 'swap'],
   [CRAB, 'turtle w/ seatbelt and near hook', 'climb up to the back', 'bottom', 'swap'], [UNDERNEATH, LAP, 'pull them down, to the back', 'bottom', 'swap'],
@@ -120,14 +132,14 @@ export async function polish(graph, ms = 9000, only = () => true) {
   return MOVES.filter(m => !/^(escape|back to)/.test(m[2]) && only(m)).map(m => { const f = film(graph, m), q = motion(f); return `${m[0]} > ${m[1]}: ${f.length} frames, ${q.depth} mm ${q.where}, step ${q.step}, spin ${q.spin}, through: ${q.through}`; });
 }
 /** Drops frames that say nothing new: what is left still moves the same way and goes through nothing. */
-function thin(list, few = 8) {
+export function thin(list, few = 8) {
   const first = motion(list), ok = f => { const q = motion(f); return !q.through.length && q.depth <= Math.max(100, first.depth + 8) && q.step <= 42; };
   const gap = (a, m, b) => { let d = 0; for (let k = 0; k < m.length; k += 3) d = Math.max(d, Math.hypot(...[0, 1, 2].map(n => m[k + n] - (a[k + n] + b[k + n]) / 2))); return d; };
   let f = list, left = new Set(list.slice(1, -1)); while (f.length > few && left.size) { const i = f.map((x, i) => [i, left.has(x) ? gap(f[i - 1], x, f[i + 1]) : 9]).sort((p, q) => p[1] - q[1])[0][0], x = f[i], next = f.filter(y => y !== x); left.delete(x); if (ok(next)) f = next; }
   return f;
 }
 const C62 = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-const code = f => { let s = ''; for (let i = 0; i < f.length; i++) { const v = Math.max(0, Math.min(3843, Math.round((f[i] + (i % 3 === 1 ? 0 : 2)) * 1000))); s += C62[Math.floor(v / 62)] + C62[v % 62]; } return s.match(/.{69}/g).map(l => '    ' + l).join('\n'); };
+export const code = f => { let s = ''; if (f.some((v, i) => i % 3 !== 1 && Math.abs(v) > 1.84)) throw new Error('Too far from the middle of the mat'); for (let i = 0; i < f.length; i++) { const v = Math.max(0, Math.min(3843, Math.round((f[i] + (i % 3 === 1 ? 0 : 2)) * 1000))); s += C62[Math.floor(v / 62)] + C62[v % 62]; } return s.match(/.{69}/g).map(l => '    ' + l).join('\n'); };
 /** The text of data/MatChess.txt. */
 export function write(graph, only = () => true) {
   return [...Object.keys(POSES).filter(k => only([k, k])).map(k => `${k}\ntags: ${POSES[k].tags}\n${code(make(graph, k))}`),
