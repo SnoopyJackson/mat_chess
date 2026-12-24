@@ -98,7 +98,7 @@ function describe(desc) {
   return r;
 }
 
-export function parseGrappleMap(text) {
+function readEntries(text) {
   const lines = text.split(/\r?\n/), entries = [];
   let desc = [];
   for (let i = 0; i < lines.length;) {
@@ -108,7 +108,11 @@ export function parseGrappleMap(text) {
       i += LINES_PER_FRAME;
     } else { if (lines[i] !== '') desc.push(lines[i]); i++; }
   }
+  return entries;
+}
 
+/** `ours`: additions in the same format. They come last, so the numbers of GrappleMap's positions and moves stay the same. */
+export function parseGrappleMap(text, ours = '') {
   const nodes = [], edges = [], sig = [];
   const addNode = e => {
     const node = { id: nodes.length, title: e.title, tags: e.tags, refs: e.refs, frame: e.frames[0], links: [] };
@@ -127,10 +131,11 @@ export function parseGrappleMap(text) {
     return { node: addNode({ title: '', tags: [], refs: [], frames: [frame] }), t: identity() };
   };
 
+  const entries = readEntries(text), added = readEntries(ours);
   for (const e of entries) if (e.frames.length === 1) addNode(e);
   const named = nodes.length;
-  for (const e of entries) {
-    if (e.frames.length < 2) continue;
+  const addEdge = (e, own = false) => {
+    if (e.frames.length < 2) return;
     const from = locate(e.frames[0]), to = locate(e.frames[e.frames.length - 1]);
     const edge = {
       id: edges.length, title: e.title, tags: e.tags, refs: e.refs, frames: e.frames,
@@ -140,10 +145,14 @@ export function parseGrappleMap(text) {
       actor: e.props.includes('top') ? from.t.swap : e.props.includes('bottom') ? 1 ^ from.t.swap : -1,
       twoWay: e.props.includes('bidirectional'),
     };
+    if (own) edge.own = true;
     edges.push(edge);
     from.node.links.push({ edge: edge.id, reverse: false });
     to.node.links.push({ edge: edge.id, reverse: true });
-  }
+  };
+  for (const e of entries) addEdge(e);
+  for (const e of added) if (e.frames.length === 1) addNode(e).own = true;
+  for (const e of added) addEdge(e, true);
   return { nodes, edges, named };
 }
 

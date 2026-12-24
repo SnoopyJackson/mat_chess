@@ -62,18 +62,23 @@ function ownFamily(n) {
 
 const SUBS = [
   ['Rear naked choke', /rear_naked_choke|\brnc\b/, 'armsOnNeck', 'choke'],
-  ['Triangle', /triangle(?!.*(arm|threat|blocked|broken|out of))|locked triangle/, 'legsOnNeck', 'choke'],
+  ['Triangle', /(?<!body[_ ])triangle(?!.*(arm|threat|blocked|broken|out of))|locked triangle/, 'legsOnNeck', 'choke'],
   ['Guillotine', /guillotine/, 'armsOnNeck', 'choke'],
   ["D'Arce choke", /darce/, 'armsOnNeck', 'choke'],
   ['Arm triangle', /arm_triangle|arm triangle/, 'armsOnNeck', 'choke'],
   ['North-south choke', /north\/south choke/, 'armsOnNeck', 'choke'],
-  ['Japanese necktie', /necktie/, 'armsOnNeck', 'choke'],
+  ['Peruvian necktie', /peruvian necktie/, 'armsOnNeck', 'choke'],
+  ['Ezekiel choke', /ezekiel/, 'armsOnNeck', 'choke'],
+  ['Buggy choke', /buggy/, 'armsOnNeck', 'choke'],
+  ['Japanese necktie', /(?<!peruvian[_ ])necktie/, 'armsOnNeck', 'choke'],
   ['Neck crank', /neck_crank|neck crank|gator roll/, 'armsOnNeck', 'neck'],
   ['Twister', /(^| )twister$/, 'armsOnNeck', 'neck'],
   ['Armbar', /armbar|spiderweb|spider web|arm bar|arm lock/, 'hipsOnElbow', 'arm'],
   ['Monoplata', /monoplata/, 'legsOnShoulder', 'arm'],
   ['Omoplata', /omoplata/, 'legsOnShoulder', 'arm'],
   ['Kimura', /kimura/, 'handsOnArm', 'arm'],
+  ['Americana', /americana/, 'handsOnArm', 'arm'],
+  ['Straight ankle lock', /ankle_lock/, 'handsOnFoot', 'leg'],
   ['Heel hook', /heel_hook|heel hook|honey hole/, 'handsOnFoot', 'leg'],
   ['Toe hold', /toehold|toe hold/, 'handsOnFoot', 'leg'],
   ['Kneebar', /knee_bar|knee bar/, 'hipsOnKnee', 'leg'],
@@ -93,6 +98,8 @@ function submissions(n, votes) {
     let by = b > 0.3 ? 0 : b < -0.3 ? 1 : d[0] <= d[1] ? 0 : 1;
     // In a kimura both players' hands meet, so the position says more than the distance does.
     if (name === 'Kimura') by = PINS.has(n.family) ? 0 : /full guard/.test(text) ? 1 : by;
+    if (name === 'Americana') by = 0;
+    if (name === 'Buggy choke') by = 1; // the one choke here that comes from underneath a pin
     // Tangled legs are hard to judge by distance: trust whoever drives the moves leading here.
     if (kind === 'leg' && Math.abs(votes) >= 2) by = votes > 0 ? 0 : 1;
     const tight = Math.max(0, Math.min(1, (LOOSE - d[by]) / (LOOSE - TIGHT)));
@@ -223,7 +230,7 @@ export function understand(graph) {
 
   for (const n of nodes) for (const l of n.links) {
     const e = edges[l.edge], dest = nodes[l.reverse ? e.from : e.to];
-    if (dest === n) continue;
+    if (dest === n || (e.own && l.reverse)) continue; // our own additions say how to get out
     // "tap" links a submission back to the opening staredown: the match uses it as an ending, not a move.
     if (e.title === 'tap') { if (!l.reverse) n.tap = l; continue; }
     const startT = l.reverse ? e.toT : e.fromT, endT = l.reverse ? e.fromT : e.toT;

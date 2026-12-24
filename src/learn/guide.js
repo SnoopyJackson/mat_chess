@@ -460,3 +460,55 @@ const TERMS = [
 ];
 /** Plain meanings for the jargon a text uses, leaving out the topic's own name. */
 export const glossary = (text, own = '') => TERMS.filter(([w, re]) => re.test(text) && !own.toLowerCase().includes(w.toLowerCase().split(' ')[0])).map(([w, , d]) => [w, d]);
+
+// Techniques added to GrappleMap's (data/MatChess.txt).
+Object.assign(GUIDE, {
+  bodytriangle: g('You have the back with a seatbelt, and they keep clearing your hooks.', [
+    ['Settle the seatbelt and lean to the side of your choking arm', 'If the upper body is loose, the legs cannot save the position.'],
+    ['Put one shin across their belly, just above the hips', 'Low, it slides off the hips. High, it sits on the ribs.'],
+    ['Bring your other knee over that ankle and tuck the foot behind their leg', 'The knee closes on the ankle like a lock.'],
+    ['Pinch your knees and push your hips forward', 'Their lower back is stretched, so turning takes much more effort.'],
+    ['Go to the neck', 'The legs hold on their own now, so both arms can attack.'],
+  ], [['They roll onto your locked foot and it hurts', 'You are lying on the wrong side. Go back to the side where the foot is on top.'], ['You cannot reach the lock', 'Hold your own shin and pull it in, or keep the hooks. Long bodies are hard to triangle.']],
+  'From the back, change between hooks and the body triangle ten times without losing the seatbelt.', 'It can hurt the ribs and your own ankle. Squeeze gradually, and open if either complains.'),
+  americana: g('You are in side control or mount, and their hand has come up beside their head.', [
+    ['Press the wrist to the mat with the hand nearer their head', 'Straight arm, your weight on it. Now the arm has nowhere to go.'],
+    ['Put your elbow on the mat beside their head', 'It stops them from turning in.'],
+    ['Slide your other hand under their upper arm and hold your own wrist', 'The figure-four puts both your arms on one of theirs.'],
+    ['Drag their elbow down toward the hip', 'It takes the slack out of the shoulder before anything is lifted.'],
+    ['Keep the hand on the mat and raise the elbow slowly', 'Like a paintbrush: the back of the hand never leaves the floor.'],
+  ], [['The arm slips straight', 'Follow it: a straight arm under your grip is an armbar.'], ['They bridge you over in mount', 'Lean less and put your far knee out wide before you start.']],
+  'From side control: pin, thread, drag the elbow, let go. Ten times on each arm without finishing.', 'It turns the shoulder and gives little warning. ' + TAP),
+  necktie: g('You have a front headlock on someone on their knees, with one arm inside.', [
+    ['Join your hands under the neck, palm to palm or with hooked fingers', 'The wrist has to be on the throat, not on the jaw.'],
+    ['Put your chest on the back of their head', 'The head has to stay down while your legs move.'],
+    ['Step your near leg forward beside their shoulder', 'You need to sit close, or your legs will not reach.'],
+    ['Sit down and swing one leg over the back of the head, the other over the back', 'Now your legs keep them from standing up.'],
+    ['Push the legs down and pull your hands up to your chest', 'The two together close the choke.'],
+  ], [['They pop their head out as you sit', 'Your hands were loose. Lock them first, then sit.'], ['They roll over their shoulder', 'Keep the grip and follow. You often land on top with the choke still on.']],
+  'Partner on their knees. Lock, sit, legs over, hold for a breath, let go. Five times on each side.', 'It pulls hard on the neck. Close it slowly, and tap early.'),
+  ezekiel: g('You are in mount with an arm around their head, and their chin is up.', [
+    ['Slide one arm deep behind the head', 'You are holding them for the cross-face anyway, so it gives nothing away.'],
+    ['Hide your other hand between their neck and your own head', 'If they see it coming, they block it easily.'],
+    ['Pass that forearm across the throat', 'The blade of the wrist goes in, not the soft side.'],
+    ['Lock each hand on the opposite arm', 'Without sleeves, holding your forearm or biceps replaces the sleeve grip.'],
+    ['Bring the elbows together and settle your chest', 'You squeeze from both sides, like a rear naked choke from the front.'],
+  ], [['You are pressing on the chin', 'Take the hand back, wait for them to look up or turn, and slide it lower.'], ['You get rolled as you lock it', 'Both your arms are busy, so widen your knees and hook your feet before you squeeze.']],
+  'From mount: go from the crossface to the lock and back, ten times, without lifting your chest.', TAP),
+  buggy: g('You are under side control and they lean low over you with their head down.', [
+    ['Turn onto your side, toward them, up on your elbow', 'Flat on your back your leg is too far away.'],
+    ['Reach your top arm over the back of their neck', 'Their head and near arm should be caught against your ribs.'],
+    ['Lift your knee over their back and catch it with that arm', 'Your arm and your leg make one loop around the neck.'],
+    ['Lock your other leg over the foot, if you can reach', 'A triangle of the legs is much stronger than your grip.'],
+    ['Curl the leg, pull with your back and move your hips away', 'The loop gets smaller around the neck and shoulder.'],
+  ], [['You cannot reach the knee', 'Turn more onto your side, or give it up and frame. Some bodies do not fit it.'], ['They pass to mount while you hold on', 'Let go early. An open knee is what they were waiting for.']],
+  'Without a partner: on your side, catch behind your own knee and lock your legs. Then with a partner who stays still.', 'It puts pressure on the neck and jaw. ' + TAP),
+  anklelock: g('You are in ashi garami and their foot is beside your ribs.', [
+    ['Pinch your knees and put your foot on their hip', 'If the knee is free, they walk out of any foot lock.'],
+    ['Trap the top of the foot in your armpit', 'Lean your shoulder back over the toes so the foot is bent.'],
+    ['Put the edge of your wrist under the Achilles, just above the heel', 'On the calf it only hurts. Near the heel it works.'],
+    ['Join your hands and bring the elbow to your side', 'It is a guillotine for the foot: no space left.'],
+    ['Lift your chest, shoulders back, hips forward', 'Your whole back bends the foot, not your arms.'],
+  ], [['It hurts them a little but nothing happens', 'You are on the calf. Slide down toward the heel and close your elbow.'], ['They stand up over you', 'Keep a foot on the hip, off-balance them and go down with them, or change to single leg X.']],
+  'Catch, hold for two seconds, let go. Partner puts the boot on and pulls out. Ten times each leg.', 'The ankle can be hurt before it feels serious. ' + TAP),
+});

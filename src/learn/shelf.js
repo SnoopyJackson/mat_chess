@@ -2,6 +2,7 @@
 // no-gi positions and moves that have no topic of their own. Data only, no drawing.
 //   card = { id, kind: 'position' | 'technique' | 'concept', group, name, line, wear: 'nogi' | 'gi' | 'both',
 //            page: { screen: 'learn' | 'gi', ... } where it opens, show: what its picture shows }
+import { also } from '../data/aliases.js';
 import { near, words } from '../game/language.js';
 import { POSITIONS } from '../gi/positions.js';
 import { CONCEPTS } from './concepts.js';
@@ -85,6 +86,8 @@ const DEEDS = [
   ['armin', 'Submissions', 'Arm-in guillotine', 'A guillotine with one of their arms inside the loop.', 'Arm-in guillotine', 'Dogfight'],
   ['anaconda', 'Submissions', 'Gator roll', 'From the front headlock, roll them over into the choke.', 'Gator roll', 'Sprawl with head and arm'],
   ['mountedtri', 'Submissions', 'Mounted triangle', 'Lock the triangle from on top.', 'Slow triangle', 'Gangsta lean'],
+  ['mountamericana', 'Submissions', 'Americana from mount', 'The same figure-four as from side control, leaning over to one side.', 'Americana from mount', null, 0],
+  ['trianglernc', 'Submissions', 'Rear naked choke with body triangle', 'Legs locked round the waist, so both arms are free for the neck.', 'Rear naked choke with body triangle', null, 0],
   ['toehold', 'Submissions', 'Toe hold', 'A figure-four on the foot that twists the ankle.', 'Toe hold', null, 0],
   ['calf', 'Submissions', 'Calf crank', 'Your shin behind their knee, their foot pulled in.', 'Calf crank from truck', null, 0],
   ['electric', 'Submissions', 'Electric chair', 'From lockdown, underhook the far leg and stretch them apart.', 'Electric chair submission (half guard)', null, 1],
@@ -106,7 +109,7 @@ export function shelf(learn, arena, example) {
   for (const n of arena.nodes) for (const m of n.moves.flat()) if (!m.gi.other) { const g = arena.gi.moves[m.gi.id]; add({ id: 'm:' + g.id, kind: 'technique', group: GI_KIND[m.kind], name: g.name, line: `${POSITIONS[g.from].name} → ${POSITIONS[g.to].name}`, wear: 'gi', page: { screen: 'gi', type: 'move', id: g.id }, show: { film: g.id, end: m.kind === 'attack' }, more: g.steps.join(' ') }); }
   for (const c of CONCEPTS) { const n = node(c.show[0]); if (n) add({ id: 'c:' + c.id, kind: 'concept', group: c.group, name: c.name, line: c.line, wear: 'both', page: { screen: 'learn', type: 'concept', id: c.id }, show: { node: n, role: c.show[1] }, more: c.what }); }
   const kinds = Object.keys(KINDS), rank = c => kinds.indexOf(c.kind) * 100 + ORDER[c.kind].indexOf(c.group), wear = { nogi: 0, both: 0, gi: 1 };
-  cards.forEach((c, i) => { c.at = i; c.names = words(c.name); c.others = words(`${c.line} ${c.group} ${KINDS[c.kind]} ${c.more} ${c.wear === 'gi' ? 'gi kimono' : ''}`); });
+  cards.forEach((c, i) => { c.at = i; c.names = words(c.name); c.also = words(also(c.name + ' ' + (c.id.startsWith('x:') ? c.more : ''))); c.others = words(`${c.line} ${c.group} ${KINDS[c.kind]} ${c.more} ${c.wear === 'gi' ? 'gi kimono' : ''}`); });
   return cards.sort((a, b) => rank(a) - rank(b) || wear[a.wear] - wear[b.wear] || a.at - b.at);
 }
 /** What fits the filters, best match first when something is typed. */
@@ -114,5 +117,5 @@ export function pick(cards, { q = '', kind = 'all', wear = 'all', group = '' } =
   let list = cards.filter(c => (kind === 'all' || c.kind === kind) && (wear === 'all' || c.wear === wear || c.wear === 'both') && (!group || c.group === group));
   const want = [...new Set(words(q))]; if (!want.length) return list;
   const best = (w, all) => all.reduce((m, y) => Math.max(m, near(w, y)), 0);
-  return list.map(c => { let s = 0; for (const w of want) { const v = Math.max(best(w, c.names), (c.others.some(y => y === w || (w.length > 2 && y.startsWith(w))) ? 0.4 : 0)); if (!v) return null; s += v; } return [c, s - c.names.length * 0.02]; }).filter(Boolean).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  return list.map(c => { let s = 0; for (const w of want) { const v = Math.max(best(w, c.names), best(w, c.also) * 0.8, (c.others.some(y => y === w || (w.length > 2 && y.startsWith(w))) ? 0.4 : 0)); if (!v) return null; s += v; } return [c, s - c.names.length * 0.02]; }).filter(Boolean).sort((a, b) => b[1] - a[1]).map(x => x[0]);
 }

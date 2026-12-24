@@ -1,4 +1,5 @@
 // Finds things to study: a search over topics, positions and moves, and what to do from each.
+import { also } from '../data/aliases.js';
 import { FAMILY, KIND } from '../data/semantics.js';
 import { near, words } from '../game/language.js';
 import { SHOW, TOPICS } from './topics.js';
@@ -34,9 +35,9 @@ export class Library {
       const s = SHOW[t.id]; t.show = typeof s === 'string' ? { node: graph.nodes.find(n => n.title.toLowerCase() === s) } : s ? { item: this.moves.find(x => x.edge.title === s[0] && x.from.title.toLowerCase().startsWith(s[1]) && (t.role == null || x.move.role === t.role)) } : {};
     }
     this.index = [
-      ...this.topics.map(t => ({ type: 'topic', item: t, name: words(`${t.name} ${t.alias || ''}`), more: words(t.cat) })),
-      ...graph.nodes.filter(n => !n.vague).map(n => ({ type: 'position', item: n, name: words(n.name), more: words(n.title + ' ' + n.tags.join(' ').replace(/_/g, ' ') + ' ' + FAMILY[n.family].name) })),
-      ...this.moves.filter(x => x.named).map(x => ({ type: 'move', item: x, name: words(x.move.name), more: words(`${x.move.old} ${x.edge.tags.join(' ').replace(/_/g, ' ')} ${KIND[x.move.kind].name} ${x.from.name} ${x.to.name}`) })),
+      ...this.topics.map(t => ({ type: 'topic', item: t, name: words(`${t.name} ${t.alias || ''}`), also: words(also(t.name)), more: words(t.cat) })),
+      ...graph.nodes.filter(n => !n.vague).map(n => ({ type: 'position', item: n, name: words(n.name), also: words(also(n.name + ' ' + n.title)), more: words(n.title + ' ' + n.tags.join(' ').replace(/_/g, ' ') + ' ' + FAMILY[n.family].name) })),
+      ...this.moves.filter(x => x.named).map(x => ({ type: 'move', item: x, name: words(x.move.name), also: words(also(x.move.name + ' ' + x.move.old)), more: words(`${x.move.old} ${x.edge.tags.join(' ').replace(/_/g, ' ')} ${KIND[x.move.kind].name} ${x.from.name} ${x.to.name}`) })),
     ];
   }
   /** Every word has to match something; failing that, all but one. Matches in the name count most. */
@@ -46,7 +47,7 @@ export class Library {
     const hits = { topic: [], position: [], move: [] };
     for (const x of this.index) {
       let s = 0, miss = spare;
-      for (const w of want) { const a = Math.max(0, ...x.name.map(y => near(w, y))), b = Math.max(0, ...x.more.map(y => near(w, y))) * 0.4; if (!a && !b && miss-- <= 0) { s = 0; break; } s += Math.max(a, b); }
+      for (const w of want) { const a = Math.max(0, ...x.name.map(y => near(w, y)), ...x.also.map(y => near(w, y) * 0.8)), b = Math.max(0, ...x.more.map(y => near(w, y))) * 0.4; if (!a && !b && miss-- <= 0) { s = 0; break; } s += Math.max(a, b); }
       if (s) hits[x.type].push([x.item, s - x.name.length * 0.02]);
     }
     for (const k in hits) hits[k] = hits[k].sort((a, b) => b[1] - a[1]).map(x => x[0]);

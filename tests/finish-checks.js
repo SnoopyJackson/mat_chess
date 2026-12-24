@@ -1,0 +1,35 @@
+// The finishes of data/MatChess.txt, and the other names techniques can be searched by.
+import { KIND } from '../src/data/semantics.js';
+import { Career } from '../src/game/career.js';
+import { understandMove } from '../src/game/language.js';
+import { needs } from '../src/game/legal.js';
+import { Match } from '../src/game/match.js';
+import { OPPONENTS } from '../src/game/opponents.js';
+import { pick } from '../src/learn/shelf.js';
+import { motion } from './motion.js';
+
+// position: [submission, who applies it, how many ways in]
+const WANT = {
+  'americana from side control': ['Americana', 0, 2], 'americana from mount': ['Americana', 0, 2], 'ezekiel choke from mount': ['Ezekiel choke', 0, 2], 'back control w/ body triangle': [null, 0, 1],
+  'rear naked choke w/ body triangle': ['Rear naked choke', 0, 1], 'straight ankle lock': ['Straight ankle lock', 1, 1], 'peruvian necktie': ['Peruvian necktie', 0, 1], 'buggy choke': ['Buggy choke', 1, 1],
+};
+// what people type: what has to come first
+const ASK = [
+  ['americana', /Americana/], ['keylock', /Americana/], ['ezekiel', /Ezekiel/], ['straight ankle lock', /ankle lock/], ['achilles lock', /ankle lock/], ['buggy choke', /Buggy/], ['peruvian necktie', /Peruvian/], ['japanese necktie', /D'Arce|Japanese/], ['body triangle', /Body triangle/i],
+  ['saddle', /Honey hole|Heel hook/i], ['inside sankaku', /Honey hole/i], ['shin to shin', /ankle to ankle/i], ['mat return', /Broomstick/i], ['flower sweep', /Pendulum/i], ['knee cut', /Knee slice/i], ['double ankle sweep', /Double ankle pick/i], ['long step', /Back step/i], ['knee tap', /knee pick/i],
+  ['kata gatame', /Arm triangle/i], ['juji gatame', /Armbar/i], ['sankaku', /Triangle/i], ['mata leao', /Rear naked/i], ['kesa gatame', /scarf/i], ['calf slicer', /Kneebar|calf crank/i], ['triangle', /^Triangle/], ['kimura', /Kimura/],
+];
+export function finishChecks(g, lib, cards, check) {
+  const own = g.nodes.filter(n => n.own), films = g.edges.filter(e => e.own), node = t => own.find(n => n.title === t), lone = { getItem: () => null, setItem() {} };
+  check('our own finishes are loaded, after GrappleMap\'s positions', own.length === Object.keys(WANT).length && own.every(n => n.id >= g.nodes.length - own.length) && films.every(e => e.id >= g.edges.length - films.length), `${own.length} positions, ${films.length} movements`);
+  const bad = films.map(e => [e, motion(e.frames)]).filter(([, q]) => q.through.length || q.depth > 125 || q.step > 45 || q.bone > 6).map(([e, q]) => `${e.title} ${q.depth} mm ${q.through[0] || ''}`); check('nothing goes through anything in them', !bad.length, bad.join(', '));
+  const off = Object.entries(WANT).filter(([t, [sub, by, ways]]) => {
+    const n = node(t); if (!n) return true; const s = n.subs[0], entries = g.edges.filter(e => e.own && e.to === n.id && !/^escape/.test(e.title)).length, out = n.moves[1 - by].filter(m => !m.undo);
+    if (entries < ways || !out.length || n.subs.length > 1 || (sub ? s?.name !== sub || s.by !== by || s.tight < 0.6 : s)) return true;
+    if (!sub) return false; const m = new Match({ graph: g, career: new Career(lone), opponent: OPPONENTS.kenji, start: n.id, side: by }), end = m.options('p').find(a => a.type === 'finish'); return !end || needs(end, false) !== 0;
+  }).map(x => x[0]); check('each has a way in, a way out and the right player finishing', !off.length, off.join(', '));
+  const names = h => [h.topic[0]?.name, h.position[0]?.name, h.move[0]?.move.name].filter(Boolean), lost = ASK.filter(([q, re]) => !names(lib.search(q)).some(n => re.test(n))).map(([q]) => `${q}: ${names(lib.search(q)).join(' / ')}`); check('techniques are found under their other names', !lost.length, lost.join('; '));
+  const shelf = [['keylock', /Americana/], ['saddle', /./], ['flower sweep', /Pendulum/], ['ezekiel', /Ezekiel/], ['buggy', /Buggy/], ['knee cut', /Knee (slice|cut)/i]].filter(([q, re]) => !re.test(pick(cards, { q })[0]?.name || '')).map(([q]) => `${q}: ${pick(cards, { q })[0]?.name}`); check('the library finds them too', !shelf.length, shelf.join('; '));
+  const say = (from, side, q, re) => { const n = g.nodes.find(x => x.title.toLowerCase() === from), m = new Match({ graph: g, career: new Career(lone), opponent: OPPONENTS.kenji, start: n.id, side }), a = understandMove(q, m.options('p', true), KIND)[0]; return re.test(a?.name || '') ? '' : `${q}: ${a?.name}`; };
+  const typed = [say('mount', 0, 'keylock', /Americana/), say('mount', 0, 'ezekiel', /Ezekiel/), say('ashi', 1, 'foot lock', /ankle lock/), say('side control w/ bottom underhook', 1, 'buggy choke', /Buggy/), say('standing behind w/ body lock, grip fighting', 0, 'mat return', /Broomstick/i), say('straight back w/ seatbelt', 0, 'body triangle', /Body triangle/)].filter(Boolean); check('typed moves understand other names', !typed.length, typed.join('; '));
+}

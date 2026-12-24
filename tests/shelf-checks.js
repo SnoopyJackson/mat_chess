@@ -5,12 +5,14 @@ import { GiGraph } from '../src/gi/graph.js';
 import { GiArena } from '../src/gi/arena.js';
 import { POSITIONS } from '../src/gi/positions.js';
 import { MOVES } from '../src/gi/moves.js';
+import { finishChecks } from './finish-checks.js';
 import { Learn } from '../src/ui/learn.js';
 
 export function shelfChecks(g, lib, check) {
   const cards = shelf(lib, new GiArena(new GiGraph(g.nodes, {}, g.edges)), t => Learn.prototype.example.call({ lib }, t)), ids = new Set(cards.map(c => c.id)), count = k => cards.filter(c => c.id.startsWith(k)).length;
   check('every topic, gi position, gi move and concept is in the library', count('t:') === lib.topics.length && count('g:') === Object.keys(POSITIONS).length && count('m:') === MOVES.length && count('c:') === CONCEPTS.length, `${cards.length} cards`);
-  check('the chosen no-gi positions and moves are all found', count('x:') === 69, count('x:'));
+  finishChecks(g, lib, cards, check);
+  check('the chosen no-gi positions and moves are all found', count('x:') === 71, count('x:'));
   check('no library card is there twice', ids.size === cards.length);
   const bare = cards.filter(c => !KINDS[c.kind] || !c.group || !c.name || !c.line); check('every library card has a kind, a group and a line', !bare.length, bare.map(c => c.id).join(' '));
   const lost = cards.filter(({ page: p }) => !(p.screen === 'gi' ? (p.type === 'move' ? MOVES[p.id] : POSITIONS[p.key]) : p.type === 'topic' ? lib.topics.some(t => t.id === p.id) : p.type === 'position' ? g.nodes[p.id] : p.type === 'move' ? lib.byId.has(p.id) : CONCEPTS.some(c => c.id === p.id))); check('every library card opens a page that exists', !lost.length, lost.map(c => c.id).join(' '));

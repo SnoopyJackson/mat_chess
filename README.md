@@ -42,7 +42,7 @@ time, because three.js and the fonts load from the web. Checks and simulated mat
 
 | Folder | What it does |
 | --- | --- |
-| `data/` | `GrappleMap.txt`, unmodified. Replace it with a newer copy and the game picks up new techniques. |
+| `data/` | `GrappleMap.txt`, unmodified: replace it with a newer copy and the game picks up new techniques. `MatChess.txt`: our own additions in the same format. |
 | `src/data/` | Reads the file, rebuilds the graph, and works out families, control, submissions and move types. |
 | `src/game/` | Rules, dice odds, AI, career, drills and typed moves. No rendering, so it can be simulated. |
 | `src/learn/` | Search, grips and step descriptions read from the 3D poses, the coaching (`topics.js`, `guide.js`, `concepts.js`), game plans (`plan.js`) and the library's catalogue (`shelf.js`). |
@@ -89,6 +89,15 @@ GrappleMap's data is in the public domain (see `data/GrappleMap-LICENSE.txt`).
 ## Moves beyond GrappleMap
 
 `src/data/basics.js` adds everyday no-gi techniques that GrappleMap does not connect (guard pulls, stand-ups, guard changes). They are explained under "Added techniques" below. Each position shows its best moves; the rest are in `node.extra`, reached by search or "Show more". `src/game/reach.js` finds positions several moves away. All of these additions, and the 11 newest gi positions, have not been checked by a coach.
+
+## Added finishes
+
+`data/MatChess.txt` holds eight positions GrappleMap does not have, with the movements in and out of them: americana (side control and mount),
+Ezekiel choke, body triangle, rear naked choke with body triangle, straight ankle lock, Peruvian necktie and buggy choke. `tests/finishes.js` makes the file:
+each pose is a GrappleMap position plus a list of what is different, solved so bones keep their length and nothing overlaps. To make it again, from the console:
+`await polish(graph); write(graph)`, then save the text. The file is read last, so GrappleMap's own numbers stay the same. No coach has checked these poses.
+
+`src/data/aliases.js` lists other names for the same technique (saddle for honey hole, mat return for broomstick), used by every search.
 
 ## Added techniques
 
