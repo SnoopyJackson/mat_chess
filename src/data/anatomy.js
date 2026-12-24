@@ -33,6 +33,12 @@ export function behind(f, p) {
   return onBack > 0.45 && facing > 0.2 ? Math.min(1, (onBack + facing) / 1.6) : 0;
 }
 
+/** Is player p following the other from further back: facing them, while they face away? The crab ride at arm's length. */
+export function trails(f, p) {
+  const me = mix(at(f, p, J.Core), at(f, p, J.Neck), 0.5), them = mix(at(f, 1 - p, J.Core), at(f, 1 - p, J.Neck), 0.5), v = sub(them, me);
+  return len(v) > 0.75 && dot(norm(v), chest(f, p)) > 0.6 && dot(norm(v), chest(f, 1 - p)) > -0.3;
+}
+
 const nearest = (f, p, joints, target) => Math.min(...joints.map(j => dist(at(f, p, j), target)));
 const HANDS = [J.LWrist, J.RWrist, J.LHand, J.RHand];
 

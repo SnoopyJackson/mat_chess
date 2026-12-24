@@ -463,6 +463,38 @@ export const glossary = (text, own = '') => TERMS.filter(([w, re]) => re.test(te
 
 // Techniques added to GrappleMap's (data/MatChess.txt).
 Object.assign(GUIDE, {
+  kguard: g('They kneel with one knee up in your open guard, and that leg is within reach.', [
+    ['Move your hips out until you lie across them', 'Straight in front you are under their weight. From the side you only deal with one leg.'],
+    ['Put your arm under the raised leg', 'It keeps the leg from stepping back.'],
+    ['Bring your low knee between their legs and hook', 'It holds the space between you, and the inside position.'],
+    ['Swing your other leg high across their chest', 'It keeps their body from coming down on you.'],
+    ['Pull with both legs until the held leg is light', 'Now you can go under to the matrix, or enter the legs.'],
+  ], [['They drive forward and flatten you', 'Your hips are too square. Move out to the side again.'], ['The leg slips out', 'Hug it higher, near the knee, and close your elbow to your ribs.']],
+  'Partner kneels with one knee up. From open guard: hips out, arm under, legs in place, and back. Ten times each side.', 'Go slowly near the knees. Let go if a knee is being twisted.'),
+  matrix: g('You are in K-guard or single leg X, and their weight is on the leg you control.', [
+    ['Tip them until the trapped leg carries their weight', 'A light leg simply steps away.'],
+    ['Put your outside shin in the fold of that knee', 'The knee has to bend, and it bends toward the mat.'],
+    ['Lay your other leg over your own ankle', 'Two legs hold the hook, and it protects your knee.'],
+    ['Push the knee down and slide your hips behind theirs', 'Their hips turn away and their hands go to the mat.'],
+    ['Hold the hips, put in the second hook and climb', 'You are behind them now. Hold the upper body before you let the legs go.'],
+  ], [['They turn and face you', 'You let the hook go too early. Keep it until you hold their waist.'], ['They sit on your legs', 'Move your hips further out, behind them, before you chop the knee.']],
+  'Partner kneels on the hooked leg. Hook, lay the second leg over it, hold the hips. No force on the knee.', 'The hook squeezes the back of the knee. Close it slowly, and tap early.'),
+  kissdragon: g('You are in reverse De La Riva and they stand with their weight coming toward you.', [
+    ['Hold the far ankle and keep your hook in', 'The ankle stops them from stepping over you.'],
+    ['Bring your hips close, under theirs', 'From far away you end up in front of them, not behind.'],
+    ['Tuck your chin and swing your head between their feet', 'You turn on your shoulders. Your neck carries nothing.'],
+    ['Push off the far leg to keep the spin going', 'The push gives you the second half of the turn.'],
+    ['Come out behind and put your shins behind their knees', 'That is the crab ride: from there you pull them down onto you and take the back.'],
+  ], [['You get stuck upside down', 'You stopped pushing. Start closer, and do it in one go.'], ['They step over and pass', 'You let the far ankle go. Hold it until you are behind them.']],
+  'Alone first: roll shoulder to shoulder on your upper back. Then with a partner who stands still.', 'Never put your weight on your head or neck. If they fall forward while you are upside down, let go and turn out.'),
+  giftwrap: g('You are in mount and they turn onto their side to get out.', [
+    ['Follow the turn: one foot in front of the belly, one knee behind the back', 'You stay on top without stopping the turn. This is technical mount.'],
+    ['Push their top elbow across their face', 'The hand now reaches past their own neck.'],
+    ['Slide your lower arm under their head and take that wrist', 'Their arm holds them down for you.'],
+    ['Keep your chest on their shoulder', 'It takes away the space they need to turn back.'],
+    ['Sit back behind them and bring your hooks in', 'The arm is still trapped when you arrive on the back.'],
+  ], [['They pull the wrist free', 'You held it far from the neck. Pull it tight around, like a scarf.'], ['They bridge you over their head', 'You leaned too far forward. Sit back on your heel.']],
+  'From mount, your partner turns to one side. Follow, wrap, sit back to the back. Five times each side.', 'It turns the shoulder and the neck. Pull gently, and let go if they say so.'),
   bodytriangle: g('You have the back with a seatbelt, and they keep clearing your hooks.', [
     ['Settle the seatbelt and lean to the side of your choking arm', 'If the upper body is loose, the legs cannot save the position.'],
     ['Put one shin across their belly, just above the hips', 'Low, it slides off the hips. High, it sits on the ribs.'],

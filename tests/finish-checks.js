@@ -12,12 +12,13 @@ import { motion } from './motion.js';
 const WANT = {
   'americana from side control': ['Americana', 0, 2], 'americana from mount': ['Americana', 0, 2], 'ezekiel choke from mount': ['Ezekiel choke', 0, 2], 'back control w/ body triangle': [null, 0, 1],
   'rear naked choke w/ body triangle': ['Rear naked choke', 0, 1], 'straight ankle lock': ['Straight ankle lock', 1, 1], 'peruvian necktie': ['Peruvian necktie', 0, 1], 'buggy choke': ['Buggy choke', 1, 1],
+  'k-guard': [null, 1, 1], matrix: [null, 1, 2], 'kiss of the dragon': [null, 1, 1], 'gift wrap': [null, 0, 2],
 };
 // what people type: what has to come first
 const ASK = [
   ['americana', /Americana/], ['keylock', /Americana/], ['ezekiel', /Ezekiel/], ['straight ankle lock', /ankle lock/], ['achilles lock', /ankle lock/], ['buggy choke', /Buggy/], ['peruvian necktie', /Peruvian/], ['japanese necktie', /D'Arce|Japanese/], ['body triangle', /Body triangle/i],
   ['saddle', /Honey hole|Heel hook/i], ['inside sankaku', /Honey hole/i], ['shin to shin', /ankle to ankle/i], ['mat return', /Broomstick/i], ['flower sweep', /Pendulum/i], ['knee cut', /Knee slice/i], ['double ankle sweep', /Double ankle pick/i], ['long step', /Back step/i], ['knee tap', /knee pick/i],
-  ['kata gatame', /Arm triangle/i], ['juji gatame', /Armbar/i], ['sankaku', /Triangle/i], ['mata leao', /Rear naked/i], ['kesa gatame', /scarf/i], ['calf slicer', /Kneebar|calf crank/i], ['triangle', /^Triangle/], ['kimura', /Kimura/],
+  ['kata gatame', /Arm triangle/i], ['juji gatame', /Armbar/i], ['sankaku', /Triangle/i], ['mata leao', /Rear naked/i], ['kesa gatame', /scarf/i], ['calf slicer', /Kneebar|calf crank/i], ['triangle', /^Triangle/], ['k guard', /K-guard/], ['matrix', /Matrix/], ['kiss of the dragon', /Kiss of the dragon/], ['gift wrap', /Gift wrap/], ['technical mount', /Gift wrap|onto side in mount/], ['kimura', /Kimura/],
 ];
 export function finishChecks(g, lib, cards, check) {
   const own = g.nodes.filter(n => n.own), films = g.edges.filter(e => e.own), node = t => own.find(n => n.title === t), lone = { getItem: () => null, setItem() {} };

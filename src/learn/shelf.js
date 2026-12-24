@@ -13,7 +13,8 @@ const ORDER = {
   technique: ['Takedowns', 'Guard pulls and guard work', 'Sweeps', 'Passing', 'Control', 'Back takes', 'Submissions', 'Escapes'],
   concept: [...new Set(CONCEPTS.map(c => c.group))],
 };
-const STILL = new Set(['Guards', 'Top control', 'Back and turtle']), CAT = { pull: 'Guard pulls and guard work', legs: 'Leg entanglements', escturtle: 'Escapes' };
+const TAKES = new Set(['matrix', 'kissdragon']); // back takes, listed with the back in Learn
+const STILL = new Set(['Guards', 'Top control', 'Back and turtle']), CAT = { matrix: 'Back takes', kissdragon: 'Back takes', pull: 'Guard pulls and guard work', legs: 'Leg entanglements', escturtle: 'Escapes' };
 const GI_GROUP = { standing: 'Standing', single: 'Standing', side: 'Top control', kob: 'Top control', mount: 'Top control', northsouth: 'Top control', ontop: 'Top control', toreando: 'Top control', kneecut: 'Top control', legdrag: 'Top control', back: 'Back and turtle', turtle: 'Back and turtle', crosschoke: 'Holding a submission', mountchoke: 'Holding a submission', triangle: 'Holding a submission', armbar: 'Holding a submission', topbar: 'Holding a submission', omoplata: 'Holding a submission' };
 const GI_KIND = { takedown: 'Takedowns', guard: 'Guard pulls and guard work', sweep: 'Sweeps', pass: 'Passing', control: 'Control', back: 'Back takes', attack: 'Submissions', escape: 'Escapes', standup: 'Escapes' };
 
@@ -99,7 +100,7 @@ const first = s => s.split(/(?<=[.:]) /)[0].replace(/:$/, '.');
 /** learn: the Library of topics and moves. arena: the gi graph, whose moves already know their kind. */
 export function shelf(learn, arena, example) {
   const { graph } = learn, cards = [], node = name => graph.nodes.find(n => n.name === name), add = c => cards.push(c);
-  for (const t of learn.topics) { const kind = STILL.has(t.cat) ? 'position' : 'technique', ex = example(t); add({ id: 't:' + t.id, kind, group: CAT[t.id] || t.cat, name: t.name, line: first(t.idea), wear: 'nogi', page: { screen: 'learn', type: 'topic', id: t.id }, show: ex.item ? { move: ex.item.move } : { node: ex.node, role: t.role ?? (ex.node.hold < 0 ? 1 : 0) }, more: `${t.alias || ''} ${t.cat} ${t.idea}` }); }
+  for (const t of learn.topics) { const kind = STILL.has(t.cat) && !TAKES.has(t.id) ? 'position' : 'technique', ex = example(t); add({ id: 't:' + t.id, kind, group: CAT[t.id] || t.cat, name: t.name, line: first(t.idea), wear: 'nogi', page: { screen: 'learn', type: 'topic', id: t.id }, show: ex.item ? { move: ex.item.move } : { node: ex.node, role: t.role ?? (ex.node.hold < 0 ? 1 : 0) }, more: `${t.alias || ''} ${t.cat} ${t.idea}` }); }
   for (const [id, group, name, line, at, role] of HOLDS) { const n = node(at); if (n) add({ id: 'x:' + id, kind: 'position', group, name, line, wear: 'nogi', page: { screen: 'learn', type: 'position', id: n.id, role }, show: { node: n, role }, more: at }); }
   for (const [id, group, name, line, what, from, role] of DEEDS) {
     if (!from) { const n = node(what); if (n) add({ id: 'x:' + id, kind: 'technique', group, name, line, wear: 'nogi', page: { screen: 'learn', type: 'position', id: n.id, role }, show: { node: n, role }, more: what }); continue; }

@@ -1,6 +1,6 @@
 // Turns GrappleMap's raw graph into something a game can reason about:
 // position families, who is in control, live submissions, move types and a chess-style evaluation.
-import { REACH, at, behind, chest, effort } from './anatomy.js';
+import { REACH, at, behind, chest, effort, trails } from './anatomy.js';
 import { basics } from './basics.js';
 import { LINKED, enrich, glideEdge } from './flow.js';
 import { J } from './grapplemap.js';
@@ -33,7 +33,7 @@ const FAMILY_RULES = [
   ['knee', /knee_on_belly|knee on belly|\bkob\b/],
   ['mount', /(^| )(mount|three_quarter_mount|s_mount)( |$)|mounted (triangle|arm)|3\/4 mount|¾ mount/],
   ['north', /north_south|north\/south|north south/],
-  ['legs', /\bashi( |$)|50_50|50\/50|heel_hook|knee_bar|toehold|honey hole|knee bar|calf crank|leg knot|knee knot/],
+  ['legs', /\bashi( |$)|50_50|50\/50|heel_hook|knee_bar|toehold|honey hole|knee bar|calf crank|\bmatrix\b|leg knot|knee knot/],
   ['half', /half_guard|quarter_guard|lockdown|deep_half|z_guard|knee_shield|dogfight|three_quarter_guard|half guard|¼|electric chair/],
   ['rubber', /rubber_guard|omoplata|monoplata|new york|chill dog|jiu-claw|mission control/],
   ['closed', /closed_guard|clamp guard/],
@@ -218,7 +218,7 @@ export function understand(graph) {
     n.subs = submissions(n, votes[n.id]);
     // hold: static control for player 0 (negative = player 1 is winning the position)
     const h = FAMILY[n.family].hold;
-    if (n.family === 'back') n.hold = Math.abs(n.behind) > 0.2 ? h * Math.sign(n.behind) : h * (chest(n.frame, 0)[1] <= chest(n.frame, 1)[1] ? 0.7 : 0.4);
+    if (n.family === 'back') n.hold = Math.abs(n.behind) > 0.2 ? h * Math.sign(n.behind) : trails(n.frame, 1) ? h * -0.4 : h * (chest(n.frame, 0)[1] <= chest(n.frame, 1)[1] ? 0.7 : 0.4);
     else if (upright || n.family === 'turtle') n.hold = Math.abs(n.behind) > 0.4 ? 1.9 * Math.sign(n.behind) : h;
     else n.hold = h;
     for (const s of n.subs) n.hold += (s.by ? -1 : 1) * (0.5 + 1.2 * s.tight);

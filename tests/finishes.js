@@ -1,4 +1,4 @@
-// Makes data/MatChess.txt: finishes GrappleMap does not have, in GrappleMap's own format. Each one starts from a
+// Makes data/MatChess.txt: techniques GrappleMap does not have, in GrappleMap's own format. Each one starts from a
 // GrappleMap position and says what is different; the pose solver of the gi mode does the rest.
 //   T = player 0 (GrappleMap's "top"), G = player 1. put: places in the starting position's own space, in metres.
 import { place } from '../src/data/flow.js';
@@ -36,19 +36,41 @@ export const POSES = {
   'buggy choke': { from: 'side control w/ bottom underhook', tags: 'side_control buggy_choke bottom_on_side',
     put: [['G.LKnee', [-.12, .56, .38], .4], ['G.LAnkle', [.14, .54, .04], .4], ['G.LElbow', [.1, .5, .44], .3], ['G.LHand', [-.12, .44, .46], .2], ['G.RKnee', [-.4, .42, -.1], .2], ['G.RAnkle', [-.58, .1, -.05], .2], ['G.LHip', [-.22, .3, .22], .3], ['G.RHip', [-.26, .1, .12], .2], ['T.RElbow', [-.12, .14, .4], .1]],
     near: [['G.LWrist', 'G.LKnee', .13], ['G.LElbow', 'T.Neck', .2]], loose: .3 },
+  // Guards and back takes. turn: the guard player is first turned (degrees) and moved (metres) as one piece.
+  'k-guard': { from: 'combat base vs freshly broken guard', tags: 'k_guard bottom_supine combat_base', turn: [65, 0, .24],
+    put: [['G.LHip', [-.06, .12, .25], .4], ['G.RHip', [.11, .13, .23], .4], ['G.Core', [.04, .1, .48], .3], ['G.Neck', [.06, .22, .86], .2], ['G.Head', [.05, .36, .92], .1], ['G.RKnee', [.27, .5, .1], .3], ['G.RAnkle', [.13, .52, -.3], .4], ['G.LKnee', [.2, .26, -.08], .3], ['G.LAnkle', [-.14, .34, -.24], .4], ['G.LElbow', [-.2, .13, .2], .3], ['G.LWrist', [-.2, .17, -.06], .4], ['G.RElbow', [.18, .34, .38], .2]],
+    near: [['G.RHand', 'T.RKnee', .12]], loose: .3 },
+  'matrix': { from: 'crab ride w/ ankles vs hand posts', tags: 'matrix bottom_seated leg_hook',
+    put: [['G.RKnee', [.05, .36, .04], .3], ['G.RAnkle', [.03, .27, .45], .4], ['G.LKnee', [.24, .5, .74], .3], ['G.LAnkle', [.02, .36, .5], .4], ['G.RHip', [.32, .1, .32], .3], ['G.LHip', [.33, .1, .5], .3]],
+    near: [['G.LHand', 'T.LHip', .13], ['G.RHand', 'T.RHip', .13]], loose: .3 },
+  'kiss of the dragon': { from: 'standing vs reverse dlr', tags: 'reverse_de_la_riva inverted top_standing', turn: [-80, .3, .05],
+    put: [['G.LHip', [.36, .36, .2], .4], ['G.RHip', [.38, .36, .03], .4], ['G.Core', [.47, .2, .06], .3], ['G.Neck', [.72, .1, -.1], .3], ['G.Head', [.84, .12, -.18], .2], ['G.RKnee', [.6, .62, -.1], .3], ['G.RAnkle', [.3, .64, -.32], .4], ['G.LKnee', [.58, .66, .34], .3], ['G.LAnkle', [.8, .62, 0], .3], ['G.LElbow', [.55, .08, .3], .1]],
+    near: [['G.RHand', 'T.LAnkle', .08]], loose: .3 },
+  'gift wrap': { from: 'rolled onto side in mount', tags: 'mount technical_mount gift_wrap bottom_on_side',
+    put: f => { const a = axes(f, 1), n = joint(f, 1, J.Neck), p = (l, u, w) => [0, 1, 2].map(i => n[i] + a.chestLeft[i] * l + a.chestUp[i] * u + a.chestFront[i] * w);
+      return [['G.RElbow', p(-.06, -.04, .22), .4], ['G.RWrist', p(.17, .05, .1), .4], ['T.LElbow', p(.02, .1, -.24), .3], ['T.LWrist', p(.16, .08, -.03), .3]]; },
+    near: [['T.LHand', 'G.RWrist', .065], ['T.RHand', 'G.RElbow', .1]] },
 };
+/** Turns and moves the guard player as one piece. */
+function turned(f, [deg, dx, dz]) {
+  const o = Float32Array.from(f), c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180), m = [0, 2].map(k => (f[(23 + J.LHip) * 3 + k] + f[(23 + J.RHip) * 3 + k]) / 2);
+  for (let i = 23; i < 46; i++) { const x = f[i * 3] - m[0], z = f[i * 3 + 2] - m[1]; o[i * 3] = m[0] + dx + c * x - s * z; o[i * 3 + 2] = m[1] + dz + s * x + c * z; }
+  return o;
+}
 const made = new Map();
 /** The pose of one finish. `first`: a stage before it, to thread an arm the right way round. */
 export function make(graph, name) {
   if (made.has(name)) return made.get(name); const r = POSES[name]; let f = POSES[r.from] ? make(graph, r.from) : graph.nodes.find(n => n.title.toLowerCase() === r.from)?.frame; if (!f) throw new Error('No position ' + r.from);
   const facts = (q, g) => ({ near: q.near, apart: q.apart, beside: q.beside, folded: true, put: typeof q.put === 'function' ? q.put(g) : q.put });
+  if (r.turn) f = turned(f, r.turn);
   if (r.first) f = solve(f, facts(r.first, f), { steps: 700, hold: .02, loose: r.first.loose || 0 });
   f = solve(f, facts(r, f), { steps: 1400, hold: .02, loose: r.loose || 0 }); made.set(name, f); return f;
 }
 
 /* ---------- getting in and out ---------- */
 // from, to, title, who does it
-const SIDE = 'side ctrl w/ near open elbow and crossface', CROSS = 'side control w/ head&arm', OPEN = 'straight back w/ seatbelt', HEAD = 'sprawl w/ head&arm vs turtle', UNDER = 'side control w/ bottom underhook';
+const SIDE = 'side ctrl w/ near open elbow and crossface', CROSS = 'side control w/ head&arm', OPEN = 'straight back w/ seatbelt', HEAD = 'sprawl w/ head&arm vs turtle', UNDER = 'side control w/ bottom underhook',
+  BROKEN = 'combat base vs freshly broken guard', SLX = 'single leg x w/ overhook', CRAB = 'crab ride w/ ankles vs hand posts', RDLR = 'standing vs reverse dlr', UNDERNEATH = 'crab ride w/ ankle control', ROLLED = 'rolled onto side in mount', LAP = 'seated back w/ seatbelt';
 export const MOVES = [
   [SIDE, 'americana from side control', 'americana', 'top'], [CROSS, 'americana from side control', 'americana', 'top'],
   ['americana from side control', SIDE, 'escape, elbow back to the ribs', 'bottom'],
@@ -70,12 +92,23 @@ export const MOVES = [
   ['americana from side control', SIDE, 'back to side control', 'top'], ['americana from side control', CROSS, 'back to the crossface', 'top'],
   ['americana from mount', 'mount', 'back to mount', 'top'], ['americana from mount', 'mount w/ head&arm', 'back to the crossface', 'top'],
   ['ezekiel choke from mount', 'mount w/ head&arm', 'back to the crossface', 'top'], ['ezekiel choke from mount', 'mount', 'back to mount', 'top'],
+  [BROKEN, 'k-guard', 'k-guard', 'bottom'], ['k-guard', BROKEN, 'escape, pull the knee back', 'top'],
+  ['k-guard', 'matrix', 'matrix', 'bottom'], ['matrix', 'k-guard', 'escape, turn and face them', 'top'],
+  [SLX, 'matrix', 'matrix', 'bottom'],
+  ['matrix', CRAB, 'second hook, to crab ride', 'bottom'],
+  [RDLR, 'kiss of the dragon', 'kiss of the dragon', 'bottom'], ['kiss of the dragon', RDLR, 'escape, step back and square up', 'top'],
+  ['kiss of the dragon', UNDERNEATH, 'come out behind', 'bottom'],
+  [ROLLED, 'gift wrap', 'gift wrap', 'top'], ['mount', 'gift wrap', 'gift wrap', 'top'], ['gift wrap', ROLLED, 'escape, free the wrist', 'bottom'],
+  ['gift wrap', 'back w/ arm trapped', 'take the back', 'top'], ['gift wrap', 'mount', 'back to mount', 'top'],
+  // Coming out on top: the guard player ends in the other seat.
+  ['matrix', 'turtle w/ seatbelt and near hook', 'climb to the back', 'bottom', 'swap'],
+  [CRAB, 'turtle w/ seatbelt and near hook', 'climb up to the back', 'bottom', 'swap'], [UNDERNEATH, LAP, 'pull them down, to the back', 'bottom', 'swap'],
 ];
 const at = (graph, name) => (POSES[name] ? make(graph, name) : graph.nodes.find(n => n.title.toLowerCase() === name).frame);
 /** The frames of one move. The way out is the way in, backwards. */
-export function film(graph, [from, to, title], n = 12) {
+export function film(graph, [from, to, title, , swap], n = 12) {
   const back = !!POSES[from] && /^(escape|back to)/.test(title), [a, b] = back ? [to, from] : [from, to], A = at(graph, a), B = at(graph, b);
-  const start = POSES[b].from === a ? A : applyTransform(place({ frame: B }, { frame: A }, false).t, A), r = POSES[b];
+  const start = POSES[b]?.from === a ? A : applyTransform(place({ frame: B }, { frame: A }, !!swap).t, A), r = POSES[b];
   const key = a + '>' + b; if (!films.has(key)) { const mid = r?.first && !POSES[a] ? solve(start, { put: r.first.put, folded: true }, { steps: 700, hold: .02 }) : null; films.set(key, mid ? [...between(start, mid, [], { n: Math.round(n * .55), folded: true }), ...between(mid, B, [], { n: Math.round(n * .55), folded: true }).slice(1)] : between(start, B, [], { n, folded: true })); }
   const f = films.get(key); return back ? [...f].reverse() : f;
 }
@@ -96,7 +129,7 @@ function thin(list, few = 8) {
 const C62 = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const code = f => { let s = ''; for (let i = 0; i < f.length; i++) { const v = Math.max(0, Math.min(3843, Math.round((f[i] + (i % 3 === 1 ? 0 : 2)) * 1000))); s += C62[Math.floor(v / 62)] + C62[v % 62]; } return s.match(/.{69}/g).map(l => '    ' + l).join('\n'); };
 /** The text of data/MatChess.txt. */
-export function write(graph) {
-  return [...Object.keys(POSES).map(k => `${k}\ntags: ${POSES[k].tags}\n${code(make(graph, k))}`),
-    ...MOVES.map(m => `${m[2]}\nproperties: ${m[3]}\n${film(graph, m).map(code).join('\n')}`)].join('\n') + '\n';
+export function write(graph, only = () => true) {
+  return [...Object.keys(POSES).filter(k => only([k, k])).map(k => `${k}\ntags: ${POSES[k].tags}\n${code(make(graph, k))}`),
+    ...MOVES.filter(only).map(m => `${m[2]}\nproperties: ${m[3]}\n${film(graph, m).map(code).join('\n')}`)].join('\n') + '\n';
 }

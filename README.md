@@ -90,10 +90,11 @@ GrappleMap's data is in the public domain (see `data/GrappleMap-LICENSE.txt`).
 
 `src/data/basics.js` adds everyday no-gi techniques that GrappleMap does not connect (guard pulls, stand-ups, guard changes). They are explained under "Added techniques" below. Each position shows its best moves; the rest are in `node.extra`, reached by search or "Show more". `src/game/reach.js` finds positions several moves away. All of these additions, and the 11 newest gi positions, have not been checked by a coach.
 
-## Added finishes
+## Added positions
 
-`data/MatChess.txt` holds eight positions GrappleMap does not have, with the movements in and out of them: americana (side control and mount),
-Ezekiel choke, body triangle, rear naked choke with body triangle, straight ankle lock, Peruvian necktie and buggy choke. `tests/finishes.js` makes the file:
+`data/MatChess.txt` holds twelve positions GrappleMap does not have, with the movements in and out of them: americana (side control and mount),
+Ezekiel choke, body triangle, rear naked choke with body triangle, straight ankle lock, Peruvian necktie, buggy choke, K-guard, matrix,
+kiss of the dragon and gift wrap. `tests/finishes.js` makes the file:
 each pose is a GrappleMap position plus a list of what is different, solved so bones keep their length and nothing overlaps. To make it again, from the console:
 `await polish(graph); write(graph)`, then save the text. The file is read last, so GrappleMap's own numbers stay the same. No coach has checked these poses.
 
