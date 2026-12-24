@@ -10,7 +10,7 @@ export const POSITIONS = {
     put: [], hold: 0.012,
   },
   closed: {
-    name: 'Closed guard: cross collar and sleeve', group: 'Closed guard', seed: 265, sure: 0,
+    name: 'Closed guard: cross collar and sleeve', group: 'Closed guard', seed: 265, sure: 2,
     grips: ['G.R>T.collarR', 'G.L>T.sleeveR', 'T.L>G.lapelR'],
     near: [['G.LAnkle', 'G.RAnkle', .13]],
   },
@@ -56,7 +56,7 @@ export const POSITIONS = {
     grips: ['G.L>T.sleeveR', 'G.R>T.tailR'], feet: ['G.R>T.hipL'], wrap: 'worm', near: [['G.RHand', 'T.RKnee', .26]],
   },
   slx: {
-    name: 'Single leg X with the sleeve', group: 'De La Riva', seed: 114, sure: 0,
+    name: 'Single leg X with the sleeve', group: 'De La Riva', seed: 114, sure: 1,
     grips: ['G.R>T.sleeveL'], feet: ['G.L>T.hipR'],
   },
   triangle: {
@@ -64,7 +64,7 @@ export const POSITIONS = {
     grips: ['G.L>T.sleeveR', 'G.R>T.nape'],
   },
   back: {
-    name: 'Back control: sliding collar choke', group: 'Finishes', seed: 276, swap: true, sure: 0, finish: 'G',
+    name: 'Back control: sliding collar choke', group: 'Finishes', seed: 276, swap: true, sure: 2, finish: 'G',
     grips: ['G.R>T.collarL', 'G.L>T.lapelR'],
   },
   ontop: {
@@ -80,7 +80,7 @@ export const POSITIONS = {
     grips: ['T.R>G.collarL', 'T.L>G.kneeR'],
   },
   side: {
-    name: 'Side control: collar and belt', group: 'Pins', seed: 259, sure: 0,
+    name: 'Side control: collar and belt', group: 'Pins', seed: 259, sure: 2,
     grips: ['T.L>G.nape', 'T.R>G.beltL'],
   },
   kob: {
@@ -101,7 +101,7 @@ export const POSITIONS = {
   },
   single: {
     name: 'Single leg: knee and cuff', group: 'Standing', seed: 452, sure: 0,
-    grips: ['T.L>G.kneeR', 'T.R>G.cuffR', 'G.L>T.nape'],
+    grips: ['T.L>G.kneeR', 'T.R>G.cuffR', 'G.L>T.nape'], put: [['G.RAnkle', [.07, .4, .3], .3], ['G.RKnee', [.14, .68, .25], .1]],
   },
   half: {
     name: 'Half guard: collar and sleeve', group: 'Half guard', seed: 155, sure: 0,
@@ -116,19 +116,19 @@ export const POSITIONS = {
     grips: ['G.R>T.collarR', 'G.L>T.sleeveR', 'T.L>G.kneeR'],
   },
   xguard: {
-    name: 'X-guard: knee and cuff', group: 'De La Riva', seed: 299, sure: 0,
+    name: 'X-guard: knee and cuff', group: 'De La Riva', seed: 299, sure: 2,
     grips: ['G.L>T.kneeR', 'G.R>T.cuffR'],
   },
   rdlr: {
-    name: 'Reverse De La Riva: cuff and sleeve', group: 'De La Riva', seed: 46, sure: 0,
+    name: 'Reverse De La Riva: cuff and sleeve', group: 'De La Riva', seed: 46, sure: 2,
     grips: ['G.R>T.cuffR', 'G.L>T.sleeveR'],
   },
   omoplata: {
-    name: 'Omoplata: holding the belt', group: 'Finishes', seed: 282, sure: 0, finish: 'G',
-    grips: ['G.L>T.beltback', 'G.R>T.sleeveR'],
+    name: 'Omoplata: holding the belt', group: 'Finishes', seed: 282, sure: 2, finish: 'G',
+    grips: ['G.R>T.beltback', 'G.L>T.sleeveL'],
   },
   turtle: {
-    name: 'Turtle: lapel and belt', group: 'Back and turtle', seed: 237, sure: 0,
+    name: 'Turtle: lapel and belt', group: 'Back and turtle', seed: 237, sure: 1,
     grips: ['T.L>G.lapelL', 'T.R>G.beltR'],
   },
   northsouth: {

@@ -33,7 +33,7 @@ export function planned(plan, lib, node, role, option) {
   for (const [s] of walk(plan)) for (const k of s.kids) if (k.by === 'you') {
     const x = lib.byId.get(k.via); if (!x) continue;
     if (s.pos === node.id && s.role === role && (`${option.id}/${option.role}` === k.via || option.to === k.pos)) return 'yes';
-    if (option.to === k.pos && option.destRole === k.role || (x.named && x.move.name === option.name)) like = 'like';
+    if (option.to === k.pos && option.destRole === k.role || (x.named && x.move.old === option.old)) like = 'like';
   }
   return like;
 }

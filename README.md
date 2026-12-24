@@ -7,12 +7,21 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
 
 - **Fight:** scored like IBJJF. Takedown, sweep and knee on belly 2, guard pass 3, mount and back 4, once you hold the
   position through the opponent's next turn. Near misses give advantages; passive play is penalised.
+- **Tournaments:** eight fighters, single elimination, one gold, one silver, two bronze. Four events open up with your belt.
+  Matches get longer with each belt, and only techniques legal at your belt can be used.
+- **Belts:** one stripe per level, up to four. Four stripes plus a gold, or three medals of any colour, earn the next belt.
+- **Train your mind:** in Learn, a daily lesson of five questions: see a position, choose, and watch what each choice leads to. Missed
+  questions return the next day, known ones after longer gaps. "Picture a move" is for visualization: watch, close your eyes until the
+  gong, compare.
+- **Move of the day:** a different technique every day in Learn, with a streak.
 - **Learn:** no dice. Look up a guard, move or submission, watch it at any speed and angle, and see its grips, steps,
   follow-ups and counters. Your own notes stay in this browser.
   Every topic explains when to use it, each step and why, common problems, and a drill.
+- **Library:** more than 300 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
+  points, for no-gi and gi. Search or filter them; a card opens its page in Learn or Gi, and Back returns to the same place.
 - **Game plans:** in Learn, build your own tree of "my move, if they do this, my answer". Play it in 3D, spar from its
   start, and see its moves marked during matches. Saved in this browser.
-- **Gi matches:** in the Fight tab choose Gi, then an opponent. Same dice and IBJJF points on the gi graph, starting from
+- **Gi matches:** under Fight, set Wear to Gi, then choose an opponent. Same dice and IBJJF points on the gi graph, starting from
   collar and sleeve grips, with three throws, collar chokes, a triangle and an armbar. Progress in the gi is counted apart.
 - **Gi mode (first version, for review):** a separate graph of 33 positions and 154 moves with a kimono: collar-sleeve, spider,
   lasso, De La Riva, lapel and worm guard, passes and pins. Every grip is named and explained. You can mark a pose as right or
@@ -27,7 +36,7 @@ Double-click `play.cmd`, or run:
     powershell -ExecutionPolicy Bypass -File serve.ps1 -Open
 
 Then open http://localhost:8377/. Nothing to install. An internet connection is needed the first
-time, because three.js and the fonts load from the web. Checks and simulated matches are at `/tests/`.
+time, because three.js and the fonts load from the web. Checks and simulated matches are at `/tests/` (about a minute and a half).
 
 ## How it fits together
 
@@ -36,13 +45,13 @@ time, because three.js and the fonts load from the web. Checks and simulated mat
 | `data/` | `GrappleMap.txt`, unmodified. Replace it with a newer copy and the game picks up new techniques. |
 | `src/data/` | Reads the file, rebuilds the graph, and works out families, control, submissions and move types. |
 | `src/game/` | Rules, dice odds, AI, career, drills and typed moves. No rendering, so it can be simulated. |
-| `src/learn/` | Search, grips and step descriptions read from the 3D poses, the coaching (`topics.js`, `guide.js`) and game plans (`plan.js`). |
+| `src/learn/` | Search, grips and step descriptions read from the 3D poses, the coaching (`topics.js`, `guide.js`, `concepts.js`), game plans (`plan.js`) and the library's catalogue (`shelf.js`). |
 | `src/audio/` | Synthesised instruments and effects (`synth.js`), the music itself (`tracks.js`), and playback. |
-| `src/render/` | Bodies, kits, patterns, landscapes, paper effect, dice, camera and animation. |
-| `src/gi/` | Gi mode, independent of the no-gi graph. `positions.js`, `moves.js` and `lessons.js` are the content; `sites.js` lists where cloth can be gripped; `pose.js` solves poses so grips are closed and bones keep their length; `kimono.js` builds the gi; `worker.js` prepares the animations in the background; `arena.js` turns the graph into match rules (who holds what, how hard, which submissions). |
-| `src/ui/` | Menu, match, learning mode, atlas and the map of all positions. |
+| `src/render/` | Bodies, kits, patterns, landscapes, paper effect, dice, camera and animation. `album.js` takes the library's pictures. |
+| `src/gi/` | Gi mode, independent of the no-gi graph. `positions.js`, `moves.js` and `lessons.js` are the content; `sites.js` lists where cloth can be gripped; `pose.js` solves poses so grips are closed and bones keep their length; `kimono.js` builds the gi; `films.js` reads the movements from `data/gi-films.bin`; `worker.js` works out a rougher one in the background when a pose has been corrected by hand; `arena.js` turns the graph into match rules (who holds what, how hard, which submissions). |
+| `src/ui/` | Menu, match, learning mode, library, atlas and the map of all positions. |
 
-`src/data/flow.js` adds two kinds of move that are not in GrappleMap: small shifts between nearly identical positions,
+`src/data/flow.js` adds two kinds of move that are not in GrappleMap: small shifts between positions that lie close together,
 and combinations of several real transitions. They keep matches from stalling and are never shown in the learning mode.
 
 On a phone the first tap on a move previews it and the second plays it. Picture resolution drops by itself on slow devices.
@@ -51,7 +60,19 @@ On a phone the first tap on a move previews it and the second plays it. Picture 
 To change a gi position, edit its `grips` in `src/gi/positions.js`: `G.L>T.sleeveR` means the guard player's left hand holds the
 top player's right sleeve. The pose is solved again on reload. `/tests/gi.html` draws contact sheets from the console.
 
-The scoring rules are in `src/game/scoring.js`. The coaching notes were written by Claude for this app, not by GrappleMap.
+The gi movements are worked out once and saved, because doing it well takes minutes. Where GrappleMap has real transitions between
+two positions, the movement follows them; otherwise it is worked out from the two poses. Arms and legs that would go through a body
+are led round it, and kept grips stay closed. After changing a position or move, make the file again with `tests/gi-films.js`: the
+tests say so when it no longer fits.
+
+The scoring rules are in `src/game/scoring.js`, the technique limits per belt in `src/game/legal.js`. They follow the IBJJF rule book,
+its 2024 table of illegal techniques and the changes for 2027, simplified for turns: one opponent turn stands in for three seconds.
+Ordinary matches allow every technique and only label the ones IBJJF would not. Brackets and belts are in `src/game/cup.js`, the move
+of the day in `src/learn/daily.js`. The questions are in `src/learn/situations.js` (from the Mat IQ quiz, reworded for no-gi), their
+schedule in `src/learn/mind.js`. No coach has checked them.
+
+GrappleMap's titles are working notes ("side ctrl w/ near open elbow"). `src/data/names.js` turns them into readable, unique names;
+the original stays in `old` and `title`, and the search accepts both. The coaching notes were written by Claude for this app, not by GrappleMap.
 
 Opponents live in `src/game/opponents.js`, their look in `src/render/kits.js` and their landscapes in
 `src/render/venues.js`.
@@ -67,4 +88,13 @@ GrappleMap's data is in the public domain (see `data/GrappleMap-LICENSE.txt`).
 
 ## Moves beyond GrappleMap
 
-`src/data/basics.js` adds everyday no-gi techniques that GrappleMap does not connect (guard pulls, stand-ups, guard changes). `src/data/films.js` works out their animation, in a worker. Each position shows its best moves; the rest are in `node.extra`, reached by search or "Show more". `src/game/reach.js` finds positions several moves away. All of these additions, and the 11 newest gi positions, are written from general knowledge and have not been checked by a coach.
+`src/data/basics.js` adds everyday no-gi techniques that GrappleMap does not connect (guard pulls, stand-ups, guard changes). They are explained under "Added techniques" below. Each position shows its best moves; the rest are in `node.extra`, reached by search or "Show more". `src/game/reach.js` finds positions several moves away. All of these additions, and the 11 newest gi positions, have not been checked by a coach.
+
+## Added techniques
+
+A technique in `src/data/basics.js` is only a name, where it may start and which GrappleMap positions it may end in.
+How it is done is never invented: `tests/ways.js` searches GrappleMap for real transitions that lead there one after
+the other, and joins them with at most two small adjustments. An adjustment (`glide` in `src/data/films.js`) is allowed
+only if `tests/motion.js` finds that no limb goes through a body on the way. If no such way exists, the technique is
+not offered from that position. The answers are saved in `src/data/ways.js`. After changing the techniques, make that
+file again with `write(graph)` from `tests/ways.js`.

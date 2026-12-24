@@ -17,7 +17,7 @@ const LINE_CHARS = 69, LINES_PER_FRAME = 4;
 /* ---------- transforms: ground-plane isometry + optional player swap ---------- */
 
 export const identity = () => ({ a: 1, b: 0, c: 0, d: 1, x: 0, z: 0, swap: 0 });
-const mirrored = t => t.a * t.d - t.b * t.c < 0;
+export const mirrored = t => t.a * t.d - t.b * t.c < 0;
 
 /** Result of applying `q` first, then `p`. */
 export function compose(p, q) {

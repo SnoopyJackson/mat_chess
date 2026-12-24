@@ -36,7 +36,7 @@ export class GiArena {
     this.gi = graph; this.edges = [];
     this.nodes = graph.keys.map((key, id) => {
       const [family, hold, sub] = FACTS[key], flip = TOP_IS_G.has(key) ? 1 : 0, z = ZONE[key];
-      const node = { id, key, flip, title: key, name: NAMES[key] || graph.nameOf(key), tags: [key], family, hold, subs: sub ? [{ name: sub[0], by: WHO[sub[1]] ^ flip, kind: sub[2], tight: sub[3] }] : [], zone: z ? { what: z[0], by: z[1] } : null, links: [], moves: [[], []] };
+      const node = { id, key, flip, title: key, name: NAMES[key] || graph.nameOf(key), tags: [key], family, hold, subs: sub ? [{ name: sub[0], by: WHO[sub[1]] ^ flip, kind: sub[2], tight: sub[3] }] : [], zone: z ? { what: z[0], by: z[1] } : null, low: [false, false], clinch: true, links: [], moves: [[], []] };
       Object.defineProperty(node, 'frame', { get: () => { const f = graph.position(key).frame; return flip ? swapped(f) : f; } }); return node;
     });
     this.byKey = Object.fromEntries(this.nodes.map(n => [n.key, n]));

@@ -3,9 +3,11 @@ import { filmed, prepareFilms } from '../data/films.js';
 import { perform, traverse } from '../data/grapplemap.js';
 import { FAMILY, KIND } from '../data/semantics.js';
 import { chooseMove } from '../game/ai.js';
-import { BODY } from '../game/career.js';
+import { BELTS, BODY } from '../game/career.js';
 import { toward, ways } from '../game/reach.js';
 import { near, understandMove, words } from '../game/language.js';
+import { MEDALS, STAGES, advance, eventOf, rival } from '../game/cup.js';
+import { illegal } from '../game/legal.js';
 import { LEVELS, Match, TAP, worst } from '../game/match.js';
 import { OPPONENTS } from '../game/opponents.js';
 import { OUTCOME, fatigue, flops, lands } from '../game/rules.js';
@@ -33,7 +35,7 @@ export class Play {
     onAct(root, {
       option: (v, b, e) => this.choose(v, e), menu: () => app.menu(), read: v => this.guess(v), log: () => { this.showLog = !this.showLog; this.renderCard(); },
       more: () => { this.wide = !this.wide; this.renderList(); }, aim: v => this.aim(v), unaim: () => { this.goal = null; this.renderMoves(); },
-      speed: () => { const s = app.career.data.settings; s.speed = s.speed === 1 ? 2 : 1; app.stage.speed = s.speed; app.career.save(); this.renderTop(); },
+      bracket: () => app.menu('cup'), speed: () => { const s = app.career.data.settings; s.speed = s.speed === 1 ? 2 : 1; app.stage.speed = s.speed; app.career.save(); this.renderTop(); },
       again: () => (this.drill ? app.drill(this.drill.id) : this.spar ? app.spar(this.key, this.spar) : app.fight(this.key, this.gi)), study: () => (this.gi ? app.gi(this.match.node.key) : app.atlas(this.match.node.id)), clear: () => { this.query = ''; this.renderMoves(); $('#say')?.focus(); },
     });
     root.addEventListener('input', e => { if (e.target.id === 'say') { this.query = e.target.value; this.renderList(); } });
@@ -67,13 +69,13 @@ export class Play {
   /** Ask for the animations that can come next, before anyone needs them. */
   ahead() { if (!this.gi) prepareFilms([...this.match.node.moves[this.match.role('o')], ...this.match.node.moves[this.match.role('p')], ...this.match.node.extra[this.match.role('p')]], () => this.onFilm?.()); else this.graph.gi.prepare(this.match.node.moves.flat().map(o => o.gi.id + (o.gi.other ? 's' : ''))); }
 
-  start(key, drill = null, spar = null, gi = false) {
+  start(key, drill = null, spar = null, gi = false, event = null) {
     const { app } = this, c = app.career.data, opp = OPPONENTS[key];
     this.gi = gi; this.graph = gi ? app.screens.gi.arena() : app.graph; let career = app.career;
     if (gi) { c.gi ||= { seen: {}, moves: {} }; career = Object.create(app.career, { data: { value: Object.create(c, { seen: { value: c.gi.seen }, moves: { value: c.gi.moves } }) } }); } // gi progress is counted apart
     this.key = key; this.drill = drill; this.spar = spar; this.run = Symbol('match');
     const start = gi ? this.graph.byKey.standing : spar ? app.graph.nodes[spar.root.pos] : findNode(app.graph, drill ? drill.start : OPENING), side = spar ? spar.root.role : drill ? drill.side : Math.random() < 0.5 ? 0 : 1;
-    this.match = new Match({ graph: this.graph, career, opponent: opp, start: start.id, side, drill });
+    this.match = new Match({ graph: this.graph, career, opponent: opp, start: start.id, side, drill, event, gi }); this.event = event;
     this.seat = side; // which world body belongs to the player, for the whole match
     career.data.seen[start.id] = 1; const [mine, theirs] = this.cast();
     app.stage.idle = false; app.stage.setVenue(opp.venue); app.stage.setCast(side === 0 ? [mine, theirs] : [theirs, mine]); app.stage.setPose(start.frame);
@@ -87,7 +89,7 @@ export class Play {
   async intro(mine, theirs) {
     const { app, drill, run } = this, o = this.match.opponent, c = app.career.data, el = document.createElement('div'); el.className = 'versus'; this.busy = true; this.root.classList.add('busy'); this.renderMoves();
     const half = (side, kit, name, sub) => `<div class="${side}"><i style="background-image:url(${swatch(kit.pattern, kit.top, kit.top2, 160)})"></i><p><b>${esc(name)}</b><span>${esc(sub)}</span></p></div>`;
-    el.innerHTML = half('me', mine.kit, 'You', `${c.w} won, ${c.l} lost, ${c.wt} kg`) + half('them', theirs.kit, o.name, `${o.style}, ${o.wt} kg`) + `<strong>${drill ? esc(drill.name) : 'VS'}</strong>`; this.root.append(el);
+    el.innerHTML = half('me', mine.kit, 'You', `${c.w} won, ${c.l} lost, ${c.wt} kg`) + half('them', theirs.kit, o.name, `${o.style}, ${o.wt} kg`) + `<strong>${drill ? esc(drill.name) : this.event ? STAGES[c.cup.rounds.length] : 'VS'}</strong>`; this.root.append(el);
     app.sound.play('gong'); await this.rest(drill ? 1300 : 2300); el.classList.add('gone'); await this.rest(280); el.remove(); if (this.run !== run) return;
     this.busy = false; this.root.classList.remove('busy'); this.renderMoves(); if (!drill) app.sound.play('crowd', 0.6);
   }
@@ -120,7 +122,7 @@ export class Play {
   /** Positions that match the search and are more than one move away. */
   distant(direct) {
     if (!this.query.trim() || this.drill) return []; const m = this.match, here = new Set(direct.map(o => o.to)); if (this.far?.node !== m.node || this.far.side !== m.side) this.far = { node: m.node, side: m.side, list: [...ways(this.graph, m.node, m.side).values()] };
-    const list = this.far.list.filter(w => w.count > 1 && !w.node.vague && !here.has(w.node.id)).map(w => ({ ...w, name: w.node.name, kind: w.last.kind, dest: { name: `${FAMILY[w.node.family].name} ${w.last.name}`, tags: w.node.tags }, chance: 1 / w.count })), hits = understandMove(this.query, list, KIND);
+    const list = this.far.list.filter(w => w.count > 1 && !w.node.vague && !here.has(w.node.id)).map(w => ({ ...w, name: w.node.name, old: w.node.title, kind: w.last.kind, dest: { name: `${FAMILY[w.node.family].name} ${w.last.name}`, tags: w.node.tags }, chance: 1 / w.count })), hits = understandMove(this.query, list, KIND);
     const size = w => words(w.name).length, asked = words(this.query), named = w => (asked.every(q => words(w.name).some(y => near(q, y))) ? 0 : 3), best = hits.map(w => [w, w.count + named(w) + 0.7 * Math.max(0, size(w) - asked.length)]).sort((a, b) => a[1] - b[1]).map(x => x[0]), seen = new Set(), out = best.filter(w => !seen.has(w.node.id) && seen.add(w.node.id)).slice(0, 6); out.full = hits.full; return out;
   }
   aim(v) { const [id, role] = v.split('/').map(Number); this.goal = { id, role }; this.query = ''; this.picked = null; this.renderMoves(); const l = $('.moves', this.root); if (l) l.scrollTop = 0; }
@@ -234,9 +236,17 @@ export class Play {
       if (w === 'o' && m.over.sub?.kind === 'arm') d.injury = { name: 'Sore elbow', attr: 's', left: 2 };
       if (w === 'o' && m.over.sub?.kind === 'leg') d.injury = { name: 'Sore knee', attr: 't', left: 2 };
     }
+    this.cupNote = null;
+    if (this.event && d.cup) {
+      const e = eventOf(d.cup), at = d.cup.rounds.length, medal = advance(d.cup, won); this.gain(won ? e.xp : 10);
+      if (MEDALS[medal]) d.medals.push({ event: e.id, medal, belt: d.cup.belt, gi: d.cup.gi });
+      this.cupNote = medal ? (MEDALS[medal] ? `${MEDALS[medal]} medal at the ${e.name}!` : `Out of the ${e.name} in the quarter-final.`) : `Through to the ${STAGES[at + 1].toLowerCase()} against ${OPPONENTS[rival(d.cup)].short}.`;
+    }
+    const up = !drill && app.career.promote();
     app.career.save(); app.stage.dimTo = 0;
     if (this.run === run && app.screen === 'play') { app.sound.play('bell', m.over.sub ? 1 : 3); app.sound.play('crowd', 1.4); await this.banner(m.over.sub ? (won ? 'Tap!' : 'You tap') : drill ? (won ? 'Done' : 'Not this time') : 'Time', m.over.sub ? `${m.over.how}, ${won ? 'you win' : m.opponent.short + ' wins'}` : drill ? m.over.how : won ? 'You win' : w === 'd' ? 'A draw' : `${m.opponent.short} wins`, 1900, won ? 'good' : w === 'd' ? '' : 'bad'); app.sound.feel('normal'); }
-    this.result = true;
+    if (up && this.run === run && app.screen === 'play') { app.sound.play('gong'); app.sound.play('crowd', 1.6); await this.banner(`${BELTS[d.belt]} belt!`, 'You have been promoted', 2600, 'good'); }
+    this.promoted = up ? BELTS[d.belt] : null; this.result = true;
     if (this.run === run && app.screen === 'play') { this.render(); if (m.over.sub && m.node.tap) { await this.rest(900); if (this.run === run && app.screen === 'play') app.stage.play(traverse(this.graph, m.node.tap, m.at).frames); } }
   }
 
@@ -271,8 +281,9 @@ export class Play {
     if (this.result) {
       const w = m.over.winner, title = w === 'p' ? 'You win' : w === 'd' ? 'Draw' : this.drill ? 'Not this time' : `${m.opponent.short} wins`;
       el.innerHTML = `<div class="result"><h2>${title}</h2>${this.drill ? '' : `<p class="final"><b class="me">${m.score.p}</b><span>${m.board.adv.p} advantage${m.board.adv.p === 1 ? '' : 's'} ${m.board.adv.o}</span><b class="them">${m.score.o}</b></p>`}<p>${esc(m.over.how)}${m.over.sub ? `, from ${esc(m.node.name)}` : ''}.</p><p class="note">${m.landed.p} moves landed, ${new Set(m.history).size} positions visited, ${this.xp} experience earned.</p>
+        ${this.promoted ? `<p class="medal gold"><b>Promoted to ${this.promoted.toLowerCase()} belt</b></p>` : ''}${this.cupNote ? `<p><b>${esc(this.cupNote)}</b></p><button class="go wide" data-act="bracket">See the bracket</button>` : ''}
         ${m.mistakes.length ? `<h3>Worth another look</h3><ul>${m.mistakes.slice(0, 3).map(x => `<li>Round ${x.round}: ${esc(x.name)} from ${esc(x.from)}. ${esc(x.why.charAt(0).toUpperCase() + x.why.slice(1))}.</li>`).join('')}</ul>` : ''}
-        <button class="go wide" data-act="again">${this.drill ? 'Try again' : 'Rematch'}</button><button class="wide" data-act="study">Study this position</button><button class="wide" data-act="menu">Back to the menu</button></div>`;
+        ${this.event ? '' : `<button class="go wide" data-act="again">${this.drill ? 'Try again' : 'Rematch'}</button>`}<button class="wide" data-act="study">Study this position</button><button class="wide" data-act="menu">Back to the menu</button></div>`;
       return;
     }
     const reads = this.reads.length && !this.guessed && !this.busy ? `<div class="read"><p>What is ${m.opponent.short} about to try?</p>${this.reads.map(k => `<button data-act="read" data-v="${k}">${KIND[k].name}</button>`).join('')}</div>` : '';
@@ -289,7 +300,7 @@ export class Play {
     el.innerHTML = head + all.map(o => {
       const mods = m.modifiers('p', o), replies = o.dest ? o.dest.moves : null;
       const threat = o.dest?.subs[0], mine = threat && threat.by === o.destRole;
-      return `<button class="option k-${o.kind}" data-act="option" data-v="${o.id}" ${this.busy ? 'disabled' : ''}><span class="name"><b>${esc(o.name)}</b><small>${o.dest ? (o.combo ? `${o.combo} steps, ` : '') + 'to ' + esc(o.dest.name) : esc(o.detail)}</small>${o.scores?.length ? `<em class="worth">+${o.scores.reduce((t, h) => t + h.points, 0)} ${esc(o.scores.map(h => h.name.toLowerCase()).join(' and '))}</em>` : ''}${o.way ? '<em class="worth plan">On the way</em>' : ''}${o.plan ? `<em class="worth plan">${o.plan === 'yes' ? 'In your plan' : 'Fits your plan'}</em>` : ''}</span><span class="odds">${o.type === 'brace' ? '+9' : pct(o.chance)}<small>${o.type === 'brace' ? 'stamina' : `costs ${o.cost}`}</small></span>
+      return `<button class="option k-${o.kind}" data-act="option" data-v="${o.id}" ${this.busy ? 'disabled' : ''}><span class="name"><b>${esc(o.name)}</b><small>${o.dest ? (o.combo ? `${o.combo} steps, ` : '') + 'to ' + esc(o.dest.name) : esc(o.detail)}</small>${o.scores?.length ? `<em class="worth">+${o.scores.reduce((t, h) => t + h.points, 0)} ${esc(o.scores.map(h => h.name.toLowerCase()).join(' and '))}</em>` : ''}${m.event || m.drill ? '' : (t => (t ? `<em class="rule">${t}</em>` : ''))(illegal(o, this.app.career.belt, this.gi))}${o.way ? '<em class="worth plan">On the way</em>' : ''}${o.plan ? `<em class="worth plan">${o.plan === 'yes' ? 'In your plan' : 'Fits your plan'}</em>` : ''}</span><span class="odds">${o.type === 'brace' ? '+9' : pct(o.chance)}<small>${o.type === 'brace' ? 'stamina' : `costs ${o.cost}`}</small></span>
         <span class="more"><b class="again">Tap again to do it</b>${KIND[o.kind].name}${mods.length && o.type !== 'brace' ? ': ' + mods.map(([l, n]) => `${l} ${signed(n)}`).join(', ') : ''}${replies ? `. Opens ${replies[o.destRole].length} for you, ${replies[1 - o.destRole].length} for them` : ''}${o.combo ? `. Through ${esc(o.via.join(', then '))}` : ''}${threat ? `. ${mine ? 'You threaten' : 'Walks into'} ${esc(an(threat.name))}` : ''}.</span></button>`;
     }).join('') + tail;
   }

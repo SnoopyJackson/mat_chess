@@ -10,7 +10,8 @@ import { wrapOf } from './wrap.js';
 const swapText = t => t.replace(/[TG]\./g, m => (m === 'T.' ? 'G.' : 'T.'));
 
 export class GiGraph {
-  constructor(nodes, corrections = {}, edges = []) { this.nodes = nodes; this.edges = edges; this.frames = {}; this.version = 1; this.corrections = corrections; this.keys = Object.keys(POSITIONS); this.moves = MOVES.map((m, id) => ({ ...m, id })); this.solved = {}; this.films = {}; }
+  /** `saved`: the films from films.js, or a promise of them. */
+  constructor(nodes, corrections = {}, edges = [], saved = {}) { this.saved = {}; if (saved.then) this.loading = saved.then(s => { this.saved = s; this.loading = null; this.onFilm?.(); }); else this.saved = saved; this.nodes = nodes; this.edges = edges; this.frames = {}; this.version = 1; this.corrections = corrections; this.keys = Object.keys(POSITIONS); this.moves = MOVES.map((m, id) => ({ ...m, id })); this.solved = {}; this.films = {}; }
   position(key) {
     if (this.solved[key]) return this.solved[key];
     const d = POSITIONS[key], fix = this.corrections[key]; let f = this.nodes[d.seed].frame; if (d.swap) f = swapped(f); if (d.mirror) f = mirrored(f);
@@ -20,6 +21,8 @@ export class GiGraph {
   nameOf(key) { return POSITIONS[key].name; }
   /** Prepare every film in the background, the moves out of `keys` first. Without workers they are made when needed. */
   prepare(first = null) {
+    if (this.loading) { this.loading.then(() => this.prepare(first)); return; }
+    const missing = this.moves.flatMap(m => (m.from === 'standing' ? [[m.id, false], [m.id, true]] : [[m.id, false]])).filter(q => !this.stored(...q)); if (!missing.length) return;
     if (typeof Worker === 'undefined' || this.noWorker) return;
     if (!this.worker) try {
       this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -28,19 +31,30 @@ export class GiGraph {
     } catch { this.noWorker = true; return; }
     if (this.sent !== this.version) {
       this.sent = this.version; const nodes = {}, edges = {}; for (const k of this.keys) { const s = POSITIONS[k].seed; nodes[s] = { frame: this.nodes[s].frame }; } for (const m of this.moves) for (const e of m.clip?.edges || []) edges[e] = { frames: this.edges[e].frames };
-      this.worker.postMessage({ start: true, version: this.version, nodes, edges, corrections: this.corrections });
+      this.worker.postMessage({ start: true, version: this.version, nodes, edges, missing, corrections: this.corrections });
     }
     if (first) this.worker.postMessage({ first });
   }
-  ready(id, swap = false) { return !!this.films[id + (swap ? 's' : '')]; }
+  ready(id, swap = false) { return !!(this.films[id + (swap ? 's' : '')] || this.stored(id, swap)); }
+  /** The saved film, unless a person has corrected one of its two poses: then it no longer fits. */
+  stored(id, swap = false) { const m = this.moves[id]; return !this.corrections[m.from] && !this.corrections[m.to] && this.saved[id + (swap ? 's' : '')]; }
+  /** What both ends of a move look like, and the grips that can stay closed. */
+  ends(id, swap = false) {
+    const m = this.moves[id], A = this.position(m.from), b = this.position(m.to), after = m.flip ? b.grips.map(swapText) : b.grips;
+    return { m, a: swap ? swapped(A.frame) : A.frame, target: m.flip ? swapped(b.frame) : b.frame, keep: m.clip ? m.clip.hold : A.grips.filter(g => after.includes(g) && !/tail/.test(g)) };
+  }
+  /** A saved film, fitted exactly onto its two poses. */
+  open(id, swap = false) {
+    const s = this.stored(id, swap); if (!s) return null; const { a, target, keep } = this.ends(id, swap), frames = s.frames(), last = frames.length - 1, align = alignTo(target, frames[last]);
+    frames[0] = a; frames[last] = applyTransform(align, target); return { frames, keep: s.free ? [] : keep, align, letGo: s.letGo };
+  }
   /** A person's own version of a pose. null goes back to the original. */
   correct(key, frame) { if (frame) this.corrections[key] = [...frame].map(v => +v.toFixed(4)); else delete this.corrections[key]; this.version++; this.solved = {}; this.frames = {}; this.films = {}; }
   from(key) { return this.moves.filter(m => m.from === key); }
   into(key) { return this.moves.filter(m => m.to === key); }
   /** The slow part of a film: only numbers, so a worker can do it. `swap`: from standing, the other player starts it. */
   make(id, swap = false) {
-    const m = this.moves[id], A = this.position(m.from).frame, a = swap ? swapped(A) : A, from = this.position(m.from).grips, b = this.position(m.to), target = m.flip ? swapped(b.frame) : b.frame;
-    const after = m.flip ? b.grips.map(swapText) : b.grips, keep = m.clip ? m.clip.hold : from.filter(g => after.includes(g) && !/tail/.test(g)), join = (...l) => l.reduce((x, y) => [...x, ...y.slice(1)]);
+    const { m, a, target, keep } = this.ends(id, swap), join = (...l) => l.reduce((x, y) => [...x, ...y.slice(1)]);
     let start = a, frames = null;
     if (m.clip) { // a throw from GrappleMap, with the hands put onto the gi
       let at = null; const raw = join(...m.clip.edges.map(e => this.edges[e].frames.map(f => { if (m.clip.mirror) f = mirrored(f); return m.flip ? swapped(f) : f; })).map((l, i, all) => { if (!i) { at = alignTo(l[0], a); return l.map(f => applyTransform(at, f)); } const prev = applyTransform(at, all[i - 1][all[i - 1].length - 1]); at = alignTo(l[0], prev); return l.map(f => applyTransform(at, f)); }));
@@ -54,7 +68,7 @@ export class GiGraph {
   /** The move as frames, starting exactly at the position's own pose. */
   film(id, swap = false) {
     const key = id + (swap ? 's' : ''); if (this.films[key]?.after) return this.films[key];
-    const m = this.moves[id], a = this.position(m.from), b = this.position(m.to), after = m.flip ? b.grips.map(swapText) : b.grips, made = this.films[key] || this.make(id, swap);
+    const m = this.moves[id], a = this.position(m.from), b = this.position(m.to), after = m.flip ? b.grips.map(swapText) : b.grips, made = this.films[key] || this.open(id, swap) || this.make(id, swap);
     return this.films[key] = { ...made, lost: a.grips.filter(g => !after.includes(g)), made: after.filter(g => !a.grips.includes(g)), after, wrapA: a.wrap, wrapB: b.wrap };
   }
 }

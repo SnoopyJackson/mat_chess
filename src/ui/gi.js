@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { J, PLAYER } from '../data/grapplemap.js';
 import { GiArena } from '../gi/arena.js';
+import { loadFilms } from '../gi/films.js';
 import { GiGraph } from '../gi/graph.js';
 import { GiBody } from '../gi/kimono.js';
 import { GI_KITS } from '../gi/kits.js';
@@ -12,7 +13,7 @@ import { POSITIONS } from '../gi/positions.js';
 import { WHO, readGrip, sayGrip, SITES } from '../gi/sites.js';
 import { $, esc, onAct, taken, wide } from './dom.js';
 
-const KEY = 'matchess-gi', SPEEDS = [[0.25, '¼×'], [0.5, '½×'], [1, '1×']], RATE = 6; // film frames per second at full speed
+const KEY = 'matchess-gi', SPEEDS = [[0.25, '¼×'], [0.5, '½×'], [1, '1×']], RATE = 6, LONGEST = 5; // film frames per second at full speed, and the most seconds a film may take
 const GROUPS = [...new Set(Object.values(POSITIONS).map(p => p.group))], owner = key => (POSITIONS[key].finish === 'T' || key === 'single' || key === 'turtle' || ['Passing', 'Pins'].includes(POSITIONS[key].group) ? 'T' : 'G'), other = w => (w === 'G' ? 'T' : 'G');
 const HANDLES = ['Head', 'Neck', 'Core', 'LShoulder', 'RShoulder', 'LElbow', 'RElbow', 'LHand', 'RHand', 'LHip', 'RHip', 'LKnee', 'RKnee', 'LAnkle', 'RAnkle', 'LToe', 'RToe'];
 const SOURCES = [['De La Riva, Grapplearts', 'https://www.grapplearts.com/what-is-de-la-riva-guard/'], ['Lasso, Evolve MMA', 'https://evolve-mma.com/blog/complete-guide-to-the-bjj-lasso-guard/'], ['Lasso, BJJ Atlas', 'https://bjj-atlas.pages.dev/guard-system/lasso-guard'], ['Collar-sleeve, Digitsu', 'https://digitsu.com/t/collar-sleeve-guard'], ['Collar-sleeve, Sensō', 'https://sensobjj.com/blogs/graciemag-1/how-to-play-collar-sleeve-the-breakdown-series'], ['Worm guard, Keenan Online', 'https://keenanonline.com/?p=3252'], ['Worm guard, Low Kick MMA', 'https://lowkickmma.com/worm-guard'], ['Lapel guards, Digitsu', 'https://digitsu.com/a/overview-of-modern-lapel-guards-including-worm-guard'], ['Toreando, BJJ Atlas', 'https://bjj-atlas.pages.dev/guard-passing/toreando'], ['Knee on belly, BJJ Atlas', 'https://bjj-atlas.pages.dev/immobilizations/knee-on-belly']];
@@ -23,7 +24,7 @@ export class Gi {
     try { this.mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { this.mine = {}; }
     this.mine.poses ||= {}; this.mine.review ||= {}; this.mine.notes ||= {};
     onAct(root, {
-      menu: () => app.menu(), fight: () => { app.career.data.settings.gi = true; app.career.save(); app.screens.menu.tab = 'fight'; app.menu(); }, back: () => this.back(), home: () => this.go({ type: 'home' }), position: v => this.go({ type: 'position', key: v }), move: v => this.go({ type: 'move', id: +v }),
+      menu: () => app.menu(), library: () => app.library(), fight: () => { app.career.data.settings.gi = true; app.career.save(); app.screens.menu.tab = 'fight'; app.menu(); }, back: () => this.back(), home: () => this.go({ type: 'home' }), position: v => this.go({ type: 'position', key: v }), move: v => this.go({ type: 'move', id: +v }),
       arrive: () => { const m = this.move(); this.go({ type: 'position', key: m.to, keep: true }, m.flip ? other(this.me) : this.me); },
       seat: v => { this.me = v; this.dress(); this.load(true); this.render(true); }, view: v => app.stage.look(v), labels: () => { this.labels = !this.labels; this.mark(); this.card(); },
       play: () => this.toggle(), step: v => { const n = this.move().steps.length, s = this.clip.last / n; this.seek(Math.max(0, Math.min(this.clip.last, +v > 0 ? (Math.floor(this.clip.t / s + 1.001)) * s : (Math.ceil(this.clip.t / s - 1.001)) * s))); }, seek: v => this.seek(+v), speed: v => { this.speed = +v; this.card(); },
@@ -40,10 +41,13 @@ export class Gi {
     root.addEventListener('submit', e => { e.preventDefault(); $('.body [data-act]', root)?.click(); });
   }
   store() { this.mine.poses = this.graph.corrections; try { localStorage.setItem(KEY, JSON.stringify(this.mine)); } catch { /* private window: kept until the page closes */ } }
-  start() { return this.graph ||= new GiGraph(this.app.graph.nodes, this.mine.poses, this.app.graph.edges); }
+  start() { return this.graph ||= new GiGraph(this.app.graph.nodes, this.mine.poses, this.app.graph.edges, loadFilms()); }
   /** The same positions and moves as a graph for matches. */
   arena() { return this.ring ||= new GiArena(this.start()); }
-  open(key = null) { this.start(); if (key) { this.page = { type: 'position', key }; this.me = owner(key); this.trail = []; } this.app.stage.idle = false; this.app.stage.setVenue('dawn'); this.app.stage.grab = e => this.grab(e); this.dress(); this.load(); this.render(); }
+  open(key = null) { this.start(); if (this.from) { this.from = null; this.trail = []; this.page = { type: 'home' }; } if (key) { this.page = { type: 'position', key }; this.me = owner(key); this.trail = []; } this.ready(); }
+  ready() { this.app.stage.idle = false; this.app.stage.setVenue('dawn'); this.app.stage.grab = e => this.grab(e); this.dress(); this.load(); this.render(); }
+  /** Opened from a card in the library: Back leads there again. */
+  visit(page) { this.start(); this.page = page; this.me = page.type === 'move' ? this.graph.moves[page.id].by : owner(page.key); this.trail = []; this.from = 'library'; this.q = ''; this.edit = null; this.ready(); }
   close() { this.stop(); this.edit = null; this.app.stage.grab = null; if (this.dressed) { this.dressed = false; this.app.stage.setMarks([]); } }
   /** You always wear white, whichever side of the position you take. */
   dress() {
@@ -52,11 +56,12 @@ export class Gi {
   }
 
   go(page, me = this.me) { this.trail.push([this.page, this.me]); if (this.trail.length > 60) this.trail.shift(); this.me = me; this.enter(page); }
-  back() { const x = this.trail.pop(); if (x) { this.me = x[1]; this.enter({ ...x[0], keep: true }); } }
+  back() { const x = this.trail.pop(); if (!x && this.from) { this.app.library(); return; } if (x) { this.me = x[1]; this.enter({ ...x[0], keep: true }); } }
   enter(page) {
     this.stop(); this.page = page; this.q = ''; this.edit = null; const was = this.dressedAs;
     if (page.type === 'position' && !page.keep) this.me = owner(page.key); this.dressedAs = this.me; if (was !== this.me) this.dress(); this.load(); this.render();
   }
+  owner(key) { return owner(key); }
   move() { return this.graph.moves[this.page.id]; }
   load(keep = false) {
     const { stage } = this.app, p = this.page; this.stop(); this.clip = null; this.at = -1;
@@ -67,7 +72,7 @@ export class Gi {
   /** Which grips are closed right now, and how the loose lapel runs. */
   cloth() {
     const c = this.clip; let list = this.pos?.grips || [], wrap = this.pos?.wrap || null;
-    if (c) { const t = c.t / c.last, from = this.graph.position(this.move().from); list = t >= 0.93 ? c.after : t <= 0.07 ? from.grips : c.keep; wrap = c.wrapA && c.wrapB ? (t < 0.5 ? c.wrapA : c.wrapB) : t < 0.2 ? c.wrapA : t > 0.9 ? c.wrapB : null; if (wrap && t > 0.07 && t < 0.93) list = [...new Set([...list, ...(wrap === c.wrapA ? from.grips : c.after).filter(g => /tail/.test(g))])]; }
+    if (c) { const t = c.t / c.last, from = this.graph.position(this.move().from); list = t >= 0.93 ? c.after : t <= 0.07 ? from.grips : c.t < c.letGo ? c.keep : []; wrap = c.wrapA && c.wrapB ? (t < 0.5 ? c.wrapA : c.wrapB) : t < 0.2 ? c.wrapA : t > 0.9 ? c.wrapB : null; if (wrap && t > 0.07 && t < 0.93) list = [...new Set([...list, ...(wrap === c.wrapA ? from.grips : c.after).filter(g => /tail/.test(g))])]; }
     this.live = list.map(readGrip); for (const f of this.app.stage.fighters) { f.body.grips = this.live; f.body.wrap = wrap; }
   }
   /** Rows of { who, text, why, p, j }: hands first, then feet. */
@@ -89,7 +94,7 @@ export class Gi {
   seek(t) { this.pause(); this.show(t); }
   run() {
     let last = performance.now(), rest = 0; cancelAnimationFrame(this.raf);
-    const tick = now => { if (!this.playing || !this.clip) return; const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; if (this.clip.t >= this.clip.last) { rest += dt; if (rest > 1.8) { rest = 0; this.show(0); } } else this.show(Math.min(this.clip.last, this.clip.t + dt * RATE * this.speed)); this.raf = requestAnimationFrame(tick); };
+    const tick = now => { if (!this.playing || !this.clip) return; const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; if (this.clip.t >= this.clip.last) { rest += dt; if (rest > 1.8) { rest = 0; this.show(0); } } else this.show(Math.min(this.clip.last, this.clip.t + dt * Math.max(RATE, this.clip.last / LONGEST) * this.speed)); this.raf = requestAnimationFrame(tick); };
     this.raf = requestAnimationFrame(tick);
   }
   show(t) {
@@ -125,7 +130,7 @@ export class Gi {
     const top = stay ? $('.moves', this.root)?.scrollTop : 0;
     this.root.innerHTML = `<div class="top"><div class="tools"><button data-sound aria-label="Music and sound">Music</button><button data-act="menu">Menu</button></div></div><section class="card player"></section>
       <section class="sheet moves"><form><label for="gilook">Gi mode</label><input id="gilook" type="search" autocomplete="off" placeholder="A guard, grip or move" value="${esc(this.q)}"></form>
-      ${this.page.type !== 'home' ? `<nav>${this.trail.length ? '<button data-act="back">Back</button>' : ''}<button data-act="home">All positions</button></nav>` : ''}<div class="body"></div></section>`;
+      ${this.page.type !== 'home' ? `<nav>${this.trail.length || this.from ? `<button data-act="back">${this.trail.length ? 'Back' : 'Back to the library'}</button>` : ''}<button data-act="home">All positions</button></nav>` : ''}<div class="body"></div></section>`;
     this.card(); this.body(); if (stay) $('.moves', this.root).scrollTop = top; this.layout();
   }
   layout() { if (this.root.hidden) return; const m = $('.moves', this.root), c = $('.card', this.root); if (!m) return; this.app.stage.setInsets(wide() ? { right: taken(m), top: 20, bottom: c.offsetHeight } : { top: 8, bottom: innerHeight - c.getBoundingClientRect().top }); }

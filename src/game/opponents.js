@@ -176,6 +176,6 @@ export const OPPONENTS = {
   },
 };
 /** Does this action belong to their signature game? */
-export const isBest = (opp, act) => !!opp.best && act.type !== 'defend' && opp.best.re.test(act.type === 'move' ? `${act.name} ${act.dest.name}` : act.sub?.name || '');
+export const isBest = (opp, act) => !!opp.best && act.type !== 'defend' && opp.best.re.test(act.type === 'move' ? `${act.old || act.name} ${act.dest.old || act.dest.name}` : act.sub?.name || '');
 /** 1 to 3: how hard they are before levels and settings. */
 export const tier = opp => { const s = Object.values(opp.a).reduce((x, y) => x + y, 0); return s < 27 ? 1 : s < 34 ? 2 : 3; };

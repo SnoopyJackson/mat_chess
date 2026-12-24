@@ -5,23 +5,29 @@ import { identity, perform } from '../data/grapplemap.js';
 import { BODY } from './career.js';
 import { isBest } from './opponents.js';
 import { fatigue, flops, judge, lands, odds } from './rules.js';
+import { illegal } from './legal.js';
 import { STALL, Scoring, upright } from './scoring.js';
 
 export const ROUNDS = 18, TAP = 3;
 /** How strong and how sharp opponents are. Drills ignore this. */
 export const LEVELS = { easy: { label: 'Easy', skill: -2, sharpness: 1 }, normal: { label: 'Normal', skill: 0, sharpness: 1.6 }, hard: { label: 'Hard', skill: 1, sharpness: 2.4 } };
+/** Opponents improve a little as you do, but always by less than the two points a level gives you. */
+export const growth = level => Math.floor((level - 1) / 6);
 const other = w => (w === 'p' ? 'o' : 'p');
 const both = v => ({ p: v, o: v });
 
 export class Match {
-  /** @param opts {graph, career, opponent, start, side, drill, rng} `side` is the player's role (0 top, 1 bottom). */
-  constructor({ graph, career, opponent, start, side = 0, drill = null, rng = Math.random }) {
-    Object.assign(this, { graph, career, opponent, drill, rng, side });
+  /**
+   * @param opts {graph, career, opponent, start, side, drill, event, gi, rng} `side` is the player's role (0 top, 1 bottom).
+   * `event`: a tournament match, { belt, rounds, skill }: only techniques legal at that belt can be used.
+   */
+  constructor({ graph, career, opponent, start, side = 0, drill = null, event = null, gi = false, rng = Math.random }) {
+    Object.assign(this, { graph, career, opponent, drill, event, gi, rng, side });
     this.node = graph.nodes[start]; this.at = identity();
-    this.stamina = both(100); this.board = new Scoring(); this.grip = both(0); this.momentum = both(0);
+    this.stamina = both(100); this.board = new Scoring(this.node, { p: side, o: 1 - side }); this.grip = both(0); this.momentum = both(0);
     this.braced = both(false); this.lock = null; this.round = 1; this.over = null; this.read = null;
     this.history = [this.node.id]; this.landed = both(0); this.recent = []; this.mistakes = [];
-    this.rounds = drill ? drill.rounds : ROUNDS;
+    this.rounds = drill ? drill.rounds : event ? event.rounds : ROUNDS;
   }
 
   get score() { return this.board.points; }
@@ -29,7 +35,7 @@ export class Match {
   /** Static control of the current position, seen from fighter w. */
   hold(w) { return (this.role(w) ? -1 : 1) * this.node.hold; }
   value(w) { return (this.role(w) ? -1 : 1) * this.node.value; }
-  threat(w) { return this.node.subs.find(s => s.by === this.role(w)) || null; }
+  threat(w) { return this.node.subs.find(s => s.by === this.role(w) && !(this.event && illegal({ type: 'finish', sub: s }, this.event.belt, this.gi))) || null; }
 
   attributes(w) {
     const c = this.career.data, a = {}, mine = w === 'p' ? c.wt : this.opponent.wt, theirs = w === 'p' ? this.opponent.wt : c.wt;
@@ -37,7 +43,7 @@ export class Match {
       Object.assign(a, c.a);
       if (c.injury) a[c.injury.attr] = Math.max(1, a[c.injury.attr] - 1);
       for (const [k, v] of Object.entries(BODY[c.body].bonus)) a[k] += v;
-    } else for (const k in this.opponent.a) a[k] = Math.max(1, this.opponent.a[k] + Math.floor((c.level - 1) / 2) + (this.drill ? 0 : LEVELS[c.settings?.level]?.skill ?? 0));
+    } else for (const k in this.opponent.a) a[k] = Math.max(1, this.opponent.a[k] + growth(c.level) + (this.drill ? 0 : LEVELS[c.settings?.level]?.skill ?? 0) + (this.event?.skill ?? 0));
     const diff = Math.max(-2, Math.min(2, Math.round((mine - theirs) / 10)));
     if (diff > 0) { a.t += diff; a.c += diff; a.p += diff; } else a.g -= diff;
     return a;
@@ -75,7 +81,7 @@ export class Match {
       difficulty: Math.round(4 - 4 * mine.tight), cost: 6, detail: this.lock?.by === w ? 'It is already locked in' : 'Squeeze for the tap',
     });
     const moves = this.node.moves[this.role(w)], more = all ? this.node.extra?.[this.role(w)] || [] : [];
-    for (const m of [...moves, ...more]) list.push({
+    for (const m of [...moves, ...more]) if (!this.event || !illegal({ ...m, type: 'move', dest: this.graph.nodes[m.to] }, this.event.belt, this.gi)) list.push({
       ...m, type: 'move', attr: KIND[m.kind].attr, dest: this.graph.nodes[m.to],
       difficulty: Math.max(0, Math.min(5, Math.round(0.7 + 0.6 * Math.max(0, m.gain) + (m.undo ? 1 : 0) + 0.7 * ((m.combo || 1) - 1) + (m.hard || 0)))),
       cost: Math.max(2, Math.min(9, Math.round(2 + m.effort * 2.2))),
@@ -95,18 +101,18 @@ export class Match {
    * referee's `calls` (points, advantages, penalties) and `reached`: scoring positions still to be held.
    */
   act(w, action) {
-    const { board } = this, due = { p: [...board.pending.p], o: [...board.pending.o] }, ev = this.attempt(w, action);
+    const { board } = this, due = { p: [...board.pending.p], o: [...board.pending.o] }, was = { p: this.lock?.by === 'o', o: this.lock?.by === 'p' }, ev = this.attempt(w, action);
     if (this.over) return ev;
     const lock = this.lock;
-    ev.calls.push(...board.settle(w, due, this.node, { p: this.role('p'), o: this.role('o') }, { p: lock?.by === 'o', o: lock?.by === 'p' }, flops(ev.outcome)));
+    ev.calls.push(...board.settle(w, due, this.node, { p: this.role('p'), o: this.role('o') }, { p: lock?.by === 'o', o: lock?.by === 'p' }, flops(ev.outcome), was));
     if (!this.drill) this.watch(w, action, ev);
     return ev;
   }
-  /** Three passive turns in a row is stalling, unless you are pinned and only defending. */
+  /** Three passive turns in a row is stalling, unless you are pinned and only defending, or hold mount or the back. */
   watch(w, action, ev) {
     const { board } = this, passive = action.type === 'brace' || action.type === 'grips';
     if (!passive) { if (!action.shift && !action.undo) board.idle[w] = 0; return; }
-    if (this.hold(w) < -1 || ++board.idle[w] < STALL) return;
+    if (this.hold(w) < -1 || board.exempt(this.node, this.role(w)) || ++board.idle[w] < STALL) return;
     board.idle[w] = 0; ev.calls.push(...board.penalise(w));
     if (board.pen[w] >= 4) this.finish(other(w), 'Disqualified for stalling');
   }
@@ -208,7 +214,7 @@ export class Match {
       else if (this.drill.lost?.(this)) this.finish('o', 'Objective lost');
       else if (this.round > this.rounds) this.finish(this.drill.survive ? 'p' : 'o', this.drill.survive ? 'You held on' : 'Out of rounds');
     } else if (this.round > this.rounds) {
-      const calls = this.board.close();
+      const calls = this.board.close({ p: this.lock?.by === 'o', o: this.lock?.by === 'p' });
       this.finish(...this.board.verdict(() => this.landed.p - this.landed.o || this.value('p')));
       return calls;
     }

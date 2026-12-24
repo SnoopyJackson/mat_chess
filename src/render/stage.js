@@ -1,6 +1,7 @@
 // Owns the canvas: fighters, arena, camera, dice, and the animations between positions.
 import * as THREE from 'three';
 import { FRAME, J, PLAYER } from '../data/grapplemap.js';
+import { Album } from './album.js';
 import { Arena } from './venues.js';
 import { Dice } from './dice.js';
 import { Fighter, Ghost } from './fighter.js';
@@ -46,8 +47,11 @@ export class Stage {
     this.last = performance.now(); r.setAnimationLoop(now => this.tick(now));
   }
 
+  /** While the library covers everything, only its small pictures are drawn. */
+  openAlbum() { return this.album ||= new Album(this); }
+  closeAlbum() { if (!this.album) return; this.album.close(); this.album = null; this.resize(); }
   resize() {
-    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (w * h))) * (this.quality ??= 1);
+    if (this.album) return; const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (w * h))) * (this.quality ??= 1);
     this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.paper.resize(Math.round(w * dpr), Math.round(h * dpr)); this.w = w; this.h = h;
   }
   /** Slow device: draw fewer pixels. If that does not help, the pixels were not the problem, so go back. */
@@ -92,8 +96,9 @@ export class Stage {
 
   /** Animate through keyframes. With reach < 1 the attempt stops there and falls back. */
   play(frames, reach = 1, { drama = 0 } = {}) {
+    if (reach < 1) frames = frames.slice(0, 9); // a long technique is stopped early on
     this.anim?.done(); this.clearPreview();
-    const steps = frames.length - 1, ms = (reach < 1 ? 1150 : clamp(450 + steps * 235, 850, 3400) * (1 + (this.impacts ? drama : 0))) / this.speed, fall = reach < 1 ? null : landing(frames);
+    const steps = frames.length - 1, ms = (reach < 1 ? 1150 : clamp(450 + steps * 235, 850, 4800) * (1 + (this.impacts ? drama : 0))) / this.speed, fall = reach < 1 ? null : landing(frames);
     return new Promise(res => { this.anim = { frames, reach, fall: fall?.drop > 0.22 ? fall : null, t0: performance.now(), ms: reduced.matches ? 60 : ms, done: () => { if (this.anim) { poseAt(frames, reach < 1 ? 0 : 1, this.frame); this.anim = null; res(); } } }; });
   }
   /** A body hits the mat: shake, punch in, dust, and a very short freeze. */
@@ -144,7 +149,7 @@ export class Stage {
   }
 
   tick(now) {
-    const real = (now - this.last) / 1000, dt = Math.min(0.05, real), t = now / 1000; this.last = now; this.watchSpeed(real);
+    const real = (now - this.last) / 1000, dt = Math.min(0.05, real), t = now / 1000; this.last = now; if (this.album) { this.album.step(); return; } this.watchSpeed(real);
     if (this.anim) {
       const a = this.anim, p = clamp((now - a.t0) / a.ms, 0, 1), full = a.reach >= 1;
       if (a.fall && ease(p) >= a.fall.t - 0.02) { const f = a.fall; a.fall = null; this.hit(clamp((f.drop - 0.1) / 0.6, 0.3, 1), f.body); }

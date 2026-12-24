@@ -58,7 +58,7 @@ export class Atlas {
   renderResults() {
     const el = $('#found'); if (!el) return;
     const words = this.q.toLowerCase().split(/\s+/).filter(Boolean), seen = this.app.career.data.seen;
-    const hits = this.app.graph.nodes.filter(n => (!this.family || n.family === this.family) && words.every(w => (n.name + ' ' + n.tags.join(' ').replace(/_/g, ' ')).toLowerCase().includes(w)));
+    const hits = this.app.graph.nodes.filter(n => (!this.family || n.family === this.family) && words.every(w => (n.name + ' ' + n.title + ' ' + n.tags.join(' ').replace(/_/g, ' ')).toLowerCase().includes(w)));
     el.innerHTML = `<p class="note">${hits.length} position${hits.length === 1 ? '' : 's'}${hits.length > SHOW ? `, showing the first ${SHOW}` : ''}</p>` + hits.slice(0, SHOW).map(n => `<button class="option" data-act="jump" data-v="${n.id}"><span class="name"><b>${esc(n.name)}</b><small>${FAMILY[n.family].name}, ${exits(n).length} ways on${seen[n.id] ? ', reached' : ''}</small></span></button>`).join('');
   }
   close() { this.map?.stop(); this.map = null; }

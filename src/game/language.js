@@ -30,9 +30,9 @@ export function understandMove(text, options, kinds) {
   const query = [...new Set(words(t))];
   if (!query.length) return [];
   const score = (q, target, weight) => { const w = words(target); return q.reduce((s, x) => s + Math.max(0, ...w.map(y => near(x, y))) * weight, 0); };
-  const hits = options.map(o => [o, score(query, o.name, 3) + score(query, kinds[o.kind].name, 1.6) + (o.dest ? score(query, o.dest.name + ' ' + o.dest.tags.join(' ').replace(/_/g, ' '), 1.2) : 0)])
+  const hits = options.map(o => [o, score(query, o.name, 3) + score(query, kinds[o.kind].name, 1.6) + (o.dest ? score(query, o.dest.name + ' ' + (o.old || '') + ' ' + (o.dest.title || '') + ' ' + o.dest.tags.join(' ').replace(/_/g, ' '), 1.2) : 0)])
     .filter(x => x[1] >= 1).sort((a, b) => b[1] - a[1] || b[0].chance - a[0].chance);
   // Every plain word should count: "pull guard" is not a question about every guard there is.
-  const plain = [...new Set(words(text))], all = o => { const w = words(`${o.name} ${kinds[o.kind].name} ${o.dest ? o.dest.name + ' ' + o.dest.tags.join(' ').replace(/_/g, ' ') : ''}`); return plain.every(q => w.some(y => near(q, y))); };
+  const plain = [...new Set(words(text))], all = o => { const w = words(`${o.name} ${kinds[o.kind].name} ${o.old || ''} ${o.dest ? o.dest.name + ' ' + (o.dest.title || '') + ' ' + o.dest.tags.join(' ').replace(/_/g, ' ') : ''}`); return plain.every(q => w.some(y => near(q, y))); };
   const full = hits.filter(x => all(x[0])), list = full.length ? full : hits, best = list.filter(x => x[1] >= list[0][1] * 0.45).map(x => x[0]); best.full = full.length > 0; return best; // full: every word was found
 }

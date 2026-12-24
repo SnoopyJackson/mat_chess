@@ -1,19 +1,23 @@
-// Movements that GrappleMap does not contain are worked out when somebody first looks at them. That
-// takes a few tenths of a second each, so a worker does the ones that are likely to be next.
+// Small adjustments between GrappleMap positions are worked out when somebody first looks at them. That
+// takes a moment on a phone, so a worker does the ones that are likely to be next.
 import { FRAME } from './grapplemap.js';
-import { between } from '../gi/pose.js';
+import { blend, solve } from '../gi/pose.js';
 
-/** From one pose to another with true bones, solid bodies and nothing below the mat. */
-export const film = (a, b) => between(a, b, [], { n: 10, folded: true });
+/** A small adjustment: every body part swings straight to its new place, with true bones. */
+export function glide(a, b, n = 6) {
+  const ease = t => t * t * (3 - 2 * t), list = [a];
+  for (let i = 1; i < n; i++) list.push(solve(blend(a, b, ease(i / n)), { folded: true }, { steps: 14, hold: 0.3 }));
+  return [...list, b];
+}
 
 /** An edge between two GrappleMap positions whose frames are made on demand. */
 export function filmEdge(data, a, b) {
   let frames = null; const edge = { ...data, ends: () => [a, typeof b === 'function' ? b() : b], ready: () => !!frames, fill: f => { frames ||= f; } };
-  Object.defineProperty(edge, 'frames', { get: () => frames ||= film(...edge.ends()) }); return edge;
+  Object.defineProperty(edge, 'frames', { get: () => frames ||= glide(...edge.ends()) }); return edge;
 }
 
 let worker = null, broken = false, waiting = new Map(), told = null;
-const toMake = moves => { const list = []; for (const m of moves) for (const l of m.links || []) if (l.via?.ready && !l.via.ready()) list.push(l.via); return list; };
+const toMake = moves => { const list = []; for (const m of moves) for (const l of m.links || []) for (const e of l.via?.parts || []) if (!e.ready()) list.push(e); return list; };
 export const filmed = move => broken || !toMake([move]).length;
 /** Make these next, forgetting earlier wishes that have not been started. `then` runs after each one. */
 export function prepareFilms(moves, then = null) {

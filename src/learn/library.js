@@ -35,8 +35,8 @@ export class Library {
     }
     this.index = [
       ...this.topics.map(t => ({ type: 'topic', item: t, name: words(`${t.name} ${t.alias || ''}`), more: words(t.cat) })),
-      ...graph.nodes.filter(n => !n.vague).map(n => ({ type: 'position', item: n, name: words(n.name), more: words(n.tags.join(' ').replace(/_/g, ' ') + ' ' + FAMILY[n.family].name) })),
-      ...this.moves.filter(x => x.named).map(x => ({ type: 'move', item: x, name: words(x.move.name), more: words(`${x.edge.tags.join(' ').replace(/_/g, ' ')} ${KIND[x.move.kind].name} ${x.from.name} ${x.to.name}`) })),
+      ...graph.nodes.filter(n => !n.vague).map(n => ({ type: 'position', item: n, name: words(n.name), more: words(n.title + ' ' + n.tags.join(' ').replace(/_/g, ' ') + ' ' + FAMILY[n.family].name) })),
+      ...this.moves.filter(x => x.named).map(x => ({ type: 'move', item: x, name: words(x.move.name), more: words(`${x.move.old} ${x.edge.tags.join(' ').replace(/_/g, ' ')} ${KIND[x.move.kind].name} ${x.from.name} ${x.to.name}`) })),
     ];
   }
   /** Every word has to match something; failing that, all but one. Matches in the name count most. */
@@ -58,7 +58,7 @@ export class Library {
   entries(node) { return this.moves.filter(x => x.to === node).slice(0, 8); }
   topicsFor(kind, x) {
     if (kind === 'position') { const t = text(x), own = this.topics.filter(p => p.n?.test(t)); return own.length ? own : this.topics.filter(p => p.family === x.family); }
-    if (x.move.basic) { const own = x.move.kind === 'escape' && ESCAPE[x.from.family] || NOTES[x.move.name]; if (own || own === null) return this.topics.filter(p => p.id === own); }
+    if (x.move.basic) { const own = x.move.kind === 'escape' && ESCAPE[x.from.family] || NOTES[x.move.old]; if (own || own === null) return this.topics.filter(p => p.id === own); }
     const t = text(x.edge), direct = this.topics.filter(p => p.m?.test(t)), sub = x.to.subs.find(s => s.by === x.move.destRole);
     if (direct.length) return direct;
     if (sub) return this.topics.filter(p => p.sub === sub.name);

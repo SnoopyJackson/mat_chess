@@ -9,6 +9,7 @@ import { Stage } from './render/stage.js';
 import { Atlas } from './ui/atlas.js';
 import { Gi } from './ui/gi.js';
 import { Learn } from './ui/learn.js';
+import { Shelf } from './ui/shelf.js';
 import { Menu } from './ui/menu.js';
 import { Play } from './ui/play.js';
 import { wide } from './ui/dom.js';
@@ -21,17 +22,18 @@ class App {
     this.sound = new Sound(); this.stage.impacts = this.sound.set.impacts; soundPanel(this.sound, on => { this.stage.impacts = on; });
     this.stage.onHit = v => { if (this.screen === 'play') this.sound.play('thud', v); };
     const screen = name => { const el = document.createElement('div'); el.className = `screen ${name}`; el.hidden = true; this.ui.append(el); return el; };
-    this.screens = { menu: new Menu(screen('menu'), this), play: new Play(screen('play'), this), atlas: new Atlas(screen('atlas'), this), learn: new Learn(screen('learn'), this), gi: new Gi(screen('learn gi'), this) };
+    this.screens = { menu: new Menu(screen('menu'), this), play: new Play(screen('play'), this), atlas: new Atlas(screen('atlas'), this), learn: new Learn(screen('learn'), this), gi: new Gi(screen('learn gi'), this), library: new Shelf(screen('library'), this) };
     addEventListener('resize', () => { if (this.screen === 'menu') this.insetMenu(); else this.screens[this.screen].layout?.(); });
     this.menu();
   }
-  show(name) { const was = this.screen; this.screen = name; if (was === 'play') this.screens.play.leave(); this.sound.at(name); this.stage.dimTo = 0; this.stage.squeeze = 0; this.stage.dice.hide(); for (const [k, s] of Object.entries(this.screens)) s.root.hidden = k !== name; if (name !== 'atlas') this.screens.atlas.close(); if (name !== 'learn') this.screens.learn.close(); if (name !== 'gi') this.screens.gi.close(); if (name !== 'menu') clearTimeout(this.demo); this.stage.clearPreview(); }
+  show(name) { const was = this.screen; this.screen = name; if (was === 'play') this.screens.play.leave(); this.sound.at(name); this.stage.dimTo = 0; this.stage.squeeze = 0; this.stage.dice.hide(); for (const [k, s] of Object.entries(this.screens)) s.root.hidden = k !== name; if (name !== 'atlas') this.screens.atlas.close(); if (name !== 'learn') this.screens.learn.close(); if (name !== 'gi') this.screens.gi.close(); if (name !== 'library') this.screens.library.close(); if (name !== 'menu') clearTimeout(this.demo); this.stage.clearPreview(); }
   get paused() { const p = this.screens.play; return p.active ? p.match.opponent.short : null; }
   graphFrame(node, at) { return applyTransform(at, node.frame); }
 
-  menu() { this.show('menu'); this.showcase(true); this.screens.menu.render(); this.insetMenu(); setTimeout(() => { if (this.screen === 'menu') this.screens.menu.warm(); }, 1500); }
+  menu(tab = null) { if (tab) this.screens.menu.tab = tab; else if (this.screens.menu.tab === 'you') this.screens.menu.tab = 'home'; this.show('menu'); this.showcase(true); this.screens.menu.render(); this.insetMenu(); setTimeout(() => { if (this.screen === 'menu') this.screens.menu.warm(); }, 1500); }
   insetMenu() { const m = this.screens.menu.root.querySelector('.menu'); this.stage.setInsets(wide() ? { left: m.getBoundingClientRect().right + 8 } : { bottom: innerHeight * 0.58 }); }
-  fight(key, gi = false) { this.show('play'); this.screens.play.start(key, null, null, gi); }
+  /** `event`: a tournament match, with the terms from cup.js. */
+  fight(key, gi = false, event = null) { this.show('play'); this.screens.play.start(key, null, null, gi, event); }
   /** Practice from the start of a game plan. Does not count toward your record. */
   spar(key, plan) { this.show('play'); this.screens.play.start(key, null, plan); }
   drill(id) { const d = DRILLS.find(x => x.id === id); this.show('play'); this.screens.play.start(d.opp, d); }
@@ -40,12 +42,18 @@ class App {
   route() { this.show('atlas'); this.castDemo(); this.screens.atlas.puzzle(); }
 
   learn() { this.show('learn'); this.screens.learn.open(); }
+  daily() { this.learn(); this.screens.learn.daily(); }
+  mind() { this.learn(); this.screens.learn.train(); }
+  library() { this.show('library'); this.screens.library.enter(); }
+  /** Open a library card's page in Learn or Gi. */
+  study({ screen, ...page }) { this.show(screen); this.screens[screen].visit(page); }
   gi(key = null) { this.show('gi'); this.screens.gi.open(key); }
   /** Your kit goes on whichever body you are studying. */
   castLearn(role) { this.castDemo(OPPONENTS.marcos, role); }
+  /** You and a rival, ready to be dressed. */
+  pair(rival = OPPONENTS.marcos) { const c = this.career.data; return [{ kit: KITS[c.kit], belt: BELT_COLORS[this.career.belt], girth: BODY[c.body].girth * (c.wt / 77) ** 0.4 }, { kit: KITS[rival.kit], belt: BELT_COLORS[4], girth: rival === OPPONENTS.marcos && ['learn', 'library'].includes(this.screen) ? 1 : (rival.wt / 77) ** 0.5 }]; }
   castDemo(rival = Object.values(OPPONENTS)[Math.floor(Math.random() * Object.keys(OPPONENTS).length)], seat = 0) {
-    const c = this.career.data, mine = KITS[c.kit];
-    const cast = [{ kit: mine, belt: BELT_COLORS[this.career.belt], girth: BODY[c.body].girth * (c.wt / 77) ** 0.4 }, { kit: KITS[rival.kit], belt: BELT_COLORS[4], girth: rival === OPPONENTS.marcos && this.screen === 'learn' ? 1 : (rival.wt / 77) ** 0.5 }];
+    const mine = KITS[this.career.data.kit], cast = this.pair(rival);
     this.stage.setVenue('dawn'); this.stage.setCast(seat ? cast.reverse() : cast);
     document.body.style.setProperty('--me', mine.top); document.body.style.setProperty('--them', KITS[rival.kit].accent || KITS[rival.kit].top);
   }
