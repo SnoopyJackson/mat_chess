@@ -80,7 +80,7 @@ function base62(code) {
 }
 function decodeFrame(lines, at) {
   const s = lines.slice(at, at + LINES_PER_FRAME).map(l => l.trim()).join(''), f = new Float32Array(FRAME);
-  if (s.length !== LINE_CHARS * LINES_PER_FRAME) throw new Error(`Bad GrappleMap frame at line ${at + 1}`);
+  if (s.length !== LINE_CHARS * LINES_PER_FRAME) throw new Error(`Bad frame at line ${at + 1}`);
   for (let i = 0; i < FRAME; i++) {
     const v = (base62(s.charCodeAt(i * 2)) * 62 + base62(s.charCodeAt(i * 2 + 1))) / 1000;
     f[i] = i % 3 === 1 ? v : v - 2;

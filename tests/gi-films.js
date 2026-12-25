@@ -32,6 +32,8 @@ export function run(list, size = 6, each = () => {}) {
 export const bytes = made => pack([...made].sort((a, b) => a.id - b.id || a.swap - b.swap).map(d => ({ ...d, free: /\(free\)$/.test(d.name) })));
 /** A second look at films that press too deep: same films, led a little further apart. */
 export const polish = (made, gi, ms) => made.map(d => ({ id: d.id, swap: d.swap, keep: d.keep, clip: !!gi.moves[d.id].clip, routes: [], polish: 1, ms, direct: { frames: d.frames, keep: d.keep, align: d.align, letGo: d.letGo }, was: d.name }));
+/** Films that swing about: the same films, ironed. See natural.js for what counts. */
+export const ironed = (made, ms = 8000) => made.map(d => ({ id: d.id, swap: d.swap, name: d.name, iron: 1, ms, film: { frames: d.frames, keep: d.keep, align: d.align, letGo: d.letGo } }));
 /** Start from a hand-picked guide instead: frames that begin near the first pose, which `polish` then cleans up. */
 export function guided(gi, id, frames, name) {
   const { a, target, keep } = gi.ends(id), t = alignTo(frames[0], a), way = frames.map(f => applyTransform(t, f)), align = alignTo(target, way[way.length - 1]); way[0] = a; way[way.length - 1] = applyTransform(align, target);

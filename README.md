@@ -1,7 +1,6 @@
 # Mat Chess
 
-A turn-based grappling game, and a learning tool, built on the real network of positions and transitions in
-[GrappleMap](https://github.com/Eelis/GrappleMap): 725 positions and 1,485 transitions, all animated in 3D.
+A turn-based grappling game and a learning tool: more than 700 positions and thousands of ways between them, with and without the gi, all animated in 3D.
 
 Play it in the browser: https://snoopyjackson.github.io/mat_chess/
 
@@ -10,22 +9,29 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
 - **Tournaments:** eight fighters, single elimination, one gold, one silver, two bronze. Four events open up with your belt.
   Matches get longer with each belt, and only techniques legal at your belt can be used.
 - **Belts:** one stripe per level, up to four. Four stripes plus a gold, or three medals of any colour, earn the next belt.
-- **Train your mind:** in Learn, a daily lesson of five questions: see a position, choose, and watch what each choice leads to. Missed
-  questions return the next day, known ones after longer gaps. "Picture a move" is for visualization: watch, close your eyes until the
-  gong, compare.
+- **Train your mind:** in Learn, five questions a day with a reason for every answer: what to do in a position (58 situations, and you
+  watch what each choice leads to), the steps of a technique in order, ideas, IBJJF points, and naming a move. Hints, a rule to
+  remember, and a page to read next. Missed questions return the next day, known ones after longer gaps.
+  "Play an exchange" strings situations together like a real roll: your answer leads to the next question. You can also practise one
+  theme or only your mistakes. "Picture a move" is for visualization: watch, close your eyes until the gong, compare.
 - **Move of the day:** a different technique every day in Learn, with a streak.
 - **Learn:** no dice. Look up a guard, move or submission, watch it at any speed and angle, and see its grips, steps,
   follow-ups and counters. Your own notes stay in this browser.
   Every topic explains when to use it, each step and why, common problems, and a drill.
 - **Library:** more than 400 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
-  points, for no-gi and gi. Search or filter them; a card opens its page in Learn or Gi, and Back returns to the same place.
+  points, for no-gi and gi. Search or filter them; a card opens its page in Learn, and Back returns to the same place.
 - **Game plans:** in Learn, build your own tree of "my move, if they do this, my answer". Play it in 3D, spar from its
   start, and see its moves marked during matches. Saved in this browser.
-- **Gi matches:** under Fight, set Wear to Gi, then choose an opponent. Same dice and IBJJF points on the gi graph, starting from
+- **Gi or no-gi:** one switch on the first page, for fighting and learning. Learn works the same way in both, searches both, and links the
+  same technique with and without the gi.
+- **Is it right?** Every position and movement has a "Looks right / Needs work" question and your own notes. "Checked" marks what comes from the
+  original recordings or what you confirmed; everything else says "Not checked". Learn, "Check the moves", leads through the
+  rest one by one and saves your answers as a file.
+- **Gi matches:** switch to Gi, then choose an opponent. Same dice and IBJJF points on the gi graph, starting from
   collar and sleeve grips, with ten throws, collar chokes such as bow and arrow, clock and loop, kimuras, a triangle and an armbar. Progress in the gi is counted apart.
-- **Gi mode (first version, for review):** a separate graph of 47 positions and 217 moves with a kimono: collar-sleeve, spider,
-  lasso, De La Riva, lapel and worm guard, passes and pins. Every grip is named and explained. You can mark a pose as right or
-  wrong, drag its joints to correct it, and download your review. No coach has checked the poses yet.
+- **Learning in the gi:** 47 positions and 217 moves with a kimono: collar-sleeve, spider,
+  lasso, De La Riva, lapel and worm guard, passes and pins. Every grip is named and explained. You can drag the joints of
+  a pose to correct it.
 - **Music and sound:** four original synth tracks, sound effects, or your own audio files. The Music button is on every screen.
 - **Atlas:** wander the whole network, or solve route puzzles.
 
@@ -51,6 +57,8 @@ time, because three.js and the fonts load from the web. Checks and simulated mat
 | `src/gi/` | Gi mode, independent of the no-gi graph. `positions.js`, `moves.js` and `lessons.js` are the content; `sites.js` lists where cloth can be gripped; `pose.js` solves poses so grips are closed and bones keep their length; `kimono.js` builds the gi; `films.js` reads the movements from `data/gi-films.bin`; `worker.js` works out a rougher one in the background when a pose has been corrected by hand; `arena.js` turns the graph into match rules (who holds what, how hard, which submissions). |
 | `src/ui/` | Menu, match, learning mode, library, atlas and the map of all positions. |
 
+`src/ui/review.js` decides what counts as checked and holds the "Is it right?" question; `src/learn/twins.js` pairs topics with gi positions. What is still to do is in `ROADMAP.md`.
+
 `src/data/flow.js` adds two kinds of move that are not in GrappleMap: small shifts between positions that lie close together,
 and combinations of several real transitions. They keep matches from stalling and are never shown in the learning mode.
 
@@ -63,16 +71,19 @@ top player's right sleeve. The pose is solved again on reload. `/tests/gi.html` 
 The gi movements are worked out once and saved, because doing it well takes minutes. Where GrappleMap has real transitions between
 two positions, the movement follows them; otherwise it is worked out from the two poses. Arms and legs that would go through a body
 are led round it, and kept grips stay closed. After changing a position or move, make the file again with `tests/gi-films.js`: the
-tests say so when it no longer fits.
+tests say so when it no longer fits. `ironed()` in that file takes swings and detours out of finished films. `tests/natural.js` measures what looks unnatural (necks and backs
+bent too far, detours, jerks), with the original recordings as the yardstick.
 
 The scoring rules are in `src/game/scoring.js`, the technique limits per belt in `src/game/legal.js`. They follow the IBJJF rule book,
 its 2024 table of illegal techniques and the changes for 2027, simplified for turns: one opponent turn stands in for three seconds.
 Ordinary matches allow every technique and only label the ones IBJJF would not. Brackets and belts are in `src/game/cup.js`, the move
-of the day in `src/learn/daily.js`. The questions are in `src/learn/situations.js` (from the Mat IQ quiz, reworded for no-gi), their
-schedule in `src/learn/mind.js`. No coach has checked them.
+of the day in `src/learn/daily.js`. The questions are in `src/learn/situations.js` (from the Mat IQ quiz, reworded for no-gi)
+and `src/learn/rolls.js` (more situations, the exchanges and the points questions), their themes and hints in `src/learn/coach.js`, their
+schedule in `src/learn/mind.js`. The tests check that every answer has its movement, that points agree with the scoring, and that the
+right answer is not simply the longest. No coach has checked them.
 
 GrappleMap's titles are working notes ("side ctrl w/ near open elbow"). `src/data/names.js` turns them into readable, unique names;
-the original stays in `old` and `title`, and the search accepts both. The coaching notes were written by Claude for this app, not by GrappleMap.
+the original stays in `old` and `title`, and the search accepts both. The coaching notes were written for this app.
 
 Opponents live in `src/game/opponents.js`, their look in `src/render/kits.js` and their landscapes in
 `src/render/venues.js`.

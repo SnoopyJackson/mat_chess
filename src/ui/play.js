@@ -36,7 +36,7 @@ export class Play {
       option: (v, b, e) => this.choose(v, e), menu: () => app.menu(), read: v => this.guess(v), log: () => { this.showLog = !this.showLog; this.renderCard(); },
       more: () => { this.wide = !this.wide; this.renderList(); }, aim: v => this.aim(v), unaim: () => { this.goal = null; this.renderMoves(); },
       bracket: () => app.menu('cup'), speed: () => { const s = app.career.data.settings; s.speed = s.speed === 1 ? 2 : 1; app.stage.speed = s.speed; app.career.save(); this.renderTop(); },
-      again: () => (this.drill ? app.drill(this.drill.id) : this.spar ? app.spar(this.key, this.spar) : app.fight(this.key, this.gi)), study: () => (this.gi ? app.gi(this.match.node.key) : app.atlas(this.match.node.id)), clear: () => { this.query = ''; this.renderMoves(); $('#say')?.focus(); },
+      again: () => (this.drill ? app.drill(this.drill.id) : this.spar ? app.spar(this.key, this.spar) : app.fight(this.key, this.gi)), study: () => (this.gi ? app.position(this.match.node.key) : app.atlas(this.match.node.id)), clear: () => { this.query = ''; this.renderMoves(); $('#say')?.focus(); },
     });
     root.addEventListener('input', e => { if (e.target.id === 'say') { this.query = e.target.value; this.renderList(); } });
     root.addEventListener('submit', e => { e.preventDefault(); const best = this.visible()[0]; if (best && this.query.trim()) this.commit(best); });
@@ -246,6 +246,7 @@ export class Play {
     app.career.save(); app.stage.dimTo = 0;
     if (this.run === run && app.screen === 'play') { app.sound.play('bell', m.over.sub ? 1 : 3); app.sound.play('crowd', 1.4); await this.banner(m.over.sub ? (won ? 'Tap!' : 'You tap') : drill ? (won ? 'Done' : 'Not this time') : 'Time', m.over.sub ? `${m.over.how}, ${won ? 'you win' : m.opponent.short + ' wins'}` : drill ? m.over.how : won ? 'You win' : w === 'd' ? 'A draw' : `${m.opponent.short} wins`, 1900, won ? 'good' : w === 'd' ? '' : 'bad'); app.sound.feel('normal'); }
     if (up && this.run === run && app.screen === 'play') { app.sound.play('gong'); app.sound.play('crowd', 1.6); await this.banner(`${BELTS[d.belt]} belt!`, 'You have been promoted', 2600, 'good'); }
+    if (this.run !== run) return; // another match has begun: this one's result is not its result
     this.promoted = up ? BELTS[d.belt] : null; this.result = true;
     if (this.run === run && app.screen === 'play') { this.render(); if (m.over.sub && m.node.tap) { await this.rest(900); if (this.run === run && app.screen === 'play') app.stage.play(traverse(this.graph, m.node.tap, m.at).frames); } }
   }

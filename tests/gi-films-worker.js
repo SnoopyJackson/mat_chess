@@ -1,6 +1,7 @@
 // Makes one gi movement without limbs going through bodies. See gi-films.js.
 import { FRAME, J, applyTransform } from '../src/data/grapplemap.js';
 import { BONES, SOLID, alignTo, between, blend, closest, inspect, solve } from '../src/gi/pose.js';
+import { posture } from './natural.js';
 
 const at = (f, i) => [f[i * 3], f[i * 3 + 1], f[i * 3 + 2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const CROSS = []; SOLID.forEach(a => SOLID.forEach(b => CROSS.push([a, 0, b, 23, a[2] + b[2]])));
@@ -73,7 +74,40 @@ function repair(film, ms, rnd) {
   }
   return tries;
 }
+const MAIN = ['Head', 'Core', 'LHip', 'RHip', 'LKnee', 'RKnee', 'LAnkle', 'RAnkle', 'LShoulder', 'RShoulder', 'LElbow', 'RElbow', 'LHand', 'RHand'].flatMap(k => [J[k], J[k] + 23]), MOST = { neck: 45, twist: 40, split: 95 };
+/** What the originals keep small: how far the joints travel, how suddenly they change pace, and necks and backs bent too far. `ends`: as far as the first and last pose already go. */
+function strain(frames, lo, hi, ends) {
+  let s = 0; const last = frames.length - 1;
+  for (let i = Math.max(1, lo); i <= Math.min(last, hi + 1); i++) for (const j of MAIN) { const a = at(frames[i - 1], j), b = at(frames[i], j), v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; s += Math.hypot(...v); if (i > 1) { const z = at(frames[i - 2], j); s += 14 * ((v[0] - a[0] + z[0]) ** 2 + (v[1] - a[1] + z[1]) ** 2 + (v[2] - a[2] + z[2]) ** 2); } }
+  for (let i = Math.max(1, lo); i <= Math.min(last - 1, hi); i++) for (const p of [0, 1]) { const x = posture(frames[i], p); for (const k in MOST) s += Math.max(0, x[k] - Math.max(MOST[k], ends[p][k])) * (k === 'neck' ? 0.1 : 0.05); }
+  return s;
+}
+/** Irons out swings and detours: draws part of a movement closer to the straight way, and keeps it when it is calmer and still clean. */
+function iron(film, ms, rnd) {
+  const n = film.frames.length - 1, end = performance.now() + ms, ends = [0, 1].map(p => { const a = posture(film.frames[0], p), b = posture(film.frames[n], p); return Object.fromEntries(Object.keys(MOST).map(k => [k, Math.max(a[k], b[k])])); }); let won = 0;
+  if (n < 3) return 0;
+  while (performance.now() < end) {
+    const w = 2 + Math.floor(rnd() * Math.min(14, n - 1)), lo = Math.floor(rnd() * (n - w + 1)), hi = lo + w, was = film.frames, next = was.slice(), much = 0.25 + rnd() * 0.75, kind = rnd(), p = rnd() < .5 ? 0 : 23, set = new Set();
+    if (kind < .3) for (let j = 0; j < 46; j++) set.add(j); else if (kind < .5) for (let j = 0; j < 23; j++) set.add(p + j); else if (kind < .65) { set.add(p + J.Head); set.add(p + J.Neck); } else for (const [j] of LIMB([J.LAnkle, J.RAnkle, J.LHand, J.RHand][Math.floor(rnd() * 4)])) set.add(p + j);
+    const free = rnd() < .5;
+    for (let i = lo + 1; i < hi; i++) {
+      const u = (i - lo) / w, f = Float32Array.from(was[i]), way = kind < .3 && !free ? blend(was[lo], was[hi], u) : null;
+      for (const j of set) for (let k = 0; k < 3; k++) { const o = j * 3 + k, r = kind >= .5 ? (p + (kind < .65 ? J.LShoulder : j - p < 10 ? J.LHip + ((j - p) & 1) : J.LShoulder + ((j - p) & 1))) * 3 + k : -1; // limbs and heads are straightened as seen from the body they hang on
+        const goal = way ? way[o] : r >= 0 ? was[i][r] + (was[lo][o] - was[lo][r]) * (1 - u) + (was[hi][o] - was[hi][r]) * u : was[lo][o] * (1 - u) + was[hi][o] * u; f[o] += (goal - f[o]) * much; }
+      next[i] = fit(f, grips(film, i), 24, 0.3);
+    }
+    const a = strain(was, lo, hi, ends), b = strain(next, lo, hi, ends); if (b > a - 0.04) continue;
+    const old = score(film, lo, hi); film.frames = next; const now = score(film, lo, hi);
+    if (now.s > old.s + (a - b) * 0.5 || now.hits.filter(h => !h.deep).length > old.hits.filter(h => !h.deep).length || now.hits.length > old.hits.length) film.frames = was; else won++;
+  }
+  return won;
+}
 onmessage = ({ data: job }) => {
+  if (job.iron) {
+    let seed = job.id * 7919 + (job.seed || 13); const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647, film = { ...job.film }, { list, where } = finer(film.frames, 0.3); film.frames = list; if (film.letGo < Infinity) film.letGo = where[Math.min(film.letGo, where.length - 1)]; const kept = new Set(where); film.frames = list.map((f, i) => (kept.has(i) ? f : fit(f, grips(film, i), 60, 0.12))); const won = iron(film, job.ms, rnd); mend(film);
+    let q = score(film, 0, film.frames.length - 1); if (q.hits.length) { repair(film, job.ms * .3, rnd); mend(film); q = score(film, 0, film.frames.length - 1); }
+    postMessage({ ...job.film, id: job.id, swap: job.swap, name: job.name, won, x: q.hits.filter(h => !h.deep).length, deep: q.hits.length, frames: film.frames, letGo: film.letGo }); return;
+  }
   let seed = job.id * 7919 + 13; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647, t0 = performance.now(), made = [];
   const add = (name, film, cost) => { const q = score(film, 0, film.frames.length - 1); made.push({ name, cost, film, s: q.s + cost, x: q.hits.filter(h => !h.deep).length }); };
   if (job.direct) { const { list, where } = finer(job.direct.frames, job.clip ? job.most || 9 : 0.24); add('direct', { ...job.direct, frames: list, letGo: job.direct.letGo === Infinity ? Infinity : where[Math.min(job.direct.letGo, where.length - 1)] }, job.routes.length ? 3 : 0); }

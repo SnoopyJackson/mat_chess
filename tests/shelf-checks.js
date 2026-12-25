@@ -7,8 +7,12 @@ import { POSITIONS } from '../src/gi/positions.js';
 import { MOVES } from '../src/gi/moves.js';
 import { finishChecks } from './finish-checks.js';
 import { Learn } from '../src/ui/learn.js';
+import { CATEGORIES } from '../src/learn/topics.js';
+import { TWINS } from '../src/learn/twins.js';
+import { Review } from '../src/ui/review.js';
 
 export function shelfChecks(g, lib, check) {
+  reviewChecks(g, lib, check);
   const cards = shelf(lib, new GiArena(new GiGraph(g.nodes, {}, g.edges)), t => Learn.prototype.example.call({ lib }, t)), ids = new Set(cards.map(c => c.id)), count = k => cards.filter(c => c.id.startsWith(k)).length;
   check('every topic, gi position, gi move and concept is in the library', count('t:') === lib.topics.length && count('g:') === Object.keys(POSITIONS).length && count('m:') === MOVES.length && count('c:') === CONCEPTS.length, `${cards.length} cards`);
   finishChecks(g, lib, cards, check);
@@ -22,4 +26,14 @@ export function shelfChecks(g, lib, check) {
   check('each concept asks a question with three answers', CONCEPTS.every(c => c.ask.length === 4 && c.ask.slice(1).every(a => a.length === 2)));
   const top = q => pick(cards, { q })[0]?.name || '', wants = [['armbar', /Armbar/], ['de la riva', /De La Riva/], ['heel hook', /Heel hook/], ['upa', /upa/], ['points', /Points/], ['triangel', /Triangle/]], off = wants.filter(([q, re]) => !re.test(top(q))); check('the library search finds the obvious', !off.length, off.map(([q]) => `${q}: ${top(q)}`).join(', '));
   check('the gi filters keep the two apart', pick(cards, { wear: 'nogi' }).every(c => c.wear !== 'gi') && pick(cards, { wear: 'gi' }).every(c => c.wear !== 'nogi'));
+}
+
+/** What counts as checked, and the links between gi and no-gi. */
+function reviewChecks(g, lib, check) {
+  const gi = new GiGraph(g.nodes, {}, g.edges), side = () => ({ mine: { review: {}, notes: {} }, store() {}, lib, ready: () => lib, graph: gi, start: () => gi }), app = { graph: g, screens: { learn: side(), gi: side() } }, r = new Review(app), all = r.all();
+  check('only the original recordings count as checked', all.every(x => !x.original && r.state(x)[1] === 'Not checked') && g.nodes.filter(n => !n.own).every(n => r.state(r.node(n))[1] === 'Checked') && lib.moves.every(x => r.move(x.move).original === (!x.move.basic && !x.edge.own)), `${all.length} positions and moves to check`);
+  check('everything to check has its own key', new Set(all.map(x => x.kind + x.key)).size === all.length && all.every(x => x.name && x.page));
+  let x = null, n = 0; while ((x = r.next(x)) && n < 9999) { r.set(x, n++ % 5 ? 'ok' : 'bad'); } check('checking one after the other reaches everything', n === all.length && r.marked().length === n, `${n} of ${all.length}`);
+  r.set(all[0], 'bad'); check('an answer can be taken back', !r.verdict(all[0]) && r.next() === all[0]);
+  check('gi and no-gi pages point to each other', Object.entries(TWINS).every(([id, keys]) => lib.topics.some(t => t.id === id) && keys.every(k => POSITIONS[k])) && CATEGORIES.length > 3);
 }

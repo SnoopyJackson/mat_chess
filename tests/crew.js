@@ -1,5 +1,5 @@
 /** Runs simulation jobs on a few workers and resolves with every result, in order. See worker.js for a job. */
-export function crew(jobs, size = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 2))) {
+export function crew(jobs, size = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2))) {
   return new Promise((done, fail) => {
     const out = [], queue = jobs.map((j, id) => ({ ...j, id })), team = []; let left = queue.length;
     const next = w => { const j = queue.shift(); if (j) w.postMessage(j); else w.terminate(); };

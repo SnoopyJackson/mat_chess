@@ -1,4 +1,4 @@
-// Title screen. Home offers three things: fight, learn, gi. Behind Fight are single matches,
+// Title screen. Home offers fight, learn and the library, with or without the gi. Behind Fight are single matches,
 // tournaments and training; your fighter and the atlas have their own buttons.
 import { ATTR, BELTS, BODY, WEIGHTS } from '../game/career.js';
 import { EVENTS, MEDALS, STAGES, enter, eventOf, pairs, rival, terms, toGo } from '../game/cup.js';
@@ -22,13 +22,13 @@ export class Menu {
       fight: v => app.fight(v, !!d().settings.gi), daily: () => app.daily(), mind: () => app.mind(),
       enter: v => { d().cup = enter(v, { belt: career.belt, gi: !!d().settings.gi }); career.save(); this.sure = false; this.render(); this.top(); },
       bout: () => { const c = d().cup; app.fight(rival(c), c.gi, terms(c)); }, close: () => { d().cup = null; career.save(); this.render(); },
-      withdraw: () => { if (this.sure) d().cup = null; this.sure = !this.sure; career.save(); this.render(); }, drill: v => app.drill(v), atlas: () => app.atlas(), learn: () => app.learn(), gi: () => app.gi(), library: () => app.library(), route: () => app.route(), resume: () => app.resume(),
+      withdraw: () => { if (this.sure) d().cup = null; this.sure = !this.sure; career.save(); this.render(); }, drill: v => app.drill(v), atlas: () => app.atlas(), learn: () => app.learn(), wear: v => { d().settings.gi = v === 'gi'; career.save(); app.showcase(false); this.render(); this.warm(); }, library: () => app.library(), route: () => app.route(), resume: () => app.resume(),
       kit: redo(v => { d().kit = v; }), body: redo(v => { d().body = v; }), wt: redo(v => { d().wt = +v; }),
       raise: v => { career.raise(v); this.render(); },
       reset: () => { if (this.sure) { career.reset(); app.showcase(false); } this.sure = !this.sure; this.render(); },
     });
     root.addEventListener('change', e => {
-      const { id, value } = e.target; if (id === 'rules') { d().settings.gi = value === 'gi'; this.warm(); } else if (id === 'level') d().settings.level = value; else if (id === 'group') this.group = value; else return;
+      const { id, value } = e.target; if (id === 'rules') { d().settings.gi = value === 'gi'; app.showcase(false); this.warm(); } else if (id === 'level') d().settings.level = value; else if (id === 'group') this.group = value; else return;
       career.save(); this.render(); $('#' + id, root)?.focus();
     });
   }
@@ -50,10 +50,10 @@ export class Menu {
   home(d) {
     const next = !this.app.paused && rival(d.cup), seen = Object.keys(d.seen).length, g = this.app.graph;
     return `${next ? `<button class="go wide" data-act="tab" data-v="cup">${esc(eventOf(d.cup).name)}: ${STAGES[d.cup.rounds.length].toLowerCase()} next</button>` : ''}
+      <nav class="wear" aria-label="Gi or no-gi">${[['nogi', 'No-gi'], ['gi', 'Gi']].map(([k, l]) => `<button data-act="wear" data-v="${k}" aria-pressed="${(k === 'gi') === !!d.settings.gi}">${l}</button>`).join('')}</nav>
       <button class="tile t-fight" data-act="tab" data-v="fight"><b>Fight</b><span>Single matches, tournaments and training</span></button>
-      <button class="tile t-learn" data-act="learn"><b>Learn</b><span>Look up any guard, move or submission in 3D</span></button>
-      <button class="tile t-gi" data-act="gi"><b>Gi</b><span>Study grips and guards in the kimono</span></button>
-      <button class="daily shelf-link" data-act="library"><b>Library</b><small>Every position, technique and idea, with pictures</small></button>
+      <button class="tile t-learn" data-act="learn"><b>Learn</b><span>${d.settings.gi ? 'Every grip, guard and choke in the gi, in 3D' : 'Look up any guard, move or submission in 3D'}</span></button>
+      <button class="tile t-gi" data-act="library"><b>Library</b><span>Every position, technique and idea, with pictures</span></button>
       ${this.app.screens.learn ? this.app.screens.learn.mind.card() : ''}
       <button class="daily" data-act="daily" hidden></button>
       <div class="pair-row"><button data-act="tab" data-v="you">Your fighter${d.points ? ` (${d.points} to spend)` : ''}</button><button data-act="atlas">Atlas <small>${seen} of ${g.nodes.length} positions</small></button></div>`;

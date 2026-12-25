@@ -18,9 +18,7 @@ import { captions, contacts } from '../src/learn/contacts.js';
 import { understandMove } from '../src/game/language.js';
 import { KIND } from '../src/data/semantics.js';
 import { STRIKE } from '../src/data/sense.js';
-import { extraChecks } from './extra-checks.js';
 import { crew } from './crew.js';
-import { giChecks, giMatches } from './gi-checks.js';
 import { rulesChecks } from './rules-checks.js';
 import { shelfChecks } from './shelf-checks.js';
 
@@ -65,7 +63,10 @@ function scoringChecks(g) {
   const e = seek((n, r, mv, to) => r === 0 && n.family === 'half' && mv.destRole === 0 && side(to) && plain(to) && to.moves[1].some(x => ['half', 'closed', 'open'].includes(g.nodes[x.to].family)));
   if (e) { const k = new Match({ graph: g, career: blank(), opponent: OPPONENTS.kenji, start: e[0].id, side: 0 }); land(k, 'p', a => a.id === e[2].id); land(k, 'o', a => ['half', 'closed', 'open'].includes(a.dest?.family)); check('an escaped pass is only an advantage', k.score.p === 0 && k.board.adv.p === 1, `${k.score.p} points, ${k.board.adv.p} advantage`); }
 }
+/** A slow part on its own worker: resolves with its results. */
+const part = name => new Promise((done, fail) => { const w = new Worker(new URL('part-worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { w.terminate(); done(data); }; w.onerror = e => { w.terminate(); fail(new Error(`${name}: ${e.message || 'worker failed'}`)); }; w.postMessage(name); });
 export async function run() {
+  const parts = ['extra', 'gi', 'matches'].map(part); parts.forEach(p => p.catch(() => {})); // awaited at the end
   const matches = crew([...Object.keys(OPPONENTS).map(opp => ({ opp, n: 150 })), ...[0, 2, 4].map(belt => ({ opp: 'gordon', n: 60, event: { belt, rounds: 12 + belt * 2, skill: 0 } })), ...[1, 13].flatMap(level => ['marcos', 'luiza', 'kenji'].map(opp => ({ opp, level, n: 100 })))]); // in the background while the rest runs
   const g = await loadGraph(new URL('../data/GrappleMap.txt', import.meta.url));
   check('every position loaded', g.nodes.length > 700, g.nodes.length);
@@ -73,7 +74,6 @@ export async function run() {
   const playable = new Set(g.nodes.flatMap(n => [...n.moves.flat(), ...n.extra.flat()].map(m => m.edge)).filter(e => typeof e === 'number'));
   check('transitions playable', playable.size >= g.edges.length - g.edges.filter(e => e.title === 'tap' || STRIKE.test(e.title)).length - 5, `${playable.size}/${g.edges.length}, taps and strikes left out`);
   let gap = 0, roleBad = 0;
-  extraChecks(g, check);
   for (const n of g.nodes) for (const m of n.moves.flat()) {
     const t = perform(g, m, identity()), end = applyTransform(t.at, g.nodes[t.to].frame);
     for (let i = 0; i < 138; i++) gap = Math.max(gap, Math.abs(t.frames[0][i] - n.frame[i]), Math.abs(t.frames[t.frames.length - 1][i] - end[i]));
@@ -81,7 +81,6 @@ export async function run() {
   }
   check('poses join up between moves', gap < 0.05, `worst gap ${(gap * 100).toFixed(1)} cm`);
   check('roles follow the bodies', roleBad === 0, roleBad);
-  giChecks(g, check); giMatches(g, check);
   // Finishing moves must be offered to the player who ends up applying them.
   let right = 0, wrong = 0;
   for (const n of g.nodes) if (!n.subs.length) for (const m of n.moves.flat()) { const s = g.nodes[m.to].subs[0]; if (!m.undo && s?.tight > 0.6) (s.by === m.destRole ? right++ : wrong++); }
@@ -128,6 +127,7 @@ export async function run() {
   const m = new Match({ graph: g, career: blank(), opponent: OPPONENTS.dmitri, start: findNode(g, OPENING).id });
   const said = understandMove('I shoot for a dubble leg', m.options('p'), KIND)[0];
   check('plain words are understood', !!said, said?.name);
+  for (const p of parts) for (const c of await p) check(...c);
   const all = await matches, wins = l => all.filter(r => r.level === l).reduce((s, r) => s + r.win, 0); check('levelling up makes you win more', wins(13) > wins(1) * 1.15, `level 1: ${wins(1)} of 300, level 13: ${wins(13)} of 300`);
   for (const r of all) if (r.level) continue; else if (r.id < Object.keys(OPPONENTS).length) check(`simulated matches vs ${r.opp} all finish`, r.win + r.lose + r.draw === 150, `you ${r.win}, them ${r.lose}, submissions ${r.subs}, ${(r.pts / 150).toFixed(1)} points a match`);
     else check('tournament matches stay legal', r.games === 60 && !r.banned, JSON.stringify(r.how));

@@ -1,14 +1,13 @@
 // The library: every position, technique and idea as a card with a small picture. A card opens its
-// page in Learn or Gi, and Back from there returns to the same place on the shelf.
+// page in Learn, and Back from there returns to the same place on the shelf.
 import { identity, perform } from '../data/grapplemap.js';
-import { GiBody } from '../gi/kimono.js';
-import { GI_KITS } from '../gi/kits.js';
 import { swapText } from '../gi/graph.js';
 import { POSITIONS } from '../gi/positions.js';
 import { swapped } from '../gi/pose.js';
 import { readGrip } from '../gi/sites.js';
 import { wrapOf } from '../gi/wrap.js';
 import { KINDS, pick, shelf } from '../learn/shelf.js';
+import { giPair } from './gi.js';
 import { $, esc, onAct } from './dom.js';
 
 const WEAR = { all: 'Gi and no-gi', nogi: 'No-gi', gi: 'Gi' }, MID = 0.55; // how far into a movement its picture is taken
@@ -24,7 +23,7 @@ export class Shelf {
   }
   ready() { if (!this.cards) { const { learn, gi } = this.app.screens; this.cards = shelf(learn.ready(), gi.arena(), t => learn.example(t)); this.byId = new Map(this.cards.map(c => [c.id, c])); } return this.cards; }
   card = id => { this.ready(); return this.byId.get(id); };
-  open(id) { const c = this.card(id); if (!c) return; this.keep(); this.last = id; this.app.study(c.page); }
+  open(id) { const c = this.card(id); if (!c) return; this.keep(); this.last = id; this.app.visit(c.page); }
 
   /** Remember the place on the shelf. */
   keep() { if (this.album) this.top = $('.shelf', this.root).scrollTop; }
@@ -55,7 +54,7 @@ export class Shelf {
     else { const parts = new Map(); for (const c of list) { const k = c.kind + '|' + c.group; if (!parts.has(k)) parts.set(k, []); parts.get(k).push(c); } let was = ''; el.innerHTML = [...parts.values()].map(a => { const head = this.f.kind === 'all' && a[0].kind !== was ? `<h2>${KINDS[was = a[0].kind]}</h2>` : ''; return `${head}<h3>${a[0].group}</h3>${grid(a)}`; }).join(''); }
     this.look();
   }
-  tile(c) { return `<button class="tile3d" data-act="card" data-v="${c.id}"><span class="pic"><img alt="" width="384" height="288" hidden></span><span class="tag">${this.f.kind === 'all' && !this.f.q.trim() || c.kind === 'concept' ? ONE[c.kind] : esc(c.group)}${c.wear === 'gi' ? '<em>Gi</em>' : ''}</span><b>${esc(c.name)}</b><small>${esc(c.line)}</small></button>`; }
+  tile(c) { return `<button class="tile3d" data-act="card" data-v="${c.id}"><span class="pic"><img alt="" width="384" height="288" hidden></span><span class="tag">${this.f.kind === 'all' && !this.f.q.trim() || c.kind === 'concept' ? ONE[c.kind] : esc(c.group)}${c.wear === 'gi' ? '<em>Gi</em>' : ''}</span><b>${esc(c.name)}</b><small>${esc(c.line)}</small>${this.app.review.tag(this.app.review.card(c))}</button>`; }
 
   /* ---------- pictures ---------- */
   /** Ask for the pictures of the cards on screen, and just below it. */
@@ -68,7 +67,7 @@ export class Shelf {
   outfit() { const c = this.app.career, d = c.data; return [d.kit, d.body, d.wt, c.belt].join(); }
   keyOf(c) { return c.id + (c.wear === 'gi' ? '|' + (this.app.screens.gi.graph.version) : '|' + this.outfit()); }
   job(c) {
-    const s = c.show; if (c.wear === 'gi') { const move = s.film != null && this.app.screens.gi.graph.moves[s.film], me = move ? move.by : c.page.key && this.app.screens.gi.owner(c.page.key); return { cast: 'gi' + me, people: () => { const you = { kit: GI_KITS.white, belt: '#6f3f9c', BodyType: GiBody }, them = { kit: GI_KITS.blue, belt: '#181512', BodyType: GiBody, girth: 1.04 }; return me === 'G' ? [them, you] : [you, them]; }, make: () => (move ? this.film(move, s.end) : this.hold(s.key)) }; }
+    const s = c.show; if (c.wear === 'gi') { const move = s.film != null && this.app.screens.gi.graph.moves[s.film], me = move ? move.by : c.page.key && this.app.screens.gi.owner(c.page.key); return { cast: 'gi' + me, people: () => { const { you, them } = giPair(); return me === 'G' ? [them, you] : [you, them]; }, make: () => (move ? this.film(move, s.end) : this.hold(s.key)) }; }
     const role = s.move ? s.move.role : s.role;
     return { cast: 'nogi' + role, people: () => { const p = this.app.pair(); return role ? p.reverse() : p; }, make: () => { if (!s.move) return { frame: s.node.frame }; const f = perform(this.app.graph, s.move, identity()).frames, end = s.move.kind === 'attack' || this.app.graph.nodes[s.move.to].subs.length > 0; return { frame: f[end ? f.length - 1 : Math.round((f.length - 1) * MID)] }; } };
   }

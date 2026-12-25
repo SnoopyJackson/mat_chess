@@ -3,6 +3,7 @@ import { J } from '../src/data/grapplemap.js';
 import { loadFilms } from '../src/gi/films.js';
 import { GiGraph } from '../src/gi/graph.js';
 import { motion } from './motion.js';
+import { natural } from './natural.js';
 import { LESSONS, SURE } from '../src/gi/lessons.js';
 import { chooseMove } from '../src/game/ai.js';
 import { Career } from '../src/game/career.js';
@@ -33,10 +34,12 @@ export function giChecks({ nodes, edges }, check) {
   check('gi: kept grips stay closed during moves', grip <= 25 && bone <= 6, `worst grip ${grip} mm, bone ${bone} mm`); check('gi: moves start at the pose and do not jump', gap < 1e-6 && jump < 0.4, `biggest step ${(jump * 100).toFixed(0)} cm, ${at}`);
   // The saved films must be the ones for today's poses, and nobody's arm or leg may go through anyone.
   const all = g.moves.flatMap(m => (m.from === 'standing' ? [[m.id, false], [m.id, true]] : [[m.id, false]])), none = all.filter(q => !g.stored(...q)); check('gi: every move has its saved film', !none.length, none.length ? `make data/gi-films.bin again: ${none.length} missing` : `${all.length} films`);
-  let old = 0, stale = ''; const crossed = [], hang = []; for (const [id, swap] of all.filter(q => g.stored(...q))) {
+  let old = 0, stale = ''; const wild = [], crossed = [], hang = []; for (const [id, swap] of all.filter(q => g.stored(...q))) {
     const m = g.moves[id], raw = g.stored(id, swap).frames(), { a, target } = g.ends(id, swap), e = raw[raw.length - 1], b = applyTransform(alignTo(target, e), target); for (let i = 0; i < 138; i++) { const d = Math.max(Math.abs(raw[0][i] - a[i]), Math.abs(e[i] - b[i])); if (d > old) { old = d; stale = `${m.from} to ${m.to}`; } }
+    const w = natural(g.film(id, swap).frames); if (w.neck > 60 || w.detour > 380 || w.turns > 7) wild.push(`${m.from} to ${m.to} neck ${w.neck}, detour ${w.detour}, turns ${w.turns}`);
     const t = motion(g.film(id, swap).frames, 4); if (t.through.length) crossed.push(`${m.from} to ${m.to}`); if (t.air > 25 && !m.clip) hang.push(`${m.from} to ${m.to} ${t.air} cm`);
   }
+  check('gi: necks, detours and swings stay within what the original recordings show', wild.length <= 6, wild.join('; '));
   check('gi: saved films fit the poses', old < 0.004, `${(old * 1000).toFixed(1)} mm, ${stale}`); check('gi: no arm or leg goes through anyone during a move', crossed.length <= 2, crossed.join(', ')); check('gi: nobody floats during a move', !hang.length, hang.join(', '));
   const far = (k, p, a, q, b) => { const f = g.position(k).frame, x = joint(f, p, J[a]), y = joint(f, q, J[b]); return Math.hypot(...x.map((v, i) => v - y[i])); }, high = (k, p, a) => joint(g.position(k).frame, p, J[a])[1];
   check('gi: single leg: the held foot is off the mat, the other on it', high('single', 1, 'RAnkle') > 0.25 && high('single', 1, 'LAnkle') < 0.15);

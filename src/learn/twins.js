@@ -1,0 +1,9 @@
+// The same idea without the gi and in the gi: Learn topic -> gi positions.
+export const TWINS = {
+  closed: ['closed', 'crosschoke'], half: ['half', 'halfflat'], zguard: ['kneeshield'], deephalf: ['deephalf'], butterfly: ['butterfly'], dlr: ['dlr', 'dlrcollar', 'dlrlapel', 'rdlr'],
+  xguard: ['xguard', 'slx'], open: ['collarsleeve', 'spider', 'lasso', 'shins'], legs: ['fifty'], kneeslice: ['kneecut'], overunder: ['overunder', 'doubleunder'], legdrag: ['legdrag'], xpass: ['toreando'],
+  single: ['single'], throws: ['standing'], pull: ['standing', 'collarsleeve'], sweeps: ['ontop', 'spider', 'lasso'], side: ['side'], mount: ['mount', 'mountchoke'], kob: ['kob'], ns: ['northsouth'], back: ['back', 'bow'],
+  turtle: ['turtle', 'clock'], armbar: ['armbar', 'topbar'], triangle: ['triangle'], kimura: ['kimura', 'kimuratop'], omoplata: ['omoplata'], guillotine: ['loop'], rnc: ['rnc', 'bow'], escside: ['side'], escmount: ['mount'], escback: ['back'], escturtle: ['turtle'],
+};
+/** The topics that go with a gi position. Escapes and guard pulls start from it, but are not about it. */
+export const topicsOf = key => Object.keys(TWINS).filter(id => TWINS[id].includes(key) && !/^(esc|pull|sweeps)/.test(id));
