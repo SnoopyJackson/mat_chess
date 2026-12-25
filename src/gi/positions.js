@@ -199,4 +199,8 @@ export const POSITIONS = {
     name: 'Double under pass: both sides of the belt', group: 'Passing', seed: 576, sure: 0,
     grips: ['T.L>G.beltR', 'T.R>G.beltL'],
   },
+  standback: {
+    name: 'Standing back control: lapel and belt', group: 'Standing', seed: 64, sure: 0,
+    grips: ['T.L>G.lapelL', 'T.R>G.beltR'],
+  },
 };

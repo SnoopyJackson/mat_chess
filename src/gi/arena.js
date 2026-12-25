@@ -19,15 +19,17 @@ const FACTS = {
   bow: ['back', -4.1, ['Bow and arrow choke', 'G', 'choke', .8]], rnc: ['back', -4, ['Rear naked choke', 'G', 'choke', .75]], clock: ['turtle', 2.7, ['Clock choke', 'T', 'choke', .65]], loop: ['butterfly', -2, ['Loop choke', 'G', 'choke', .6]],
   baseball: ['side', 3.2, ['Baseball bat choke', 'T', 'choke', .65]], papercutter: ['side', 3.2, ['Paper cutter choke', 'T', 'choke', .65]], kimura: ['closed', -2, ['Kimura', 'G', 'arm', .6]], kimuratop: ['side', 3.2, ['Kimura', 'T', 'arm', .6]],
   kneeshield: ['half', -.5], deephalf: ['half', -.9], shins: ['open', -.9], fifty: ['open', -.6], overunder: ['open', 1.3], doubleunder: ['open', 1.4],
+  standback: ['standing', 1.5],
 };
 const ZONE = { side: ['side', 0], northsouth: ['side', 0], kob: ['knee', 0], mount: ['mount', 0], mountchoke: ['mount', 0], back: ['back', 1], bow: ['back', 1], rnc: ['back', 1], baseball: ['side', 0], papercutter: ['side', 0], kimuratop: ['side', 0] };
 const NAMES = { ontop: 'Standing over a seated guard' }, TOP_IS_G = new Set(['ontop']), HARD = { takedown: 2, back: 2, sweep: -1, escape: -2, attack: 1 }, EFFORT = { takedown: 1.9, sweep: 1.5, pass: 1.3, attack: 1.1, back: 1.4, escape: 1.3, control: 0.8, guard: 0.6, standup: 1 };
 const SWAP = { ...identity(), swap: 1 }, GUARD = new Set(['closed', 'open', 'butterfly', 'half']);
 
 function kindOf(m, a, b, role, destRole) {
-  if (b.family === 'standing') return 'standup';
-  if (upright(a.family)) return destRole === 0 ? 'takedown' : 'guard';
+  if (b.key === 'standback') return role === destRole && destRole ? 'standup' : 'control'; // behind them on their feet: no points yet
+  if (b.family === 'standing') return a.key === 'standback' ? 'escape' : 'standup';
   if (b.family === 'back') return 'back';
+  if (upright(a.family)) return destRole === 0 ? 'takedown' : 'guard';
   if (b.subs.some(s => s.by === destRole)) return 'attack';
   if (a.subs.some(s => s.by !== role) || a.hold * (role ? -1 : 1) < -1.5) return 'escape';
   if (role === 1) return destRole === 0 ? 'sweep' : 'guard';

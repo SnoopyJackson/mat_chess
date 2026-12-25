@@ -134,7 +134,7 @@ function classify(e, title, mine, theirsBetter, from, to, dest, gain, roleFlip) 
   const text = [...e.tags, title.toLowerCase()].join(' ');
   if (dest.subs.some(s => s.by === mine) && !theirsBetter) return 'attack';
   if (to === 'back' && from !== 'back' && gain > 0.8) return 'back';
-  if (upright(from) && (!upright(to) || /takedown|throw|trip|pick|gari|seoi|shoot/.test(text))) return gain >= -0.3 ? 'takedown' : 'guard';
+  if (upright(from) && (!upright(to) || /takedown|throw|trip|pick|gari|seoi|shoot|run the pipe/.test(text))) return gain >= -0.3 ? 'takedown' : 'guard';
   if (/sweep|reversal|hip bump/.test(text) || (roleFlip && gain > 0.3)) return 'sweep';
   if (/escape|to knees|recover|break grip|work free/.test(text) || (gain > 0.3 && theirsBetter)) return 'escape';
   if (/stand[_ ]?up|stands up/.test(text) || (upright(to) && !upright(from))) return 'standup';

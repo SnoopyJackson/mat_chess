@@ -65,6 +65,7 @@ export function enrich(nodes, familyName) {
       kind: PINNED.has(n.family) && role === 0 ? 'control' : n.family === 'standing' || n.family === 'shot' ? 'grip' : role === 0 ? 'control' : 'guard',
       shift: true, undo: false, gain, from: n.id, to: s.to.id, role, destRole: role, effort: effort([n.frame, applyTransform(s.t, s.to.frame)], role), steps: 4 };
   };
+  const up = x => x.family === 'standing' || x.family === 'shot';
   const real = nodes.map(n => [0, 1].map(r => n.moves[r].filter(m => !m.undo)));
   for (const n of nodes) shifts[n.id] = shifts[n.id].sort((a, b) => a.mean - b.mean).filter((s, i) => s.close || i < FEW).slice(0, 8);
 
@@ -84,6 +85,7 @@ export function enrich(nodes, familyName) {
           for (const m of ways) {
             const to = nodes[m.to], gain = mine(to, m.destRole) - mine(n, role), path = [...s.path, m];
             if (to === n || s.path.some(x => x.to === m.to)) continue;
+            if (!up(n) && up(s.at) && !up(to)) continue; // from the ground: stand up first, the throw is a move of its own
             if (depth > 1 && gain > GOOD && !m.shift && !have.has(m.to) && !found.has(m.to) && !to.subs.length) found.set(m.to, { path, gain, last: m });
             else if (gain > -0.6) next.push({ at: to, role: m.destRole, path, slid: s.slid || !!m.shift });
           }

@@ -29,7 +29,7 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
   rest one by one and saves your answers as a file.
 - **Gi matches:** switch to Gi, then choose an opponent. Same dice and IBJJF points on the gi graph, starting from
   collar and sleeve grips, with ten throws, collar chokes such as bow and arrow, clock and loop, kimuras, a triangle and an armbar. Progress in the gi is counted apart.
-- **Learning in the gi:** 47 positions and 217 moves with a kimono: collar-sleeve, spider,
+- **Learning in the gi:** 48 positions and 232 moves with a kimono: collar-sleeve, spider,
   lasso, De La Riva, lapel and worm guard, passes and pins. Every grip is named and explained. You can drag the joints of
   a pose to correct it.
 - **Music and sound:** four original synth tracks, sound effects, or your own audio files. The Music button is on every screen.
@@ -116,6 +116,16 @@ each pose is a GrappleMap position plus a list of what is different, solved so b
 `await polish(graph); write(graph)`. That text has the positions and their own moves only, so add the changed entries to the file by hand instead of replacing it. `tests/throws.js` makes the throws and `tests/exits.js` finds ways on. New positions go after the last position and new moves at the end, or saved game plans point to the wrong place. The file is read last, so GrappleMap's own numbers stay the same. No coach has checked these poses.
 
 `src/data/aliases.js` lists other names for the same technique (saddle for honey hole, mat return for broomstick), used by every search.
+
+## Added takedowns
+
+No-gi, at the end of `data/MatChess.txt`: outside trip from the body lock, kouchi gari, kosoto gari, de ashi barai, sasae, low single, run the pipe, tree top,
+uchi mata from the whizzer, slide by, two mat returns (lift, trip from behind) and a standing seoi nage. `tests/stand-moves.js` lists the key poses of each and
+`tests/stand.js` turns them into films: a body leans, turns or falls as one piece, feet and hands go to a place, and the pose solver does the rest. Real recorded falls are used where they fit.
+`tests/gi-films-worker.js` cleans them; `pins` are poses it may not smooth away (a lift has to lift).
+
+In the gi: double leg, collar drag, collar ankle pick, kouchi gari, kosoto gari, de ashi barai, sasae, ippon and morote seoi-nage, arm drag to the back, and the new
+position "Standing back control" with a mat return, a trip to the back and the ways out. No coach has checked any of these.
 
 ## Added techniques
 

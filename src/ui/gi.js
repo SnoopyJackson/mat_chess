@@ -22,6 +22,9 @@ const SOURCES = [['De La Riva, Grapplearts', 'https://www.grapplearts.com/what-i
 /** You in white, them in blue. */
 export const giPair = () => ({ you: { kit: GI_KITS.white, belt: '#6f3f9c', BodyType: GiBody }, them: { kit: GI_KITS.blue, belt: '#181512', BodyType: GiBody, girth: 1.04 } });
 
+/** When each step of a move starts, from 0 to 1. Spread evenly unless the move says so in `at`. */
+const beats = m => m.at || m.steps.map((s, i) => i / m.steps.length);
+
 export class Gi {
   constructor(root, app) {
     this.root = root; this.app = app; this.page = { type: 'home' }; this.trail = []; this.me = 'G'; this.q = ''; this.speed = 0.5; this.group = GROUPS[0]; this.labels = true; this.edit = null; this.clip = null;
@@ -32,7 +35,7 @@ export class Gi {
       topic: v => app.go({ screen: 'learn', type: 'topic', id: v }), nextcheck: () => app.nextCheck(this.ref()), keep: () => { const l = app.screens.learn, k = 'gi:' + this.ref().key, s = l.mine.saved; if (s.some(x => x.key === k)) l.mine.saved = s.filter(x => x.key !== k); else s.push({ key: k, name: this.ref().name, page: this.ref().page }); l.store(); this.render(true); }, position: v => this.go({ type: 'position', key: v }), move: v => this.go({ type: 'move', id: +v }),
       arrive: () => { const m = this.move(); this.go({ type: 'position', key: m.to, keep: true }, m.flip ? other(this.me) : this.me); },
       seat: v => { this.me = v; this.dress(); this.load(true); this.render(true); }, view: v => app.stage.look(v), labels: () => { this.labels = !this.labels; this.mark(); this.card(); },
-      play: () => this.toggle(), step: v => { const n = this.move().steps.length, s = this.clip.last / n; this.seek(Math.max(0, Math.min(this.clip.last, +v > 0 ? (Math.floor(this.clip.t / s + 1.001)) * s : (Math.ceil(this.clip.t / s - 1.001)) * s))); }, seek: v => this.seek(+v), speed: v => { this.speed = +v; this.card(); },
+      play: () => this.toggle(), step: v => { const c = this.clip, marks = [...beats(this.move()), 1].map(x => x * c.last); this.seek(+v > 0 ? marks.find(x => x > c.t + .001) ?? c.last : marks.filter(x => x < c.t - .001).pop() ?? 0); }, seek: v => this.seek(+v), speed: v => { this.speed = +v; this.card(); },
       judge: v => { app.review.set(this.ref(), v); this.render(true); },
       edit: () => this.startEdit(), undo: () => { const e = this.edit; if (e.past.length) { e.frame = e.past.pop(); this.showEdit(); } }, hold: () => { this.edit.hold = !this.edit.hold; if (this.edit.hold) this.relax(); this.showEdit(); },
       cancel: () => { this.edit = null; this.load(true); this.render(true); }, save: () => { const k = this.page.key, f = this.edit.frame; this.graph.correct(k, f); this.mine.review[k] = 'fixed'; this.edit = null; this.store(); this.load(true); this.render(true); },
@@ -107,7 +110,7 @@ export class Gi {
   }
   show(t) {
     const c = this.clip; c.t = t; this.app.stage.scrub(c.frames, t / c.last); const was = this.live.map(g => g.text).join(); this.cloth(); if (was !== this.live.map(g => g.text).join()) this.mark();
-    const bar = $('#giscrub', this.root); if (bar) bar.value = t; const n = this.move().steps.length, at = Math.min(n - 1, Math.floor(t / c.last * n + 1e-6)); if (at !== this.at) { this.at = at; this.caption(); }
+    const bar = $('#giscrub', this.root); if (bar) bar.value = t; const at = beats(this.move()).filter(x => x <= t / c.last + 1e-6).length - 1; if (at !== this.at) { this.at = at; this.caption(); }
   }
   caption() { const el = $('.caption', this.root); if (!el || !this.clip) return; const s = this.move().steps, i = Math.max(0, this.at); el.innerHTML = `<b>${i + 1} of ${s.length}</b> ${esc(s[i])}`; this.root.querySelectorAll('.steps button').forEach((b, k) => b.toggleAttribute('aria-current', k === i)); }
 

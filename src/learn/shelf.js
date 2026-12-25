@@ -15,7 +15,7 @@ const ORDER = {
 };
 const TAKES = new Set(['matrix', 'kissdragon']); // back takes, listed with the back in Learn
 const STILL = new Set(['Guards', 'Top control', 'Back and turtle']), CAT = { matrix: 'Back takes', kissdragon: 'Back takes', pull: 'Guard pulls and guard work', legs: 'Leg entanglements', falsereap: 'Leg entanglements', backside: 'Leg entanglements', escturtle: 'Escapes' };
-const GI_GROUP = { standing: 'Standing', single: 'Standing', side: 'Top control', kob: 'Top control', mount: 'Top control', northsouth: 'Top control', ontop: 'Top control', toreando: 'Top control', kneecut: 'Top control', legdrag: 'Top control', back: 'Back and turtle', turtle: 'Back and turtle', crosschoke: 'Holding a submission', mountchoke: 'Holding a submission', triangle: 'Holding a submission', armbar: 'Holding a submission', topbar: 'Holding a submission', omoplata: 'Holding a submission', bow: 'Holding a submission', rnc: 'Holding a submission', clock: 'Holding a submission', loop: 'Holding a submission', baseball: 'Holding a submission', papercutter: 'Holding a submission', kimura: 'Holding a submission', kimuratop: 'Holding a submission', overunder: 'Top control', doubleunder: 'Top control' };
+const GI_GROUP = { standing: 'Standing', standback: 'Standing', single: 'Standing', side: 'Top control', kob: 'Top control', mount: 'Top control', northsouth: 'Top control', ontop: 'Top control', toreando: 'Top control', kneecut: 'Top control', legdrag: 'Top control', back: 'Back and turtle', turtle: 'Back and turtle', crosschoke: 'Holding a submission', mountchoke: 'Holding a submission', triangle: 'Holding a submission', armbar: 'Holding a submission', topbar: 'Holding a submission', omoplata: 'Holding a submission', bow: 'Holding a submission', rnc: 'Holding a submission', clock: 'Holding a submission', loop: 'Holding a submission', baseball: 'Holding a submission', papercutter: 'Holding a submission', kimura: 'Holding a submission', kimuratop: 'Holding a submission', overunder: 'Top control', doubleunder: 'Top control' };
 const GI_KIND = { takedown: 'Takedowns', guard: 'Guard pulls and guard work', sweep: 'Sweeps', pass: 'Passing', control: 'Control', back: 'Back takes', attack: 'Submissions', escape: 'Escapes', standup: 'Escapes' };
 
 // id, group, name on the card, one line, GrappleMap position, your role in it (0 top, 1 bottom)
@@ -63,6 +63,19 @@ const DEEDS = [
   ['taiotoshi', 'Takedowns', 'Tai otoshi', 'Stretch a leg low across their shins and pull them over it.', 'Tai otoshi', 'Weak double unders'],
   ['tomoe', 'Takedowns', 'Tomoe nage', 'Sit under them, foot on the belly, and throw them over your head.', 'Tomoe nage', 'Weak double unders'],
   ['sumi', 'Takedowns', 'Sumi gaeshi', 'Fall back with a hook inside the thigh and lift them over your shoulder.', 'Sumi gaeshi', 'Weak double unders'],
+  ['seoistand', 'Takedowns', 'Standing seoi-nage', 'Turn in under the arm, stay on your feet, and throw them over your shoulder.', 'Standing seoi nage', 'Standing over and under'],
+  ['locktrip', 'Takedowns', 'Body lock with an outside trip', 'Lock the waist, hook a leg from behind and fall on top.', 'Outside trip from the body lock', 'Standing with body lock'],
+  ['kouchi', 'Takedowns', 'Kouchi gari', 'Reap the near heel from the inside as the weight lands on it.', 'Kouchi gari (small inside trip)', 'Standing over and under'],
+  ['kosoto', 'Takedowns', 'Kosoto gari', 'Reap the near heel from the outside and push them back over it.', 'Kosoto gari (small outside trip)', 'Standing over and under'],
+  ['deashi', 'Takedowns', 'De ashi barai', 'Sweep the foot with your sole just before it takes the weight.', 'De ashi barai (foot sweep)', 'Standing collar and tricep'],
+  ['sasae', 'Takedowns', 'Sasae', 'Block a foot with your sole and turn them over it.', 'Sasae (blocked foot)', 'Weak double unders'],
+  ['lowsingle', 'Takedowns', 'Low single', 'A shot at the ankle: hand on the heel, shoulder on the shin.', 'Low single', 'Symmetric staggered'],
+  ['pipe', 'Takedowns', 'Run the pipe', 'Single leg finish: step back in a circle and press the thigh down.', 'Run the pipe', 'High single with head inside'],
+  ['treetop', 'Takedowns', 'Tree top', 'Single leg finish: carry the foot up high and walk forward.', 'Tree top finish', 'High single with head on chest'],
+  ['whizzeruchi', 'Takedowns', 'Uchi mata from the whizzer', 'They have the underhook, you have the overhook: turn in and lift the thigh.', 'Uchi mata from the whizzer', 'Standing with whizzer'],
+  ['slideby', 'Takedowns', 'Slide by', 'Pull the elbow past you and step behind them.', 'Slide by', 'Standing collar and tricep'],
+  ['matlift', 'Takedowns', 'Mat return with a lift', 'From behind: hips under, lift, turn and put them on their knees.', 'Mat return (lift)', 'Standing behind with body lock'],
+  ['mattrip', 'Takedowns', 'Mat return with a trip', 'From behind: block a foot and sit them down over it.', 'Mat return (trip from behind)', 'Standing behind with body lock'],
   ['inside', 'Takedowns', 'Inside trip', 'From the clinch, hook a leg from the inside and drive.', 'Inside trip', 'Standing over and under'],
   ['footpick', 'Takedowns', 'Foot hook ankle pick', 'Hook one foot and pick up the ankle beside it.', 'Foot hook ankle pick', 'Standing collar-tie'],
   ['imanari', 'Takedowns', 'Imanari roll', 'Roll under them straight into a leg entanglement.', 'Imanari roll', 'Symmetric staggered'],

@@ -6,15 +6,24 @@ Checked by searching every name in the app, original titles included. Listed in 
 
 1. **Passing (no-gi):** headquarters, long step, hip switch, Tozi pass, body lock pass from standing
    (only the leg smash version with a body lock is there).
-2. **Gi sweeps and throws:** balloon, sickle and pendulum sweeps, collar drag, kouchi gari, kosoto gari, foot sweeps.
-3. **No-gi sweeps and wrestling:** scissor sweep (only the flying takedown is there), John Wayne sweep, knee tap, slide-by, mat return,
-   foot sweeps, kosoto gari.
+2. **Gi sweeps:** balloon, sickle and pendulum sweeps.
+3. **No-gi sweeps:** scissor sweep (only the flying takedown is there), John Wayne sweep.
 4. **Submissions:** high-elbow guillotine, belly-down armbar, rear triangle finish, tarikoplata, choi bar, baratoplata,
    gogoplata finish (only the position from mount is there), biceps slicer.
 5. **Leg locks:** Estima lock, Aoki lock, banana split, Suloev stretch.
 6. **In the gi:** anaconda, crucifix, body triangle, Ezekiel with the sleeve, kneebar and toe hold. They exist without the gi only.
 
-Already there under another name: kouchi gari without the gi ("inside trip"), osoto gari ("outside trip"), reverse triangle, pendulum sweep ("halfway pendulum sweep").
+Already there under another name: ouchi gari ("inside trip"), osoto gari ("outside trip"), knee tap ("foot block knee pick"),
+mat return ("broomstick"), te guruma ("crotch rocket"), high crotch (the single leg from an underhook), reverse triangle, pendulum sweep ("halfway pendulum sweep").
+
+### Takedowns
+
+Done: the ones worth adding first, with and without the gi (see "Added takedowns" in the README). None has been checked by a coach.
+
+**No-gi, later:** koshi guruma, lateral drop, tani otoshi, throw-by, suplex and ura nage, standing guillotine.
+
+**Gi, later:** sode tsurikomi goshi, koshi guruma, yoko tomoe nage, tani otoshi, ura nage, uki waza, sukui nage,
+knee tap, throw counters.
 
 ## What to improve
 

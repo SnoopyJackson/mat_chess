@@ -84,6 +84,8 @@ function strain(frames, lo, hi, ends) {
 }
 /** Irons out swings and detours: draws part of a movement closer to the straight way, and keeps it when it is calmer and still clean. */
 function iron(film, ms, rnd) {
+  const pins = (film.pins || []).map(p => { let at = 0, low = 1e9; film.frames.forEach((f, i) => { let d = 0; for (const j of MAIN) for (let k = 0; k < 3; k++) d += (f[j * 3 + k] - p[j * 3 + k]) ** 2; if (d < low) { low = d; at = i; } }); return { at, f: Float32Array.from(film.frames[at]) }; }); // poses the movement must really pass through
+  const strays = (l, lo, hi) => pins.some(p => p.at > lo && p.at < hi && MAIN.some(j => Math.hypot(l[p.at][j * 3] - p.f[j * 3], l[p.at][j * 3 + 1] - p.f[j * 3 + 1], l[p.at][j * 3 + 2] - p.f[j * 3 + 2]) > 0.07));
   const n = film.frames.length - 1, end = performance.now() + ms, ends = [0, 1].map(p => { const a = posture(film.frames[0], p), b = posture(film.frames[n], p); return Object.fromEntries(Object.keys(MOST).map(k => [k, Math.max(a[k], b[k])])); }); let won = 0;
   if (n < 3) return 0;
   while (performance.now() < end) {
@@ -96,6 +98,7 @@ function iron(film, ms, rnd) {
         const goal = way ? way[o] : r >= 0 ? was[i][r] + (was[lo][o] - was[lo][r]) * (1 - u) + (was[hi][o] - was[hi][r]) * u : was[lo][o] * (1 - u) + was[hi][o] * u; f[o] += (goal - f[o]) * much; }
       next[i] = fit(f, grips(film, i), 24, 0.3);
     }
+    if (strays(next, lo, hi)) continue;
     const a = strain(was, lo, hi, ends), b = strain(next, lo, hi, ends); if (b > a - 0.04) continue;
     const old = score(film, lo, hi); film.frames = next; const now = score(film, lo, hi);
     if (now.s > old.s + (a - b) * 0.5 || now.hits.filter(h => !h.deep).length > old.hits.filter(h => !h.deep).length || now.hits.length > old.hits.length) film.frames = was; else won++;

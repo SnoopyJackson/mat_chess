@@ -142,17 +142,17 @@ export class Play {
 
   async commit(action) {
     if (this.busy || this.match.over) return;
-    const { match: m, app } = this, run = this.run, alive = () => this.run === run && app.screen === 'play';
+    const { match: m, app } = this, run = this.run, alive = () => this.run === run && app.screen === 'play', gone = () => this.run !== run;
     this.busy = true; this.query = ''; this.picked = null; this.root.classList.add('busy'); this.renderMoves();
     if (app.stage.inset) this.layout();
-    const mine = m.act('p', action); this.ahead(); await this.show(mine); m.checkGoal();
+    const mine = m.act('p', action); this.ahead(); await this.show(mine); if (gone()) return; m.checkGoal();
     if (!m.over) {
       const still = m.options('o').find(o => o.id === this.intent.id), theirs = still || this.think();
       if (!still && this.intent.type === 'move') this.note(`Your move took away ${m.opponent.short}'s ${this.intent.name.toLowerCase()}.`);
-      if (alive()) await this.rest(420 / app.stage.speed);
-      await this.show(m.act('o', theirs)); m.checkGoal();
+      if (alive()) await this.rest(420 / app.stage.speed); if (gone()) return; // another match has started: this one is over
+      await this.show(m.act('o', theirs)); if (gone()) return; m.checkGoal();
     }
-    const rounds = m.round; await this.announce(m.endRound()); this.tension(); if (!m.over && !this.drill && m.round !== rounds && m.round === m.rounds - 2 && alive()) { app.sound.play('bell', 1); await this.banner('Last 3 rounds', this.standing(), 1300); } this.busy = false; this.root.classList.remove('busy');
+    const rounds = m.round; await this.announce(m.endRound()); if (gone()) return; this.tension(); if (!m.over && !this.drill && m.round !== rounds && m.round === m.rounds - 2 && alive()) { app.sound.play('bell', 1); await this.banner('Last 3 rounds', this.standing(), 1300); } if (gone()) return; this.busy = false; this.root.classList.remove('busy');
     if (m.over) return this.end(run);
     this.plan(); app.career.save(); if (alive()) this.render();
   }
@@ -305,5 +305,5 @@ export class Play {
         <span class="more"><b class="again">Tap again to do it</b>${KIND[o.kind].name}${mods.length && o.type !== 'brace' ? ': ' + mods.map(([l, n]) => `${l} ${signed(n)}`).join(', ') : ''}${replies ? `. Opens ${replies[o.destRole].length} for you, ${replies[1 - o.destRole].length} for them` : ''}${o.combo ? `. Through ${esc(o.via.join(', then '))}` : ''}${threat ? `. ${mine ? 'You threaten' : 'Walks into'} ${esc(an(threat.name))}` : ''}.</span></button>`;
     }).join('') + tail;
   }
-  seat01(w) { return w.node.family === 'standing' ? 'standing' : w.role ? 'you below' : 'you on top'; }
+  seat01(w) { return w.node.key === 'standback' ? (w.role ? 'you in front' : 'you behind them') : w.node.family === 'standing' ? 'standing' : w.role ? 'you below' : 'you on top'; }
 }

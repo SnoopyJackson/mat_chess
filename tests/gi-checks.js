@@ -26,6 +26,7 @@ export function giChecks({ nodes, edges }, check) {
   const notes = g.keys.filter(k => { const p = POSITIONS[k], l = LESSONS[k]; return !l || !SURE[p.sure] || l.why.length !== p.grips.length + (p.feet || []).length; }); check('gi: every grip has a reason', !notes.length, notes.join(', '));
   const twice = g.keys.filter(k => { const h = [...POSITIONS[k].grips].map(t => t.slice(0, 3)); return new Set(h).size !== h.length; }); check('gi: one hand holds one thing', !twice.length, twice.join(', '));
   const reach = new Set(['standing']), todo = ['standing']; while (todo.length) for (const m of g.from(todo.pop())) if (!reach.has(m.to)) { reach.add(m.to); todo.push(m.to); }
+  const late = g.moves.filter(m => m.at && (m.at.length !== m.steps.length || m.at[0] !== 0 || m.at.some((x, i) => x >= 1 || (i && x <= m.at[i - 1])))); check('gi: every step has its own moment', !late.length, late.map(m => m.name).join(', '));
   check('gi: every position can be reached from standing', reach.size === g.keys.length, g.keys.filter(k => !reach.has(k)).join(', ') || `${reach.size} positions, ${g.moves.length} moves`);
   const dead = g.keys.filter(k => !g.from(k).length && !POSITIONS[k].finish); check('gi: only finishes are dead ends', !dead.length, dead.join(', '));
   let grip = 0, bone = 0, jump = 0, gap = 0, at = '', floor = 0, bump = 0, through = '';
@@ -66,8 +67,9 @@ export function giMatches(g, check, games = 300) {
   stuck.sort((a, b) => a - b); const flow = n.moves / n.turns;
   check('gi match: positions keep changing', flow > 0.3 && stuck[games * .9 | 0] < 14, `${(flow * 100).toFixed(0)}% of turns change position, longest wait in 9 of 10 matches ${stuck[games * .9 | 0]} turns`);
   const open = new Set([arena.byKey.standing.id]); for (const id of open) for (const m of arena.nodes[id].moves.flat()) open.add(m.to); check('gi match: every position can be reached', open.size === arena.nodes.length, arena.nodes.filter(x => !open.has(x.id)).map(x => x.key).join(', '));
-  // The reverse De La Riva comes up in about 1 match of 480, so one run can miss it by chance.
-  const unseen = arena.nodes.filter(x => !seen.has(x.key)).map(x => x.key); check('gi match: the positions turn up', unseen.length <= 1, unseen.length ? `not this time: ${unseen.join(', ')}` : 'all');
+  // Two are rare, measured over 16,000 matches: 50/50 in 1 of 1000 and reverse De La Riva in 1 of 250. One run of 300 often misses both, so they do not count here. That they can be reached is checked above.
+  const RARE = new Set(['fifty', 'rdlr']);
+  const unseen = arena.nodes.filter(x => !seen.has(x.key)).map(x => x.key); check('gi match: the positions turn up', unseen.filter(k => !RARE.has(k)).length <= 1, unseen.length ? `not this time: ${unseen.join(', ')}` : 'all');
   check('gi match: some end by submission, some on points', n.taps > games * .15 && n.taps < games * .85, `${n.taps} of ${games} by tap: ${JSON.stringify(taps)}; ${(n.pts / games).toFixed(1)} points a match ${JSON.stringify(score)}; you win ${n.mine}`);
   // Walk at random and check that each move starts exactly where the last one ended.
   let gap = 0, at = arena.nodes[0] && { a: 1, b: 0, c: 0, d: 1, x: 0, z: 0, swap: 0 }, node = arena.byKey.standing, last = node.frame, role = 0, grip = 0, bad = '';
