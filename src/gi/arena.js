@@ -19,7 +19,7 @@ const FACTS = {
   bow: ['back', -4.1, ['Bow and arrow choke', 'G', 'choke', .8]], rnc: ['back', -4, ['Rear naked choke', 'G', 'choke', .75]], clock: ['turtle', 2.7, ['Clock choke', 'T', 'choke', .65]], loop: ['butterfly', -2, ['Loop choke', 'G', 'choke', .6]],
   baseball: ['side', 3.2, ['Baseball bat choke', 'T', 'choke', .65]], papercutter: ['side', 3.2, ['Paper cutter choke', 'T', 'choke', .65]], kimura: ['closed', -2, ['Kimura', 'G', 'arm', .6]], kimuratop: ['side', 3.2, ['Kimura', 'T', 'arm', .6]],
   kneeshield: ['half', -.5], deephalf: ['half', -.9], shins: ['open', -.9], fifty: ['open', -.6], overunder: ['open', 1.3], doubleunder: ['open', 1.4],
-  overhook: ['closed', -1], lockdown: ['half', -.5], zlapel: ['half', -1], squid: ['open', -1.8], situp: ['open', -.9], kguard: ['open', -1.3],
+  overhook: ['closed', -1], lockdown: ['half', -.5], zlapel: ['half', -1], squid: ['open', -1.8], situp: ['open', -.9], kguard: ['open', -1.3], highguard: ['closed', -1.5], octopus: ['half', -1.1], deepdlr: ['open', -1.6],
   standback: ['standing', 1.5],
   anaconda: ['turtle', 2.8, ['Anaconda choke', 'T', 'choke', .65]], crucifix: ['back', 3.8, ['Sliding collar choke', 'T', 'choke', .7]], bodytriangle: ['back', -4, ['Sliding collar choke', 'G', 'choke', .75]],
   ezekiel: ['mount', 3.9, ['Ezekiel choke', 'T', 'choke', .65]], kneebar: ['open', 2.2, ['Kneebar', 'T', 'leg', .6]], toehold: ['open', 1.9, ['Toe hold', 'T', 'leg', .6]],

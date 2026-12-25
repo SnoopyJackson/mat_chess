@@ -61,7 +61,14 @@ function ownFamily(n) {
 
 /* ---------- submissions ---------- */
 
+const HELD_BY = { 'Dead orchard': 1, 'Mir lock': 1, 'Shotgun armbar': 1, 'Von Flue choke': 0, 'Ninja choke': 0, 'Can opener': 0 }; // only ever done from below, or from on top
 const SUBS = [
+  ['Dead orchard', /dead.orchard/, 'handsOnArm', 'arm'],
+  ['Mir lock', /mir.lock/, 'handsOnArm', 'arm'],
+  ['Shotgun armbar', /shotgun.armbar/, 'handsOnArm', 'arm'],
+  ['Von Flue choke', /von.flue/, 'armsOnNeck', 'choke'],
+  ['Ninja choke', /ninja.choke/, 'armsOnNeck', 'choke'],
+  ['Can opener', /can.opener/, 'armsOnNeck', 'neck'],
   ['Rear naked choke', /rear_naked_choke|\brnc\b/, 'armsOnNeck', 'choke'],
   ['Rear triangle', /rear triangle/, 'legsOnNeck', 'choke'],
   ['Gogoplata', /gogoplata/, 'legsOnNeck', 'choke'],
@@ -113,10 +120,11 @@ function submissions(n, votes) {
     // In a kimura both players' hands meet, so the position says more than the distance does.
     if (name === 'Kimura') by = PINS.has(n.family) ? 0 : /full guard/.test(text) ? 1 : by;
     if (name === 'Americana') by = 0;
+    if (name in HELD_BY) by = HELD_BY[name];
     if (name === 'Buggy choke') by = 1; // the one choke here that comes from underneath a pin
     // Tangled legs are hard to judge by distance: trust whoever drives the moves leading here.
     if (kind === 'leg' && Math.abs(votes) >= 2) by = votes > 0 ? 0 : 1;
-    const tight = Math.max(0, Math.min(1, (LOOSE - d[by]) / (LOOSE - TIGHT)));
+    const tight = Math.max(name in HELD_BY ? 0.6 : 0, Math.min(1, (LOOSE - d[by]) / (LOOSE - TIGHT)));
     if (tight > 0.12 && !found.some(s => s.by === by && s.kind === kind)) found.push({ name, kind, by, tight });
   }
   return found;
@@ -147,6 +155,7 @@ function classify(e, title, mine, theirsBetter, from, to, dest, gain, roleFlip) 
   const text = [...e.tags, title.toLowerCase()].join(' ');
   if (dest.subs.some(s => s.by === mine) && !theirsBetter) return 'attack';
   if (to === 'back' && from !== 'back' && gain > 0.8) return 'back';
+  if (/step out of the roll/.test(text)) return 'control'; // they went down by themselves
   if (upright(from) && (!upright(to) || /takedown|throw|trip|pick|gari|seoi|shoot|run the pipe/.test(text))) return gain >= -0.3 ? 'takedown' : 'guard';
   if (/sweep|reversal|hip bump/.test(text) || (roleFlip && gain > 0.3)) return 'sweep';
   if (/escape|to knees|recover|break grip|work free/.test(text) || (gain > 0.3 && theirsBetter)) return 'escape';
@@ -259,7 +268,7 @@ export function understand(graph) {
     for (const role of [0, 1]) {
       const inEdge = role ^ startT.swap, destRole = inEdge ^ endT.swap;
       const undo = l.reverse && !e.twoWay;
-      if (STRIKE.test(e.title) || (undo && !takesBack(e, inEdge))) continue;
+      if (STRIKE.test(e.title) || STRIKE.test(dest.title) || (undo && !takesBack(e, inEdge))) continue;
       // Forward: whoever GrappleMap says drives it. Undoing a move belongs to the player it was done to.
       if (e.actor >= 0 && (undo ? inEdge === e.actor : inEdge !== e.actor)) continue;
       const mine = (node, r) => (r ? -1 : 1) * node.hold;
@@ -285,9 +294,19 @@ export function understand(graph) {
   graph.added.basics = addBasics(graph); lonely(graph);
   for (const n of nodes) for (const role of [0, 1]) for (const l of [n.moves[role], n.extra[role]]) l.sort((a, b) => b.gain - a.gain);
   nameMoves(nodes, f => FAMILY[f].name);
+  for (const n of nodes) wayOut(n, nodes);
 
   evaluate(nodes);
   return graph;
+}
+
+/** Where a clean defence leads: the mildest real way out for the one who is caught, so nobody sits in a choke for ten turns. */
+function wayOut(n, nodes) {
+  for (const s of n.subs) {
+    const loose = n.moves[1 - s.by].filter(m => !nodes[m.to].subs.some(x => x.by !== m.destRole)), real = loose.filter(m => !m.shift), free = real.length ? real : loose; if (!free.length) continue;
+    const out = free.filter(m => m.kind === 'escape'), rank = m => Math.abs(m.gain - 0.8);
+    n.release = (out.length ? out : free).reduce((a, b) => (rank(b) < rank(a) ? b : a)); return;
+  }
 }
 
 /**

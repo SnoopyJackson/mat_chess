@@ -251,4 +251,16 @@ export const POSITIONS = {
     name: 'K-guard in the gi: cuff and sleeve', group: 'Open guard', seed: 733, sure: 0,
     grips: ['G.L>T.cuffR', 'G.R>T.sleeveR'],
   },
+  highguard: {
+    name: 'High guard: collar and sleeve', group: 'Closed guard', seed: 756, sure: 2,
+    grips: ['G.R>T.collarR', 'G.L>T.sleeveR'], near: [['G.LAnkle', 'G.RAnkle', .12]],
+  },
+  octopus: {
+    name: 'Octopus half guard: arm round the back, on the belt', group: 'Half guard', seed: 19, sure: 1,
+    grips: ['G.R>T.beltback'],
+  },
+  deepdlr: {
+    name: 'Deep De La Riva: cuff and sleeve', group: 'De La Riva', seed: 758, sure: 2,
+    grips: ['G.L>T.cuffR', 'G.R>T.sleeveR'],
+  },
 };

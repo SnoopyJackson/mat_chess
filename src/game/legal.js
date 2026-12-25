@@ -6,11 +6,11 @@ const FINISH = {
   'Toe hold': () => BROWN, Kneebar: () => BROWN, 'Calf crank': () => BROWN, 'Biceps slicer': () => BROWN, 'Estima lock': () => BROWN,
   'Suloev stretch': () => BROWN, // not named in the table; it stretches the knee, so it is treated like a kneebar
   'Aoki lock': gi => (gi ? NEVER : BROWN), // turns the foot outward, and the knee with it
-  Twister: () => NEVER, 'Neck crank': () => NEVER, // spinal locks without a choke
+  Twister: () => NEVER, 'Neck crank': () => NEVER, 'Can opener': () => NEVER, // spinal locks without a choke
 };
 const MOVES = [
   [/flying scissor|scissor takedown/i, () => NEVER], [/roundhouse|strike/i, () => NEVER],
-  [/jump(s|ing)? guard|guard jump|flying triangle|flying armbar/i, () => 1], // 2027: disqualification for white belts
+  [/jump(s|ing)? guard|guard jump|flying triangle|flying armbar|flying guillotine/i, () => 1], // 2027: disqualification for white belts
   [/honey hole|heel hook|false reap|backside 50\/50/i, gi => (gi ? NEVER : BROWN)], // reaps the knee
 ];
 export const BELT_NAMES = ['white', 'blue', 'purple', 'brown', 'black'];

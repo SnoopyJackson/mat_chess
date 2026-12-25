@@ -18,7 +18,7 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
 - **Learn:** no dice. Look up a guard, move or submission, watch it at any speed and angle, and see its grips, steps,
   follow-ups and counters. Your own notes stay in this browser.
   Every topic explains when to use it, each step and why, common problems, and a drill.
-- **Library:** more than 550 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
+- **Library:** more than 700 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
   points, for no-gi and gi. Search or filter them; a card opens its page in Learn, and Back returns to the same place.
 - **Game plans:** in Learn, build your own tree of "my move, if they do this, my answer". Play it in 3D, spar from its
   start, and see its moves marked during matches. Saved in this browser.
@@ -29,7 +29,7 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
   rest one by one and saves your answers as a file.
 - **Gi matches:** switch to Gi, then choose an opponent. Same dice and IBJJF points on the gi graph, starting from
   collar and sleeve grips, with throws, sweeps, collar chokes such as bow and arrow, clock and loop, Ezekiel, anaconda, crucifix, armbars, kimuras, a kneebar and a toe hold. Progress in the gi is counted apart.
-- **Learning in the gi:** 60 positions and 293 moves with a kimono: collar-sleeve, spider,
+- **Learning in the gi:** 63 positions and 406 moves with a kimono: collar-sleeve, spider,
   lasso, De La Riva, K-guard, sit-up guard, lockdown, worm, squid and other lapel guards, passes and pins. Every grip is named and explained. You can drag the joints of
   a pose to correct it.
 - **Music and sound:** four original synth tracks, sound effects, or your own audio files. The Music button is on every screen.
@@ -144,6 +144,23 @@ octopus and clamp guard. The poses are described in `tests/guard-poses.js`, the 
 
 In the gi: closed guard with an overhook and the collar, lockdown, knee shield with the lapel, squid guard, sit-up guard and K-guard, and more moves from the De La Riva with a collar grip, worm guard, 50/50,
 shin on shin and lasso. Written sources describe the lapel in the squid guard in different ways, so check that one first. No coach has checked any of these.
+
+## Added sweeps
+
+No-gi, at the end of `data/MatChess.txt`: high guard, Williams guard (shoulder pin) and deep De La Riva, with ways in and out, and these sweeps: overhead (balloon) from open and butterfly guard, tripod and sickle, tripod from reverse
+De La Riva, double ankle, old school, knee tap and Plan B from the dogfight, kimura, triangle and omoplata sweeps, stand-ups from X-guard, K-guard and single leg X, and the waiter to the back.
+The poses are described in `tests/sweep-poses.js`, the movements in `tests/sweep-moves.js`.
+
+In the gi: high guard, octopus and deep De La Riva, and the same sweeps with their grips (`tests/sweep-gi.js` holds the guides). The De La Riva, X-guard, 50/50 and half guard sweeps made earlier were cleaned again. No coach has checked any of these.
+
+## Added ways out and modern techniques
+
+Playing a hundred matches showed where one player had nothing sensible to do. No-gi: 88 ways out and follow-ups for people caught in submissions, on the back or by the leg, and these techniques: dead orchard, Mir lock, shotgun armbar,
+Von Flue choke, ninja choke, can opener, shoulder crunch, mermaid guard and sweep, baby bolo, crab ride to leg drag, truck and saddle sweeps, rolling octopus, overhead sweep from X-guard, sit-out to the back, float pass, cartwheel pass,
+tani otoshi, throw-by and flying guillotine. The poses are described in `tests/gap-poses.js`, the movements in `tests/gap-moves.js` and `tests/more-ways.js`. A clean defence now leads out of a submission without the gi too, as it already did in the gi.
+
+In the gi: a second and third choice wherever there was only one, and baby bolo, Meregali, mermaid, Shaolin and shoulder crunch sweeps, leg weave, crazy dog, float and cartwheel passes, tani otoshi, sode tsurikomi goshi,
+Peterson roll, sit-out and the matrix (`tests/gap-gi.js` holds the guides). `tests/heal.js` repairs the worst moment of a film. `tests/games.js` plays matches and writes down what happened. No coach has checked any of these.
 
 ## Added techniques
 

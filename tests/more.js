@@ -55,13 +55,13 @@ export function shelf(graph, list) { const nodes = [...graph.nodes]; for (const 
 const V = [{}, { mirror: true }, { swap: true }, { mirror: true, swap: true }];
 export const far = (a, b) => { const g = applyTransform(alignTo(a, b), a); let d = 0; for (let i = 0; i < 46; i++) d += Math.hypot(g[i * 3] - b[i * 3], g[i * 3 + 1] - b[i * 3 + 1], g[i * 3 + 2] - b[i * 3 + 2]); return d / 46; };
 /** The same position can be recorded mirrored or with the players the other way round: which way fits best? */
-export const best = (f, to) => V.map(v => [far(variant(f, v), to), v]).sort((a, b) => a[0] - b[0])[0];
+export const best = (f, to, flip) => V.filter(v => flip == null || !!v.swap === flip).map(v => [far(variant(f, v), to), v]).sort((a, b) => a[0] - b[0])[0];
 export function spelled(s, m, gi) {
   let now = s.nodes[m.start].frame; if (m.as) now = variant(now, m.as);
   return { ...m, keys: m.keys.flatMap(k => {
-    if (k.all != null) { const e = s.edges[k.all].frames, back = k.back, list = back ? [...e].reverse() : e, [, v] = best(list[0], now); now = variant(list[list.length - 1], v); return list.map((x, i) => ({ raw: () => variant(x, v), chain: k.all, n: i ? 1 : 2 })).filter((x, i) => i && (!k.is.length || k.is.includes(i))); }
-    if (k.gi != null) { const f = gi.film(k.gi).frames; now = f[f.length - 1]; return f.slice(1, -1).map((x, i) => ({ raw: () => x, chain: 'gi', n: i ? 1 : 3 })); }
-    if (k.land != null || k.pose != null) { const f = s.nodes[k.land ?? k.pose].frame, v = k.mirror || k.swap || k.v ? k.v || { mirror: k.mirror, swap: k.swap } : best(f, now)[1]; now = variant(f, v); return [k.land != null ? { ...k, ...v } : { ...k, v }]; }
+    if (k.all != null) { const e = s.edges[k.all].frames, back = k.back, list = back ? [...e].reverse() : e, [, v] = best(list[0], now); now = variant(list[list.length - 1], v); return list.map((x, i) => ({ raw: () => variant(x, v), chain: k.all, n: i ? 1 : 2 })).filter((x, i) => i && (!k.is.length || k.is.includes(i))).map((x, i) => (i || !k.n ? x : { ...x, n: k.n })); }
+    if (k.gi != null) { const w = gi.film(k.gi).frames, m = w.length - 1, f = k.cut ? w.slice(Math.round(k.cut[0] * m), Math.round(k.cut[1] * m) + 1) : w; now = f[f.length - 1]; return f.slice(1, -1).map((x, i) => ({ raw: () => x, chain: "gi", n: i ? 1 : k.n || 3 })); }
+    if (k.land != null || k.pose != null) { const f = s.nodes[k.land ?? k.pose].frame, v = k.mirror || k.swap || k.v ? k.v || { mirror: k.mirror, swap: k.swap } : best(f, now, k.flip)[1]; now = variant(f, v); return [k.land != null ? { ...k, ...v } : { ...k, v }]; }
     return [k];
   }) };
 }

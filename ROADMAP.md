@@ -11,18 +11,25 @@ mat return ("broomstick"), te guruma ("crotch rocket"), high crotch (the single 
 
 Done: the thin guards and the ten worth adding first (see "Added guards" in the README). None has been checked by a coach.
 
-**No-gi, later:** reverse closed guard, 80/20, coyote guard, Williams guard.
+**No-gi, later:** reverse closed guard, 80/20. Coyote guard is there as "dogfight".
 
-**Gi, later:** reverse half guard, lasso with the lapel, and matrix, octopus, clamp and rubber guard with a kimono.
+**Gi, later:** reverse half guard, lasso with the lapel, and matrix, clamp and rubber guard with a kimono.
+
+### Sweeps and back takes
+
+Done: the main sweeps from every guard, with and without the gi (see "Added sweeps" in the README). None has been checked by a coach.
+
+**Later:** overhead sweep from 50/50, crucifix roll, granby roll to guard, hindulotine, mother's milk.
+
+**Need a clear source first:** ringworm guard, tarantula guard and mantis guard. No written description says exactly where the hands and feet go, so they were not guessed.
 
 ### Takedowns
 
 Done: the ones worth adding first, with and without the gi (see "Added takedowns" in the README). None has been checked by a coach.
 
-**No-gi, later:** koshi guruma, lateral drop, tani otoshi, throw-by, suplex and ura nage, standing guillotine.
+**No-gi, later:** suplex, lateral drop and ura nage. They were tried, but the thrower landed on the head or went through the other body, so they were left out. Standing guillotine.
 
-**Gi, later:** sode tsurikomi goshi, koshi guruma, yoko tomoe nage, tani otoshi, ura nage, uki waza, sukui nage,
-knee tap, throw counters.
+**Gi, later:** yoko tomoe nage, ura nage, uki waza, sukui nage, knee tap, throw counters.
 
 ## What to improve
 
