@@ -111,7 +111,7 @@ onmessage = ({ data: job }) => {
     let q = score(film, 0, film.frames.length - 1); if (q.hits.length) { repair(film, job.ms * .3, rnd); mend(film); q = score(film, 0, film.frames.length - 1); }
     postMessage({ ...job.film, id: job.id, swap: job.swap, name: job.name, won, x: q.hits.filter(h => !h.deep).length, deep: q.hits.length, frames: film.frames, letGo: film.letGo }); return;
   }
-  let seed = job.id * 7919 + 13; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647, t0 = performance.now(), made = [];
+  let seed = job.id * 7919 + (job.seed || 13); const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647, t0 = performance.now(), made = [];
   const add = (name, film, cost) => { const q = score(film, 0, film.frames.length - 1); made.push({ name, cost, film, s: q.s + cost, x: q.hits.filter(h => !h.deep).length }); };
   if (job.direct) { const { list, where } = finer(job.direct.frames, job.clip ? job.most || 9 : 0.24); add('direct', { ...job.direct, frames: list, letGo: job.direct.letGo === Infinity ? Infinity : where[Math.min(job.direct.letGo, where.length - 1)] }, job.routes.length ? 3 : 0); }
   if (job.direct && !job.clip && !job.polish && !job.routes.length) for (const [around, n, grip] of [[0, 20, 1], [1, 18, 1], [-1, 18, 1], [0, 20, 0]]) { // other ways round

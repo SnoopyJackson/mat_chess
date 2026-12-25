@@ -9,9 +9,9 @@ import { TAKEDOWNS } from './stand-moves.js';
 const RAD = Math.PI / 180, WHO = { T: 0, G: 1 }, id = s => { const [p, j] = s.split('.'); if (J[j] == null) throw new Error('No joint ' + s); return WHO[p] * 23 + J[j]; };
 const at = (f, s) => { const i = id(s) * 3; return [f[i], f[i + 1], f[i + 2]]; };
 /** The two directions of a frame: from T's hips to G's, and T's right. */
-function compass(f) { const a = at(f, 'T.Core'), b = at(f, 'G.Core'), l = Math.hypot(b[0] - a[0], b[2] - a[2]), d = [(b[0] - a[0]) / l, 0, (b[2] - a[2]) / l], w = at(f, 'T.RHip').map((v, i) => v - at(f, 'T.LHip')[i]), r = [-d[2], 0, d[0]], s = Math.sign(r[0] * w[0] + r[2] * w[2]) || 1; return { d, r: r.map(v => v * s) }; }
+export function compass(f) { const a = at(f, 'T.Core'), b = at(f, 'G.Core'), l = Math.hypot(b[0] - a[0], b[2] - a[2]), d = [(b[0] - a[0]) / l, 0, (b[2] - a[2]) / l], w = at(f, 'T.RHip').map((v, i) => v - at(f, 'T.LHip')[i]), r = [-d[2], 0, d[0]], s = Math.sign(r[0] * w[0] + r[2] * w[2]) || 1; return { d, r: r.map(v => v * s) }; }
 /** Moves a body as one piece. lean: [degrees, toward]: tips it over that way (0 = d, 90 = r) about `pivot`; turn: degrees about its hips (+ = to its left seen from above when r is right); shift: [d, y, r]. */
-function piece(f, p, c, { lean, pivot, turn = 0, shift = [0, 0, 0] }) {
+export function piece(f, p, c, { lean, pivot, turn = 0, shift = [0, 0, 0] }) {
   const o = Float32Array.from(f), q = p === 'T' ? 0 : 23, rotate = (axis, deg, m) => { const s = Math.sin(deg * RAD), k = Math.cos(deg * RAD); for (let i = q; i < q + 23; i++) { const v = [0, 1, 2].map(n => o[i * 3 + n] - m[n]), x = axis[0] * v[0] + axis[1] * v[1] + axis[2] * v[2], w = [axis[1] * v[2] - axis[2] * v[1], axis[2] * v[0] - axis[0] * v[2], axis[0] * v[1] - axis[1] * v[0]]; for (let n = 0; n < 3; n++) o[i * 3 + n] = m[n] + v[n] * k + w[n] * s + axis[n] * x * (1 - k); } };
   const spot = s => (Array.isArray(s) ? s.map(k => at(o, k)).reduce((a, b) => a.map((v, i) => v + b[i])).map(v => v / s.length) : at(o, s));
   if (turn) rotate([0, 1, 0], turn, spot([p + '.LHip', p + '.RHip']));
@@ -24,10 +24,11 @@ const place = (f, c, [s, d, y, r]) => at(f, s).map((v, n) => (n === 1 ? (typeof 
 export const variant = (f, { mirror, swap } = {}) => { if (mirror) f = mirrored(f); return swap ? swapped(f) : f; };
 /** The key poses of one takedown: [{ frame, n }], n = how many frames lead to it. */
 export function keys(graph, m) {
-  let f = variant(typeof m.start === 'number' ? graph.nodes[m.start].frame : m.start, m.as); const c = compass(f), out = [{ frame: f, n: 0 }]; let last = {};
+  let f = variant(typeof m.start === 'object' ? m.start : graph.nodes[m.start].frame, m.as); const c = compass(f), out = [{ frame: f, n: 0 }]; let last = {};
   for (const k of m.keys) {
     let g;
     if (k.clip) { const [edge, i, v] = k.clip; g = variant(graph.edges[edge].frames[i], v); const t = last.edge === edge && !k.anew ? last.t : k.with ? hold(g, f, k.with) : alignTo(g, f); last = { edge, t }; g = applyTransform(t, g); if (k.only) { const o = (1 - WHO[k.only]) * PLAYER; for (let i = 0; i < PLAYER; i++) g[o + i] = f[o + i]; last = {}; } }
+    else if (k.raw) { g = k.raw(); const t = last.edge === k.chain ? last.t : alignTo(g, f); last = { edge: k.chain, t }; g = applyTransform(t, g); }
     else if (k.pose != null) { g = variant(graph.nodes[k.pose].frame, k.v); g = applyTransform(k.with ? hold(g, f, k.with) : alignTo(g, f), g); }
     else if (k.land != null) { g = variant(graph.nodes[k.land].frame, k); const t = k.with ? hold(g, f, k.with) : alignTo(g, f); g = applyTransform(t, g); if (k.shift) for (let i = 0; i < 46; i++) for (let n = 0; n < 3; n++) g[i * 3 + n] += c.d[n] * k.shift[0] + c.r[n] * k.shift[1]; }
     else g = Float32Array.from(f);
@@ -56,7 +57,7 @@ export function landings(graph, f, want = () => true, top = 8) {
 }
 export const jobs = (list, ms = 12000, seed) => list.map(({ frames, id = 0 }) => ({ id, swap: false, a: frames[0], target: frames[frames.length - 1], keep: [], routes: [], clip: true, most: .2, direct: { frames, keep: [], align: identity(), letGo: Infinity }, ms, seed }));
 export const middle = list => { let lo = [9, 9], hi = [-9, -9]; for (const f of list) for (let i = 0; i < FRAME; i += 3) for (const k of [0, 1]) { lo[k] = Math.min(lo[k], f[i + k * 2]); hi[k] = Math.max(hi[k], f[i + k * 2]); } const m = [0, 1].map(k => (lo[k] + hi[k]) / 2); return list.map(f => f.map((v, i) => v - (i % 3 === 0 ? m[0] : i % 3 === 2 ? m[1] : 0))); };
-export { TAKEDOWNS, compass, inspect };
+export { TAKEDOWNS, inspect };
 /** Drops frames that lie on the way between their neighbours. Fast; measure the result with motions.js. */
 export function thinned(list, most = 0.035, few = 8) {
   const f = [...list], gap = (a, m, b) => { let d = 0; for (let k = 0; k < FRAME; k += 3) d = Math.max(d, Math.hypot(...[0, 1, 2].map(n => m[k + n] - (a[k + n] + b[k + n]) / 2))); return d; };

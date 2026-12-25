@@ -24,7 +24,7 @@ const near0 = a => ((a + 540) % 360) - 180, turn = (a, b, base, t) => lerp(near0
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /** keys: [time, { shape, pitch, hip }, { shape, pitch, hip }, facts]. The frames in between, each one repaired. */
-function tumble(keys, n, yaws) {
+export function tumble(keys, n, yaws) {
   const out = [];
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1) * keys[keys.length - 1][0]; let k = 0; while (k < keys.length - 2 && keys[k + 1][0] < t) k++; const [t0, ...A] = keys[k], [t1, ...B] = keys[k + 1], u = Math.min(1, (t - t0) / (t1 - t0));

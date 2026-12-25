@@ -51,7 +51,7 @@ export function giChecks({ nodes, edges }, check) {
   const knee = (k, j, on, s) => { const f = g.position(k).frame, a = joint(f, 0, J[on + 'Hip']), b = joint(f, 0, J[on + 'Knee']), c = joint(f, 1, J[j]), L = axes(f, 0).hipLeft, m = a.map((v, i) => (v + b[i]) / 2); return L.reduce((q, v, i) => q + v * (c[i] - m[i]), 0) * s; };
   check('gi: De La Riva leg is outside, foot hooked inside', ['dlr', 'dlrcollar', 'dlrlapel', 'worm'].every(k => knee(k, 'LKnee', 'R', -1) > 0 && knee(k, 'LToe', 'R', 1) > 0));
   const mid = g.film(g.moves.find(m => m.to === 'back').id).frames[7], A = axes(mid, 0), B = axes(mid, 1); check('gi: dragging the right arm leads round the right side', A.hipLeft.reduce((s, v, i) => s + v * (B.pelvis[i] - A.pelvis[i]), 0) < 0);
-  check('gi: grip names are valid', g.keys.every(k => POSITIONS[k].grips.concat(POSITIONS[k].feet || []).every(t => readGrip(t).p !== readGrip(t).on)));
+  check('gi: grip names are valid', g.keys.every(k => POSITIONS[k].grips.concat(POSITIONS[k].feet || []).every(t => { const q = readGrip(t); return q.p !== q.on || (q.site !== 'sleeve' + q.hand && q.site !== 'biceps' + q.hand && /^(sleeve|biceps)/.test(q.site)); })));
   check('gi: no-gi poses are left untouched', before === nodes.map(n => n.frame[0] + n.frame[70]).join());
 }
 
@@ -67,8 +67,8 @@ export function giMatches(g, check, games = 300) {
   stuck.sort((a, b) => a - b); const flow = n.moves / n.turns;
   check('gi match: positions keep changing', flow > 0.3 && stuck[games * .9 | 0] < 14, `${(flow * 100).toFixed(0)}% of turns change position, longest wait in 9 of 10 matches ${stuck[games * .9 | 0]} turns`);
   const open = new Set([arena.byKey.standing.id]); for (const id of open) for (const m of arena.nodes[id].moves.flat()) open.add(m.to); check('gi match: every position can be reached', open.size === arena.nodes.length, arena.nodes.filter(x => !open.has(x.id)).map(x => x.key).join(', '));
-  // Two are rare, measured over 16,000 matches: 50/50 in 1 of 1000 and reverse De La Riva in 1 of 250. One run of 300 often misses both, so they do not count here. That they can be reached is checked above.
-  const RARE = new Set(['fifty', 'rdlr']);
+  // Rare ones, each in fewer than 1 of 100 matches (measured over 2,200 matches, the first two over 16,000). One run of 300 often misses a few of them, so they do not count here. That they can be reached is checked above.
+  const RARE = new Set(['fifty', 'rdlr', 'kneebar', 'toehold', 'spiderhip', 'shins', 'worm']);
   const unseen = arena.nodes.filter(x => !seen.has(x.key)).map(x => x.key); check('gi match: the positions turn up', unseen.filter(k => !RARE.has(k)).length <= 1, unseen.length ? `not this time: ${unseen.join(', ')}` : 'all');
   check('gi match: some end by submission, some on points', n.taps > games * .15 && n.taps < games * .85, `${n.taps} of ${games} by tap: ${JSON.stringify(taps)}; ${(n.pts / games).toFixed(1)} points a match ${JSON.stringify(score)}; you win ${n.mine}`);
   // Walk at random and check that each move starts exactly where the last one ended.

@@ -3,6 +3,8 @@
 //   write(graph, gi) -> the text of src/gi/seeds.js
 import { body, pair, settle } from './compose.js';
 import { code } from './finishes.js';
+import { J } from '../src/data/grapplemap.js';
+import { axes } from '../src/gi/sites.js';
 
 export const BUILD = {
   /** Behind and across them: the collar arm round the neck, a leg over the far shoulder, the other shin on the back, the trouser knee pulled in. */
@@ -25,6 +27,9 @@ export const BUILD = {
   loop: ({ at }) => settle(at('butterfly'), [
     { put: [['T.Neck', [.1, .45, -.3], .3], ['T.Head', [.14, .32, -.16], .3], ['T.Core', [.02, .45, -.62], .2], ['G.RElbow', [.26, .5, -.2], .3], ['G.RHand', [.02, .28, -.3], .2], ['G.LElbow', [-.24, .42, -.25], .2], ['G.LHand', [.02, .52, -.26], .2], ['G.Neck', [-.12, .6, 0], .2], ['G.Core', [-.15, .28, .08], .2], ['G.Head', [-.05, .72, -.12], .2]], loose: .3 },
     { grips: ['G.R>T.collarR'], near: [['G.LHand', 'G.RWrist', .09]], put: [['T.Head', [.14, .32, -.14], .05], ['G.RElbow', [.26, .5, -.2], .1]], steps: 1200 }]),
+  /** Back control as it is, with the legs of the recorded body triangle: [left, up, front] as seen from the hips they lie round. */
+  bodytriangle: ({ at }) => { const f = at('back'), A = axes(f, 0), legs = { LKnee: [.26, .29, .23], RKnee: [-.28, .16, .18], LAnkle: [-.14, .15, .16], RAnkle: [-.08, -.21, .14], LHeel: [-.1, .14, .08], RHeel: [-.01, -.16, .15], LToe: [-.15, -.01, .24], RToe: [-.19, -.23, .28] };
+    return settle(f, [{ put: Object.entries(legs).filter(([j]) => j in J).map(([j, l]) => ['G.' + j, A.pelvis.map((v, i) => v + A.hipLeft[i] * l[0] + A.hipUp[i] * l[1] + A.hipFront[i] * l[2]), .4]), loose: .35 }, { grips: ['G.R>T.collarL', 'G.L>T.lapelR'] }]); },
 };
 /** The poses, in the middle of the mat. */
 export function seeds(graph, gi) {

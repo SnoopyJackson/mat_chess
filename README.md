@@ -18,7 +18,7 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
 - **Learn:** no dice. Look up a guard, move or submission, watch it at any speed and angle, and see its grips, steps,
   follow-ups and counters. Your own notes stay in this browser.
   Every topic explains when to use it, each step and why, common problems, and a drill.
-- **Library:** more than 400 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
+- **Library:** more than 450 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
   points, for no-gi and gi. Search or filter them; a card opens its page in Learn, and Back returns to the same place.
 - **Game plans:** in Learn, build your own tree of "my move, if they do this, my answer". Play it in 3D, spar from its
   start, and see its moves marked during matches. Saved in this browser.
@@ -28,8 +28,8 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
   original recordings or what you confirmed; everything else says "Not checked". Learn, "Check the moves", leads through the
   rest one by one and saves your answers as a file.
 - **Gi matches:** switch to Gi, then choose an opponent. Same dice and IBJJF points on the gi graph, starting from
-  collar and sleeve grips, with ten throws, collar chokes such as bow and arrow, clock and loop, kimuras, a triangle and an armbar. Progress in the gi is counted apart.
-- **Learning in the gi:** 48 positions and 232 moves with a kimono: collar-sleeve, spider,
+  collar and sleeve grips, with throws, sweeps, collar chokes such as bow and arrow, clock and loop, Ezekiel, anaconda, crucifix, armbars, kimuras, a kneebar and a toe hold. Progress in the gi is counted apart.
+- **Learning in the gi:** 54 positions and 249 moves with a kimono: collar-sleeve, spider,
   lasso, De La Riva, lapel and worm guard, passes and pins. Every grip is named and explained. You can drag the joints of
   a pose to correct it.
 - **Music and sound:** four original synth tracks, sound effects, or your own audio files. The Music button is on every screen.
@@ -126,6 +126,16 @@ uchi mata from the whizzer, slide by, two mat returns (lift, trip from behind) a
 
 In the gi: double leg, collar drag, collar ankle pick, kouchi gari, kosoto gari, de ashi barai, sasae, ippon and morote seoi-nage, arm drag to the back, and the new
 position "Standing back control" with a mat return, a trip to the back and the ways out. No coach has checked any of these.
+
+## Added passes, sweeps and finishes
+
+No-gi, at the end of `data/MatChess.txt`: headquarters with the knee cut, leg drag and long step out of it, hip switch, Tozi pass, body lock pass from standing, scissor
+and John Wayne sweeps, high-elbow guillotine, rear triangle, belly-down armbar, tarikoplata, baratoplata, choi bar, gogoplata (from guard and from mount), Estima and Aoki locks,
+banana split and Suloev stretch, each with a way out. The poses are described in `tests/more-poses.js`, the movements in `tests/more-moves.js`; `tests/worked.js` makes, cleans and shows them.
+The biceps slicer and the anaconda were already recorded ("arm crush", "gator roll") and are now counted as finishes.
+
+In the gi: pendulum, balloon and sickle sweeps, anaconda, crucifix, body triangle, Ezekiel with the sleeve, kneebar and toe hold, with ways in and out. The pendulum follows a recorded
+movement; `tests/gi-sweeps.js` makes the balloon and the sickle. No coach has checked any of these.
 
 ## Added techniques
 

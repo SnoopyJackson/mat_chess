@@ -3,7 +3,9 @@
 const BROWN = 3, NEVER = 9;
 const FINISH = {
   'Heel hook': gi => (gi ? NEVER : BROWN), // allowed only without the gi, for brown and black belts
-  'Toe hold': () => BROWN, Kneebar: () => BROWN, 'Calf crank': () => BROWN,
+  'Toe hold': () => BROWN, Kneebar: () => BROWN, 'Calf crank': () => BROWN, 'Biceps slicer': () => BROWN, 'Estima lock': () => BROWN,
+  'Suloev stretch': () => BROWN, // not named in the table; it stretches the knee, so it is treated like a kneebar
+  'Aoki lock': gi => (gi ? NEVER : BROWN), // turns the foot outward, and the knee with it
   Twister: () => NEVER, 'Neck crank': () => NEVER, // spinal locks without a choke
 };
 const MOVES = [

@@ -15,7 +15,7 @@ const ORDER = {
 };
 const TAKES = new Set(['matrix', 'kissdragon']); // back takes, listed with the back in Learn
 const STILL = new Set(['Guards', 'Top control', 'Back and turtle']), CAT = { matrix: 'Back takes', kissdragon: 'Back takes', pull: 'Guard pulls and guard work', legs: 'Leg entanglements', falsereap: 'Leg entanglements', backside: 'Leg entanglements', escturtle: 'Escapes' };
-const GI_GROUP = { standing: 'Standing', standback: 'Standing', single: 'Standing', side: 'Top control', kob: 'Top control', mount: 'Top control', northsouth: 'Top control', ontop: 'Top control', toreando: 'Top control', kneecut: 'Top control', legdrag: 'Top control', back: 'Back and turtle', turtle: 'Back and turtle', crosschoke: 'Holding a submission', mountchoke: 'Holding a submission', triangle: 'Holding a submission', armbar: 'Holding a submission', topbar: 'Holding a submission', omoplata: 'Holding a submission', bow: 'Holding a submission', rnc: 'Holding a submission', clock: 'Holding a submission', loop: 'Holding a submission', baseball: 'Holding a submission', papercutter: 'Holding a submission', kimura: 'Holding a submission', kimuratop: 'Holding a submission', overunder: 'Top control', doubleunder: 'Top control' };
+const GI_GROUP = { standing: 'Standing', standback: 'Standing', single: 'Standing', side: 'Top control', kob: 'Top control', mount: 'Top control', northsouth: 'Top control', ontop: 'Top control', toreando: 'Top control', kneecut: 'Top control', legdrag: 'Top control', back: 'Back and turtle', turtle: 'Back and turtle', crosschoke: 'Holding a submission', mountchoke: 'Holding a submission', triangle: 'Holding a submission', armbar: 'Holding a submission', topbar: 'Holding a submission', omoplata: 'Holding a submission', bow: 'Holding a submission', rnc: 'Holding a submission', clock: 'Holding a submission', loop: 'Holding a submission', baseball: 'Holding a submission', papercutter: 'Holding a submission', kimura: 'Holding a submission', kimuratop: 'Holding a submission', overunder: 'Top control', doubleunder: 'Top control', anaconda: 'Holding a submission', crucifix: 'Holding a submission', bodytriangle: 'Holding a submission', ezekiel: 'Holding a submission', kneebar: 'Holding a submission', toehold: 'Holding a submission' };
 const GI_KIND = { takedown: 'Takedowns', guard: 'Guard pulls and guard work', sweep: 'Sweeps', pass: 'Passing', control: 'Control', back: 'Back takes', attack: 'Submissions', escape: 'Escapes', standup: 'Escapes' };
 
 // id, group, name on the card, one line, GrappleMap position, your role in it (0 top, 1 bottom)
@@ -40,6 +40,7 @@ const HOLDS = [
   ['outside', 'Leg entanglements', 'Outside ashi', 'Both your legs on the outside of the caught leg.', 'Outside ashi against combat base', 1],
   ['fifty', 'Leg entanglements', '50/50', 'Both have the same hold on each other’s leg.', '50/50 against combat base', 1],
   ['combat', 'Top control', 'Combat base', 'One knee up, one down: steady inside an open guard.', 'Combat base against butterfly', 0],
+  ['hq', 'Top control', 'Headquarters', 'One of their legs caught between yours, and a pass open on each side.', 'Headquarters (open guard)', 0],
   ['scarf', 'Top control', 'Scarf hold', 'Sitting beside them with the head and near arm held.', 'Modified scarf hold', 0],
   ['twisterside', 'Top control', 'Twister side control', 'Side control facing their legs.', 'Twister side control', 0],
   ['reversekob', 'Top control', 'Reverse knee on belly', 'Knee on the belly, facing the legs.', 'Reverse knee on belly', 0],
@@ -88,12 +89,19 @@ const DEEDS = [
   ['waiter', 'Sweeps', 'Waiter sweep', 'From deep half, carry the leg on your shoulder and come up.', 'Sweep them over', 'Waiter sweep start'],
   ['dlrsweep', 'Sweeps', 'De La Riva sweep', 'Use the hook to turn their knee and sit them down.', 'De La Riva sweep', 'Standing against De La Riva'],
   ['xsweep', 'Sweeps', 'X-guard sweep', 'Stretch the legs apart and push until they have to sit.', 'Push sweep', 'X-guard push sweep start'],
+  ['scissorsweep', 'Sweeps', 'Scissor sweep', 'One shin across the belly, the other leg low on the mat, and cut them over.', 'Scissor sweep', 'Distance closed guard'],
+  ['johnwayne', 'Sweeps', 'John Wayne sweep', 'From half guard, hold the arm and turn both knees to roll them over.', 'John Wayne sweep', 'Close half guard'],
   ['godfather', 'Sweeps', 'Godfather sweep', 'A sweep from lockdown with the overhook.', 'Godfather sweep', 'Side half with lockdown'],
   ['toreando', 'Passing', 'Toreando pass', 'Hold the legs, throw them to one side and run around the other.', 'Toreando pass', 'Standing against supine butterfly'],
   ['x', 'Passing', 'X-pass', 'Pin the knee and hip, then swing your leg across and past.', 'X-pass', 'Standing outside with knee'],
   ['tornadopass', 'Passing', 'Tornado pass', 'Go over the top of a lying butterfly guard and spin through.', 'Tornado pass', 'Distance supine butterfly'],
   ['crabpass', 'Passing', 'Knee pinch pass', 'Squeeze their knees together and step round.', 'Modified crab pass', 'Standing knee pinch'],
   ['foot', 'Passing', 'Foot-over-foot pass', 'Step over your own foot to free it from half guard.', 'Foot-over-foot pass finish', 'Foot-over-foot'],
+  ['hqcut', 'Passing', 'Knee cut from headquarters', 'Slide the knee across the thigh as soon as the middle opens.', 'Knee cut', 'Headquarters'],
+  ['longstep', 'Passing', 'Long step', 'Step your back leg far around behind you and land beside their hips.', 'Long step', 'Headquarters'],
+  ['hipswitch', 'Passing', 'Hip switch', 'In half guard, turn your hips toward their legs to pull your foot free.', 'Hip switch', 'Half guard with crossface'],
+  ['tozi', 'Passing', 'Tozi pass', 'Pin the knee to the mat, take the underhook and walk around it.', 'Tozi pass', 'Half guard with knee pin'],
+  ['lockstand', 'Passing', 'Body lock pass from standing', 'Drop from your feet, lock your hands behind their back and flatten the hips.', 'Body lock pass', 'Standing against seated'],
   ['bodypass', 'Passing', 'Body lock pass', 'Hands locked behind their back, legs smashed to one side.', 'Pass to side', 'Leg smash pass with body lock'],
   ['bridge', 'Escapes', 'Bridge and roll (upa)', 'Trap an arm and a foot, bridge, and turn them over.', 'Bridge and roll', 'Mount with head and arm'],
   ['elbow', 'Escapes', 'Elbow escape', 'Move your hips out under mount and catch a leg for half guard.', 'Shrimp escape, to half guard', 'Three-quarter mount with bottom'],
@@ -102,7 +110,20 @@ const DEEDS = [
   ['standup', 'Escapes', 'Technical stand-up', 'Get up behind a hand and a foot, never losing sight of them.', 'Technical stand-up', 'Standing against reverse'],
   ['rollout', 'Escapes', 'Roll out of the double under', 'Go with the stack: roll over a shoulder to turtle.', 'Roll backward', 'Double under pass'],
   ['armin', 'Submissions', 'Arm-in guillotine', 'A guillotine with one of their arms inside the loop.', 'Arm-in guillotine', 'Dogfight'],
-  ['anaconda', 'Submissions', 'Gator roll', 'From the front headlock, roll them over into the choke.', 'Gator roll', 'Sprawl with head and arm'],
+  ['anaconda', 'Submissions', 'Anaconda choke', 'From the front headlock, lock head and arm and roll them over into the choke.', 'Gator roll', 'Sprawl with head and arm'],
+  ['highelbow', 'Submissions', 'High-elbow guillotine', 'The guillotine with your elbow lifted over their shoulder, also called the Marcelotine.', 'High-elbow guillotine', 'Butterfly guillotine'],
+  ['reartri', 'Submissions', 'Rear triangle', 'From the back, your legs lock a triangle around the neck and one arm.', 'Rear triangle', 'Back with arm trapped'],
+  ['bellybar', 'Submissions', 'Belly-down armbar', 'Go over the arm from the turtle and finish it lying on your front.', 'Belly-down armbar', 'Turtle behind'],
+  ['tariko', 'Submissions', 'Tarikoplata', 'They clasp their hands in the armbar: fold your leg over the wrist and turn the shoulder.', 'Tarikoplata', 'Spiderweb'],
+  ['barato', 'Submissions', 'Baratoplata', 'Lock the bent arm under your thigh and turn the shoulder with both hands.', 'Baratoplata', 'Bottom armbar'],
+  ['choibar', 'Submissions', 'Choi bar', 'An armbar from the overhook: turn under the elbow and throw a leg over the head.', 'Choi bar', 'Close half guard'],
+  ['gogo', 'Submissions', 'Gogoplata', 'Your shin across the throat, and the head pulled down onto it.', 'Gogoplata', 'Mission control'],
+  ['gogomount', 'Submissions', 'Gogoplata from mount', 'The same shin choke, from on top.', 'Gogoplata', 'Top gogo'],
+  ['slicer', 'Submissions', 'Biceps slicer', 'Your shin in the fold of the elbow, and the arm closed over it.', 'Biceps slicer (open guard)', null, 0],
+  ['estima', 'Submissions', 'Estima lock', 'The foot sideways against your belly, both hands around it, turned inward.', 'Estima lock', 'Combat base against freshly'],
+  ['aoki', 'Submissions', 'Aoki lock', 'From the ankle lock, catch under the heel and turn the foot outward.', 'Aoki lock', 'Straight ankle lock'],
+  ['banana', 'Submissions', 'Banana split', 'From the truck, take the second leg and pull the thighs apart.', 'Banana split', 'Truck'],
+  ['suloev', 'Submissions', 'Suloev stretch', 'From the back, pull a straight leg up to your shoulder.', 'Suloev stretch', 'Straight back with seatbelt'],
   ['mountedtri', 'Submissions', 'Mounted triangle', 'Lock the triangle from on top.', 'Slow triangle', 'Gangsta lean'],
   ['mountamericana', 'Submissions', 'Americana from mount', 'The same figure-four as from side control, leaning over to one side.', 'Americana from mount', null, 0],
   ['trianglernc', 'Submissions', 'Rear naked choke with body triangle', 'Legs locked round the waist, so both arms are free for the neck.', 'Rear naked choke with body triangle', null, 0],

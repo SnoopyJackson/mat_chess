@@ -2,19 +2,10 @@
 
 ## Missing moves
 
-Checked by searching every name in the app, original titles included. Listed in the order they are worth adding.
-
-1. **Passing (no-gi):** headquarters, long step, hip switch, Tozi pass, body lock pass from standing
-   (only the leg smash version with a body lock is there).
-2. **Gi sweeps:** balloon, sickle and pendulum sweeps.
-3. **No-gi sweeps:** scissor sweep (only the flying takedown is there), John Wayne sweep.
-4. **Submissions:** high-elbow guillotine, belly-down armbar, rear triangle finish, tarikoplata, choi bar, baratoplata,
-   gogoplata finish (only the position from mount is there), biceps slicer.
-5. **Leg locks:** Estima lock, Aoki lock, banana split, Suloev stretch.
-6. **In the gi:** anaconda, crucifix, body triangle, Ezekiel with the sleeve, kneebar and toe hold. They exist without the gi only.
+All six groups of the first list are done (see "Added passes, sweeps and finishes" in the README). None has been checked by a coach.
 
 Already there under another name: ouchi gari ("inside trip"), osoto gari ("outside trip"), knee tap ("foot block knee pick"),
-mat return ("broomstick"), te guruma ("crotch rocket"), high crotch (the single leg from an underhook), reverse triangle, pendulum sweep ("halfway pendulum sweep").
+mat return ("broomstick"), te guruma ("crotch rocket"), high crotch (the single leg from an underhook), reverse triangle, pendulum sweep ("halfway pendulum sweep"), anaconda ("gator roll"), biceps slicer ("arm crush").
 
 ### Takedowns
 

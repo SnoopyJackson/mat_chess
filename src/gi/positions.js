@@ -203,4 +203,28 @@ export const POSITIONS = {
     name: 'Standing back control: lapel and belt', group: 'Standing', seed: 64, sure: 0,
     grips: ['T.L>G.lapelL', 'T.R>G.beltR'],
   },
+  anaconda: {
+    name: 'Anaconda choke', group: 'Finishes', seed: 84, sure: 0, finish: 'T',
+    grips: ['T.L>T.bicepsR'],
+  },
+  crucifix: {
+    name: 'Crucifix: sliding collar choke', group: 'Finishes', seed: 363, sure: 0, finish: 'T',
+    grips: ['T.L>G.collarR', 'T.R>G.sleeveR'],
+  },
+  bodytriangle: {
+    name: 'Back control with a body triangle', group: 'Finishes', seed: 'bodytriangle', sure: 0, finish: 'G',
+    grips: ['G.R>T.collarL', 'G.L>T.lapelR'],
+  },
+  ezekiel: {
+    name: 'Ezekiel choke with the sleeve', group: 'Finishes', seed: 727, sure: 0, finish: 'T',
+    grips: ['T.L>T.sleeveR'],
+  },
+  kneebar: {
+    name: 'Kneebar: holding the trouser cuff', group: 'Finishes', seed: 132, sure: 0, finish: 'T',
+    grips: ['T.R>G.cuffL'], near: [['T.LHand', 'T.RWrist', .1]],
+  },
+  toehold: {
+    name: 'Toe hold in the gi', group: 'Finishes', seed: 74, sure: 0, finish: 'T',
+    grips: [], near: [['T.RHand', 'G.LToe', .08], ['T.LHand', 'T.RWrist', .08]],
+  },
 };

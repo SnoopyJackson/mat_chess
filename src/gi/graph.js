@@ -59,13 +59,13 @@ export class GiGraph {
   make(id, swap = false) {
     const { m, a, target, keep } = this.ends(id, swap), join = (...l) => l.reduce((x, y) => [...x, ...y.slice(1)]);
     let start = a, frames = null;
-    if (m.clip) { // a throw from GrappleMap, with the hands put onto the gi
+    if (m.clip?.edges) { // a throw from GrappleMap, with the hands put onto the gi
       let at = null; const raw = join(...this.clips(m).map((e, i) => this.edges[e].frames.map(f => { if (m.clip.mirror?.[i] ?? m.clip.mirror) f = mirrored(f); return m.flip && !(m.clip.below?.[i] ?? m.clip.below) ? swapped(f) : f; })).map((l, i, all) => { if (!i) { at = alignTo(l[0], a); return l.map(f => applyTransform(at, f)); } const prev = applyTransform(at, all[i - 1][all[i - 1].length - 1]); at = alignTo(l[0], prev); return l.map(f => applyTransform(at, f)); }));
       const held = raw.map(f => solve(f, { grips: keep }, { steps: 90, hold: 0.2 })); start = held[held.length - 1]; frames = join(between(a, held[0], keep, { n: m.clip.lead || 4 }), held);
     } else if (m.through) { const mid = this.position(m.through).frame, way = applyTransform(alignTo(mid, a), mid); frames = between(a, way, keep, { n: 7 }); start = way; }
-    const letGo = m.clip ? frames.length : Infinity; // after a throw lands, the hands leave for their new grips
+    const letGo = m.clip?.edges ? frames.length : Infinity; // after a throw lands, the hands leave for their new grips
     const align = alignTo(target, start), end = applyTransform(align, target);
-    frames = m.clip ? join(frames, between(start, end, [], { n: 6 })) : m.through ? join(frames, between(start, end, keep, { n: 9 })) : between(a, end, keep, { n: m.frames, around: m.around, via: m.via });
+    frames = m.clip?.edges ? join(frames, between(start, end, [], { n: 6 })) : m.through ? join(frames, between(start, end, keep, { n: 9 })) : between(a, end, keep, { n: m.frames, around: m.around, via: m.via });
     return { frames, keep, align, letGo };
   }
   /** The move as frames, starting exactly at the position's own pose. */

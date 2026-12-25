@@ -20,8 +20,10 @@ const FACTS = {
   baseball: ['side', 3.2, ['Baseball bat choke', 'T', 'choke', .65]], papercutter: ['side', 3.2, ['Paper cutter choke', 'T', 'choke', .65]], kimura: ['closed', -2, ['Kimura', 'G', 'arm', .6]], kimuratop: ['side', 3.2, ['Kimura', 'T', 'arm', .6]],
   kneeshield: ['half', -.5], deephalf: ['half', -.9], shins: ['open', -.9], fifty: ['open', -.6], overunder: ['open', 1.3], doubleunder: ['open', 1.4],
   standback: ['standing', 1.5],
+  anaconda: ['turtle', 2.8, ['Anaconda choke', 'T', 'choke', .65]], crucifix: ['back', 3.8, ['Sliding collar choke', 'T', 'choke', .7]], bodytriangle: ['back', -4, ['Sliding collar choke', 'G', 'choke', .75]],
+  ezekiel: ['mount', 3.9, ['Ezekiel choke', 'T', 'choke', .65]], kneebar: ['open', 2.2, ['Kneebar', 'T', 'leg', .6]], toehold: ['open', 1.9, ['Toe hold', 'T', 'leg', .6]],
 };
-const ZONE = { side: ['side', 0], northsouth: ['side', 0], kob: ['knee', 0], mount: ['mount', 0], mountchoke: ['mount', 0], back: ['back', 1], bow: ['back', 1], rnc: ['back', 1], baseball: ['side', 0], papercutter: ['side', 0], kimuratop: ['side', 0] };
+const ZONE = { side: ['side', 0], northsouth: ['side', 0], kob: ['knee', 0], mount: ['mount', 0], mountchoke: ['mount', 0], back: ['back', 1], bow: ['back', 1], rnc: ['back', 1], baseball: ['side', 0], papercutter: ['side', 0], kimuratop: ['side', 0], ezekiel: ['mount', 0] };
 const NAMES = { ontop: 'Standing over a seated guard' }, TOP_IS_G = new Set(['ontop']), HARD = { takedown: 2, back: 2, sweep: -1, escape: -2, attack: 1 }, EFFORT = { takedown: 1.9, sweep: 1.5, pass: 1.3, attack: 1.1, back: 1.4, escape: 1.3, control: 0.8, guard: 0.6, standup: 1 };
 const SWAP = { ...identity(), swap: 1 }, GUARD = new Set(['closed', 'open', 'butterfly', 'half']);
 

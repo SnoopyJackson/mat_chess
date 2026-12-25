@@ -141,7 +141,9 @@ export class Stage {
   }
   /** Swing the camera side-on to the pair, whichever side is nearer. */
   faceCamera(now = false) {
-    const f = this.frame, a = J.Head * 3, b = J.Core * 3, dx = f[a] + f[b] - f[PLAYER + a] - f[PLAYER + b], dz = f[a + 2] + f[b + 2] - f[PLAYER + a + 2] - f[PLAYER + b + 2];
+    const f = this.frame, a = J.Head * 3, b = J.Core * 3; let dx = f[a] + f[b] - f[PLAYER + a] - f[PLAYER + b], dz = f[a + 2] + f[b + 2] - f[PLAYER + a + 2] - f[PLAYER + b + 2];
+    // One right on top of the other: there is no line between them, so go by the one who lies flatter, hips to head.
+    if (Math.hypot(dx, dz) <= 0.25) [dx, dz] = [0, PLAYER].map(p => [f[p + a] - f[p + b], f[p + a + 2] - f[p + b + 2]]).sort((p, q) => Math.hypot(...q) - Math.hypot(...p))[0];
     const v = this.view; if (!now && performance.now() < v.held) return;
     let az = Math.hypot(dx, dz) > 0.25 ? Math.atan2(dz, dx) * -1 : v.wantAz; // perpendicular to the line between them
     while (az - v.wantAz > Math.PI / 2) az -= Math.PI; while (az - v.wantAz < -Math.PI / 2) az += Math.PI;
