@@ -1,6 +1,6 @@
 // The same idea without the gi and in the gi: Learn topic -> gi positions.
 export const TWINS = {
-  closed: ['closed', 'crosschoke'], half: ['half', 'halfflat'], zguard: ['kneeshield'], deephalf: ['deephalf'], butterfly: ['butterfly'], dlr: ['dlr', 'dlrcollar', 'dlrlapel', 'rdlr'],
+  closed: ['closed', 'overhook', 'crosschoke'], half: ['half', 'halfflat'], zguard: ['kneeshield', 'zlapel'], lockdown: ['lockdown'], kguard: ['kguard'], shinonshin: ['shins', 'situp'], rdlr: ['rdlr', 'squid'], deephalf: ['deephalf'], butterfly: ['butterfly'], dlr: ['dlr', 'dlrcollar', 'dlrlapel', 'worm'],
   xguard: ['xguard', 'slx'], open: ['collarsleeve', 'spider', 'lasso', 'shins'], legs: ['fifty'], kneeslice: ['kneecut'], overunder: ['overunder', 'doubleunder'], legdrag: ['legdrag'], xpass: ['toreando'],
   single: ['single'], throws: ['standing', 'standback'], armdrag: ['standback'], pull: ['standing', 'collarsleeve'], sweeps: ['ontop', 'spider', 'lasso'], side: ['side'], mount: ['mount', 'mountchoke'], kob: ['kob'], ns: ['northsouth'], back: ['back', 'bow'],
   turtle: ['turtle', 'clock'], armbar: ['armbar', 'topbar'], triangle: ['triangle'], kimura: ['kimura', 'kimuratop'], omoplata: ['omoplata'], guillotine: ['loop'], rnc: ['rnc', 'bow'], escside: ['side'], escmount: ['mount'], escback: ['back'], escturtle: ['turtle'],

@@ -7,6 +7,14 @@ All six groups of the first list are done (see "Added passes, sweeps and finishe
 Already there under another name: ouchi gari ("inside trip"), osoto gari ("outside trip"), knee tap ("foot block knee pick"),
 mat return ("broomstick"), te guruma ("crotch rocket"), high crotch (the single leg from an underhook), reverse triangle, pendulum sweep ("halfway pendulum sweep"), anaconda ("gator roll"), biceps slicer ("arm crush").
 
+### Guards
+
+Done: the thin guards and the ten worth adding first (see "Added guards" in the README). None has been checked by a coach.
+
+**No-gi, later:** reverse closed guard, 80/20, coyote guard, Williams guard.
+
+**Gi, later:** reverse half guard, lasso with the lapel, and matrix, octopus, clamp and rubber guard with a kimono.
+
 ### Takedowns
 
 Done: the ones worth adding first, with and without the gi (see "Added takedowns" in the README). None has been checked by a coach.

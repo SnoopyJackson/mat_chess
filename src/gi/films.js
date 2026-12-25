@@ -2,12 +2,12 @@
 // in millimetres. Each number is how far a joint strays from moving straight on, so most fit in one byte.
 import { FRAME } from '../data/grapplemap.js';
 
-const SWAP = 1, FREE = 2, FAR = -128, HEAD = 6;
+const SWAP = 1, FREE = 2, HIGH = 4 /* the higher flags count 256 moves each */, FAR = -128, HEAD = 6;
 /** list: [{ id, swap, free, letGo, frames }] -> bytes */
 export function pack(list) {
   const out = [list.length >> 8, list.length & 255], word = v => out.push((v >> 8) & 255, v & 255);
   for (const { id, swap, free, letGo, frames } of list) {
-    out.push(id, (swap ? SWAP : 0) | (free ? FREE : 0), frames.length, letGo === Infinity ? 255 : letGo); const at = out.length; out.push(0, 0, 0); let p = null, q = null;
+    out.push(id & 255, (swap ? SWAP : 0) | (free ? FREE : 0) | (id >> 8) * HIGH, frames.length, letGo === Infinity ? 255 : letGo); const at = out.length; out.push(0, 0, 0); let p = null, q = null;
     for (const f of frames) { const now = Int16Array.from(f, v => Math.round(v * 1000)); for (let k = 0; k < FRAME; k++) { if (!p) { word(now[k]); continue; } const d = now[k] - (q ? 2 * p[k] - q[k] : p[k]); if (d > -128 && d < 128) out.push(d & 255); else { out.push(FAR & 255); word(now[k]); } } q = p; p = now; }
     const size = out.length - at - 3; out[at] = size >> 16; out[at + 1] = (size >> 8) & 255; out[at + 2] = size & 255;
   }
@@ -17,7 +17,7 @@ export function pack(list) {
 export function unpack(bytes) {
   const all = {}, count = bytes[0] * 256 + bytes[1]; let at = 2;
   for (let i = 0; i < count; i++) {
-    const [id, flags, n, letGo, a, b] = bytes.subarray(at, at + HEAD), size = a * 65536 + b * 256 + bytes[at + HEAD], from = at + HEAD + 1; at = from + size;
+    const [low, flags, n, letGo, a, b] = bytes.subarray(at, at + HEAD), id = low + (flags >> 2) * 256, size = a * 65536 + b * 256 + bytes[at + HEAD], from = at + HEAD + 1; at = from + size;
     all[id + (flags & SWAP ? 's' : '')] = { free: !!(flags & FREE), letGo: letGo === 255 ? Infinity : letGo, frames: () => read(bytes, from, n) };
   }
   return all;

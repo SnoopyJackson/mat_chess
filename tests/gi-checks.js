@@ -67,8 +67,8 @@ export function giMatches(g, check, games = 300) {
   stuck.sort((a, b) => a - b); const flow = n.moves / n.turns;
   check('gi match: positions keep changing', flow > 0.3 && stuck[games * .9 | 0] < 14, `${(flow * 100).toFixed(0)}% of turns change position, longest wait in 9 of 10 matches ${stuck[games * .9 | 0]} turns`);
   const open = new Set([arena.byKey.standing.id]); for (const id of open) for (const m of arena.nodes[id].moves.flat()) open.add(m.to); check('gi match: every position can be reached', open.size === arena.nodes.length, arena.nodes.filter(x => !open.has(x.id)).map(x => x.key).join(', '));
-  // Rare ones, each in fewer than 1 of 100 matches (measured over 2,200 matches, the first two over 16,000). One run of 300 often misses a few of them, so they do not count here. That they can be reached is checked above.
-  const RARE = new Set(['fifty', 'rdlr', 'kneebar', 'toehold', 'spiderhip', 'shins', 'worm']);
+  // Rare ones, each in fewer than 1 of 100 matches (measured over 4,500 matches). One run of 300 often misses a few of them, so they do not count here. That they can be reached is checked above.
+  const RARE = new Set(['fifty', 'rdlr', 'kneebar', 'toehold', 'spiderhip', 'shins', 'worm', 'lockdown', 'zlapel', 'squid', 'situp', 'dlrlapel', 'slx']);
   const unseen = arena.nodes.filter(x => !seen.has(x.key)).map(x => x.key); check('gi match: the positions turn up', unseen.filter(k => !RARE.has(k)).length <= 1, unseen.length ? `not this time: ${unseen.join(', ')}` : 'all');
   check('gi match: some end by submission, some on points', n.taps > games * .15 && n.taps < games * .85, `${n.taps} of ${games} by tap: ${JSON.stringify(taps)}; ${(n.pts / games).toFixed(1)} points a match ${JSON.stringify(score)}; you win ${n.mine}`);
   // Walk at random and check that each move starts exactly where the last one ended.

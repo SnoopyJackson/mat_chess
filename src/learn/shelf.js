@@ -27,7 +27,6 @@ const HOLDS = [
   ['bodylock', 'Standing', 'Body lock', 'Hands joined around the waist, chest to chest.', 'Standing with body lock', 0],
   ['rearlock', 'Standing', 'Rear body lock', 'Behind them on your feet, arms around the waist.', 'Standing behind with body lock', 0],
   ['headlock', 'Standing', 'Front headlock', 'Their head under your chest, one arm caught beside it.', 'Standing front headlock', 0],
-  ['rdlr', 'Guards', 'Reverse De La Riva guard', 'Your inside leg hooks the back of their lead leg.', 'Standing against reverse De La Riva', 1],
   ['dogfight', 'Guards', 'Dogfight', 'Half guard on your knees, with an underhook and their leg.', 'Dogfight without whizzer', 1],
   ['clamp', 'Guards', 'Clamp guard', 'High legs trapping a shoulder and an arm.', 'Clamp guard', 1],
   ['octopus', 'Guards', 'Octopus guard', 'Half guard, up on your elbow and reaching around their back.', 'Octopus half guard', 1],

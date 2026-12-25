@@ -18,7 +18,7 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
 - **Learn:** no dice. Look up a guard, move or submission, watch it at any speed and angle, and see its grips, steps,
   follow-ups and counters. Your own notes stay in this browser.
   Every topic explains when to use it, each step and why, common problems, and a drill.
-- **Library:** more than 450 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
+- **Library:** more than 550 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
   points, for no-gi and gi. Search or filter them; a card opens its page in Learn, and Back returns to the same place.
 - **Game plans:** in Learn, build your own tree of "my move, if they do this, my answer". Play it in 3D, spar from its
   start, and see its moves marked during matches. Saved in this browser.
@@ -29,8 +29,8 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
   rest one by one and saves your answers as a file.
 - **Gi matches:** switch to Gi, then choose an opponent. Same dice and IBJJF points on the gi graph, starting from
   collar and sleeve grips, with throws, sweeps, collar chokes such as bow and arrow, clock and loop, Ezekiel, anaconda, crucifix, armbars, kimuras, a kneebar and a toe hold. Progress in the gi is counted apart.
-- **Learning in the gi:** 54 positions and 249 moves with a kimono: collar-sleeve, spider,
-  lasso, De La Riva, lapel and worm guard, passes and pins. Every grip is named and explained. You can drag the joints of
+- **Learning in the gi:** 60 positions and 293 moves with a kimono: collar-sleeve, spider,
+  lasso, De La Riva, K-guard, sit-up guard, lockdown, worm, squid and other lapel guards, passes and pins. Every grip is named and explained. You can drag the joints of
   a pose to correct it.
 - **Music and sound:** four original synth tracks, sound effects, or your own audio files. The Music button is on every screen.
 - **Atlas:** wander the whole network, or solve route puzzles.
@@ -137,7 +137,16 @@ The biceps slicer and the anaconda were already recorded ("arm crush", "gator ro
 In the gi: pendulum, balloon and sickle sweeps, anaconda, crucifix, body triangle, Ezekiel with the sleeve, kneebar and toe hold, with ways in and out. The pendulum follows a recorded
 movement; `tests/gi-sweeps.js` makes the balloon and the sickle. No coach has checked any of these.
 
+## Added guards
+
+No-gi, at the end of `data/MatChess.txt`: half butterfly, low knee shield ("93 guard"), shin on shin and reverse X-guard, with ways in and out for both players, and more moves from single leg X, 50/50,
+octopus and clamp guard. The poses are described in `tests/guard-poses.js`, the movements in `tests/guard-moves.js`. Reverse De La Riva and the seated two-on-one, already recorded, have their own pages in Learn.
+
+In the gi: closed guard with an overhook and the collar, lockdown, knee shield with the lapel, squid guard, sit-up guard and K-guard, and more moves from the De La Riva with a collar grip, worm guard, 50/50,
+shin on shin and lasso. Written sources describe the lapel in the squid guard in different ways, so check that one first. No coach has checked any of these.
+
 ## Added techniques
+
 
 A technique in `src/data/basics.js` is only a name, where it may start and which GrappleMap positions it may end in.
 How it is done is never invented: `tests/ways.js` searches GrappleMap for real transitions that lead there one after

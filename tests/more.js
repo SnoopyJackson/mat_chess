@@ -29,12 +29,19 @@ export function scene(s) {
   }
   return f;
 }
+/** The one below goes round to the other side of the standing one: seen in a mirror that stands across a joint, `off` metres further forward. */
+function round(f, { at, off = 0 }) {
+  const o = Float32Array.from(f), a = axes(f, 0), q = joint(f, 0, J[at]), l = Math.hypot(a.hipFront[0], a.hipFront[2]), w = [a.hipFront[0] / l, 0, a.hipFront[2] / l], side = (x, i) => [x[i * 3], x[i * 3 + 1], x[i * 3 + 2]];
+  for (let i = 0; i < 23; i++) { const v = side(f, 23 + twin[i]), d = (v[0] - q[0]) * w[0] + (v[2] - q[2]) * w[2] - off; for (let n = 0; n < 3; n++) o[(23 + i) * 3 + n] = v[n] - 2 * d * w[n]; } return o;
+}
+const twin = Object.fromEntries(Object.entries(J).map(([k, i]) => [i, /^[LR][A-Z]/.test(k) ? J[(k[0] === 'L' ? 'R' : 'L') + k.slice(1)] : i]));
 const made = new Map();
 export const forget = () => made.clear();
 export function pose(graph, name, list = MORE) {
   if (typeof name !== 'string') return graph.nodes[name].frame; if (made.has(name)) return made.get(name); const r = list[name]; if (!r) throw new Error('No pose ' + name);
   let f = r.scene ? solve(scene(r.scene), { folded: true }, { steps: 1200, hold: .05, loose: .4 }) : pose(graph, r.from, list); if (r.mirror) f = mirrored(f); if (r.swap) f = swapped(f); const c = compass(f);
   for (const s of r.stages) {
+    if (s.round) f = round(f, s.round);
     for (const p of ['T', 'G']) if (s[p] || s.both) f = piece(f, p, c, s[p] || s.both);
     f = solve(f, { folded: true, put: [...(s.put || []).map(e => [e[0], spot(f, e), e[5] || .3]), ...(s.room || [])], near: s.near, apart: s.apart, beside: s.beside }, { steps: s.steps || 900, hold: s.hold ?? .02, loose: s.loose ?? .2 });
   }

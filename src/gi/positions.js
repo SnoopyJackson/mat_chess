@@ -227,4 +227,28 @@ export const POSITIONS = {
     name: 'Toe hold in the gi', group: 'Finishes', seed: 74, sure: 0, finish: 'T',
     grips: [], near: [['T.RHand', 'G.LToe', .08], ['T.LHand', 'T.RWrist', .08]],
   },
+  overhook: {
+    name: 'Closed guard: overhook and collar', group: 'Closed guard', seed: 476, sure: 1,
+    grips: ['G.L>T.lapelL', 'G.R>T.collarR'], near: [['G.LAnkle', 'G.RAnkle', .13]],
+  },
+  lockdown: {
+    name: 'Lockdown: both hands on the belt', group: 'Half guard', seed: 260, sure: 0,
+    grips: ['G.L>T.beltback', 'G.R>T.beltL'],
+  },
+  zlapel: {
+    name: 'Knee shield with the lapel wrapped', group: 'Lapel guards', seed: 195, sure: 0,
+    grips: ['G.L>T.collarR', 'G.R>T.tailR'], wrap: 'leg', near: [['G.RHand', 'T.RKnee', .24]],
+  },
+  squid: {
+    name: 'Squid guard', group: 'Lapel guards', seed: 46, sure: 1,
+    grips: ['G.L>T.sleeveR', 'G.R>T.tailR'], feet: ['G.R>T.hipR'], wrap: 'squid', near: [['G.RHand', 'T.RKnee', .24]], apart: [['T.Core', 'G.Core', .8], ['G.RHip', 'G.RAnkle', .5], ['G.RAnkle', 'T.RHip', .2]],
+  },
+  situp: {
+    name: 'Sit-up guard: collar and leg', group: 'Open guard', seed: 754, sure: 1,
+    grips: ['G.R>T.collarR', 'G.L>T.kneeR'],
+  },
+  kguard: {
+    name: 'K-guard in the gi: cuff and sleeve', group: 'Open guard', seed: 733, sure: 0,
+    grips: ['G.L>T.cuffR', 'G.R>T.sleeveR'],
+  },
 };

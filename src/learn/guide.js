@@ -472,6 +472,54 @@ export const glossary = (text, own = '') => TERMS.filter(([w, re]) => re.test(te
 
 // Techniques added to GrappleMap's (data/MatChess.txt).
 Object.assign(GUIDE, {
+  rdlr: g('They stand in your guard with one knee pointing in, or they clear your De La Riva hook.', [
+    ['Turn onto your side and bring the inside leg behind the thigh', 'From the side the hook is strong. Flat, they push it down with one hand.'],
+    ['Hold the heel of that leg', 'Without the heel they simply step back.'],
+    ['Put the free foot on the far hip or thigh', 'It keeps the weight off you and stops the knee cut.'],
+    ['Keep the hand on that side busy', 'That hand wants to push your knee to the mat.'],
+    ['When they lean forward, turn under them', 'Kiss of the dragon to the back, or X-guard if they stand up.'],
+  ], [['They pin the hooking knee and cut across', 'Your hook was too low. Bring it up behind the thigh and turn more onto your side.'], ['They step back', 'You did not hold the heel.']],
+  'They stand and try to put your knee on the mat for a minute. You keep the hook. Then swap.'),
+  halfbutterfly: g('You are in half guard, they are close to you, and one of your feet is free.', [
+    ['Turn onto your side and close the lower leg behind theirs', 'That leg must not be able to step.'],
+    ['Put the free foot inside the far thigh, near the knee', 'Close to the knee it lifts the most.'],
+    ['Win the underhook, or hold the arm on the side you sweep to', 'Without the arm they post, and nothing happens.'],
+    ['Pull them over you, then lift with the hook', 'Weight that already comes forward needs little strength.'],
+    ['Follow over the top', 'You land with one leg still caught, close to mount.'],
+  ], [['They pin your hooking knee', 'They were too far back. Pull them in, or take the other leg out and play both hooks.'], ['You lift and they only float', 'The hand is free. Take it first.']],
+  'Lift and put them back ten times on each side, without finishing the sweep.', 'Do not lift with a knee that points inward. If the hook slips, start again.'),
+  lowshield: g('You have a knee shield, but they are already close and the high knee is too slow.', [
+    ['Lie on your side with the top knee at their hip', 'The hip is what drives the pass. Stop the hip and the shoulder has no power.'],
+    ['Close your feet round the leg', 'The shield is lower, so the legs have to help to hold them.'],
+    ['Hold the arm behind the elbow', 'This is what stops the arm that wants your head.'],
+    ['They sit back: go under the leg to K-guard', 'The knee comes up and leaves the room.'],
+    ['They lean in: come up on the leg', 'The weight goes over you, and your hips are free behind.'],
+  ], [['They take your head and flatten you', 'You lost the elbow. Win it back before you attack.'], ['The knee is folded', 'It was below the hip. Move your hips away and bring it back up.']],
+  'They choose: lean in or sit back. You answer with the right one. One minute each.'),
+  shinonshin: g('You sit and they stand close, with one leg forward.', [
+    ['Come close on your seat and put your shin against theirs', 'From far away you can only reach, and reaching gives them your arms.'],
+    ['Hug the leg behind the knee', 'Now they carry you when they step.'],
+    ['Take the wrist on that side', 'It stops the hand on your head.'],
+    ['They lean on you: lift with the shin and slide under', 'You arrive in single leg X.'],
+    ['They pull back: stand up with the leg', 'You have a single leg takedown, already finished halfway.'],
+  ], [['They push your head down', 'You were leaning forward without the wrist. Sit tall and take it.'], ['They step out', 'There was space between your chest and the leg.']],
+  'They try to step out for a minute, you only hold on and stay close. Then add the stand up.'),
+  reversex: g('You are under a standing opponent and they turn away, or K-guard has made them stand.', [
+    ['Bring your hips under theirs', 'Under them you carry weight on your legs. In front of them you carry nothing.'],
+    ['Put the heel on your shoulder and hold it', 'It takes away one of their two legs.'],
+    ['Both feet on the other leg, above and below the knee', 'They work like scissors: that leg cannot step or bend.'],
+    ['Stretch your legs', 'They fall forward onto their hands.'],
+    ['Come out behind', 'The back is right in front of you. If they stay up, fall to the side and take the leg.'],
+  ], [['They sit on your hooks', 'You waited too long. Stretch as soon as both feet are on.'], ['They turn and face you', 'The heel came off your shoulder.']],
+  'They stand still. You stretch, and they put their hands down. Ten slow repetitions.', 'Keep the weight on your shoulders, not on your neck. Do not stretch against a knee that is bent sideways.'),
+  twoonone: g('You sit in open guard, they kneel or stand in front of you and reach with one hand.', [
+    ['Take the wrist when they reach', 'You do not have to chase an arm that comes to you.'],
+    ['Put the other hand above the elbow, from the inside', 'Wrist alone is easy to pull out. With the elbow you hold the whole arm.'],
+    ['Pull the arm across your middle', 'On your side of the body it cannot push or post.'],
+    ['Move your hips toward the shoulder and drag', 'You go round the arm. You do not pull them round you.'],
+    ['They pull back: come up with them', 'They give you the way to a single leg or a sweep.'],
+  ], [['They fall on you and nothing opens', 'You pulled but did not move. Hips first.'], ['The arm slides out', 'Hold above the elbow and keep it close to your chest.']],
+  'Take the grip, drag, go back, other side. Twenty times without finishing.'),
   kguard: g('They kneel with one knee up in your open guard, and that leg is within reach.', [
     ['Move your hips out until you lie across them', 'Straight in front you are under their weight. From the side you only deal with one leg.'],
     ['Put your arm under the raised leg', 'It keeps the leg from stepping back.'],
