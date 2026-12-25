@@ -21,6 +21,7 @@ import { STRIKE } from '../src/data/sense.js';
 import { crew } from './crew.js';
 import { rulesChecks } from './rules-checks.js';
 import { shelfChecks } from './shelf-checks.js';
+import { courseChecks } from './course-checks.js';
 
 const out = [], check = (name, ok, info = '') => out.push([ok, `${ok ? 'ok  ' : 'FAIL'} ${name}${info !== '' ? '  (' + info + ')' : ''}`]);
 const blank = () => new Career({ getItem: () => null, setItem() {} });
@@ -96,7 +97,7 @@ export async function run() {
   const lib = new Library(g), empty = lib.topics.filter(t => !t.positions.length && !t.moves.length), gone = lib.topics.filter(t => t.show.node === null || ('node' in t.show && !t.show.node) || ('item' in t.show && !t.show.item));
   check('every learning topic has something to watch', !empty.length && !gone.length, [...empty, ...gone].map(t => t.id).join(', ') || lib.topics.length + ' topics');
   rulesChecks(g, lib, check);
-  shelfChecks(g, lib, check);
+  shelfChecks(g, lib, check); courseChecks(g, lib, check);
   const asks = ['knee slice', 'armbar', 'de la riva', 'half guard', 'single leg', 'rnc', 'kimura', 'mount escape', 'heel hook'], lost = asks.filter(q => !lib.search(q).topic.length);
   check('common searches find a topic', !lost.length, lost.join(', '));
   check('steps can be described', lib.moves.every(x => captions(x.edge.frames, 0).every(s => s.length > 5)));

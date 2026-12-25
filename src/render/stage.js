@@ -21,7 +21,7 @@ function tag(label, color) {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Smooth pose at `t` (0..1) along keyframes, Catmull-Rom per joint. */
-function poseAt(frames, t, out) {
+export function poseAt(frames, t, out) {
   const n = frames.length - 1, x = clamp(t, 0, 1) * n, i = Math.min(n - 1, Math.floor(x)), u = x - i;
   const a = frames[Math.max(0, i - 1)], b = frames[i], c = frames[i + 1] || b, d = frames[Math.min(n, i + 2)];
   for (let k = 0; k < FRAME; k++) out[k] = 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u);

@@ -11,11 +11,12 @@ import { LESSONS, SURE } from '../gi/lessons.js';
 import { inspect, solve } from '../gi/pose.js';
 import { POSITIONS } from '../gi/positions.js';
 import { WHO, readGrip, sayGrip, SITES } from '../gi/sites.js';
+import { owner } from '../learn/courses.js';
 import { topicsOf } from '../learn/twins.js';
 import { $, esc, onAct, taken, wide } from './dom.js';
 
 const KEY = 'matchess-gi', SPEEDS = [[0.25, '¼×'], [0.5, '½×'], [1, '1×']], RATE = 6, LONGEST = 5; // film frames per second at full speed, and the most seconds a film may take
-const GROUPS = [...new Set(Object.values(POSITIONS).map(p => p.group))], owner = key => (POSITIONS[key].finish === 'T' || key === 'single' || key === 'turtle' || ['Passing', 'Pins'].includes(POSITIONS[key].group) ? 'T' : 'G'), other = w => (w === 'G' ? 'T' : 'G');
+const GROUPS = [...new Set(Object.values(POSITIONS).map(p => p.group))], other = w => (w === 'G' ? 'T' : 'G');
 const HANDLES = ['Head', 'Neck', 'Core', 'LShoulder', 'RShoulder', 'LElbow', 'RElbow', 'LHand', 'RHand', 'LHip', 'RHip', 'LKnee', 'RKnee', 'LAnkle', 'RAnkle', 'LToe', 'RToe'];
 const SOURCES = [['De La Riva, Grapplearts', 'https://www.grapplearts.com/what-is-de-la-riva-guard/'], ['Lasso, Evolve MMA', 'https://evolve-mma.com/blog/complete-guide-to-the-bjj-lasso-guard/'], ['Lasso, BJJ Atlas', 'https://bjj-atlas.pages.dev/guard-system/lasso-guard'], ['Collar-sleeve, Digitsu', 'https://digitsu.com/t/collar-sleeve-guard'], ['Collar-sleeve, Sensō', 'https://sensobjj.com/blogs/graciemag-1/how-to-play-collar-sleeve-the-breakdown-series'], ['Worm guard, Keenan Online', 'https://keenanonline.com/?p=3252'], ['Worm guard, Low Kick MMA', 'https://lowkickmma.com/worm-guard'], ['Lapel guards, Digitsu', 'https://digitsu.com/a/overview-of-modern-lapel-guards-including-worm-guard'], ['Toreando, BJJ Atlas', 'https://bjj-atlas.pages.dev/guard-passing/toreando'], ['Knee on belly, BJJ Atlas', 'https://bjj-atlas.pages.dev/immobilizations/knee-on-belly']];
 
@@ -31,7 +32,7 @@ export class Gi {
     try { this.mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { this.mine = {}; }
     this.mine.poses ||= {}; this.mine.review ||= {}; this.mine.notes ||= {};
     onAct(root, {
-      menu: () => app.menu(), library: () => app.library(), back: () => this.back(), home: () => (app.gi ? this.go({ type: 'home' }) : app.study()), cat: v => { this.group = v; this.render(true); }, card: v => app.card(v), wear: v => app.wear(v), mind: () => app.go({ screen: 'learn', type: 'mind' }), daily: () => app.go({ screen: 'learn', ...app.screens.learn.dailyPage() }), plans: () => app.go({ screen: 'learn', type: 'plans' }), plan: v => app.go({ screen: 'learn', type: 'plan', id: v, path: [] }), review: () => app.go({ screen: 'learn', type: 'review' }), open: v => app.go({ screen: 'learn', ...app.screens.learn.mine.saved[+v].page }),
+      menu: () => app.menu(), library: () => app.library(), back: () => this.back(), home: () => (app.gi ? this.go({ type: 'home' }) : app.study()), cat: v => { this.group = v; this.render(true); }, card: v => app.card(v), courses: () => app.courses(), course: v => app.courses(v), co: v => app.screens.courses.do(v), wear: v => app.wear(v), mind: () => app.go({ screen: 'learn', type: 'mind' }), daily: () => app.go({ screen: 'learn', ...app.screens.learn.dailyPage() }), plans: () => app.go({ screen: 'learn', type: 'plans' }), plan: v => app.go({ screen: 'learn', type: 'plan', id: v, path: [] }), review: () => app.go({ screen: 'learn', type: 'review' }), open: v => app.go({ screen: 'learn', ...app.screens.learn.mine.saved[+v].page }),
       topic: v => app.go({ screen: 'learn', type: 'topic', id: v }), nextcheck: () => app.nextCheck(this.ref()), keep: () => { const l = app.screens.learn, k = 'gi:' + this.ref().key, s = l.mine.saved; if (s.some(x => x.key === k)) l.mine.saved = s.filter(x => x.key !== k); else s.push({ key: k, name: this.ref().name, page: this.ref().page }); l.store(); this.render(true); }, position: v => this.go({ type: 'position', key: v }), move: v => this.go({ type: 'move', id: +v }),
       arrive: () => { const m = this.move(); this.go({ type: 'position', key: m.to, keep: true }, m.flip ? other(this.me) : this.me); },
       seat: v => { this.me = v; this.dress(); this.load(true); this.render(true); }, view: v => app.stage.look(v), labels: () => { this.labels = !this.labels; this.mark(); this.card(); },
@@ -55,7 +56,7 @@ export class Gi {
   open(key = null) { this.start(); if (this.from) { this.from = null; this.trail = []; this.page = { type: 'home' }; } if (key) { this.page = { type: 'position', key }; this.me = owner(key); this.trail = []; } this.ready(); }
   ready() { this.app.stage.idle = false; this.app.stage.setVenue('dawn'); this.app.stage.grab = e => this.grab(e); this.dress(); this.load(); this.render(); }
   /** Opened from somewhere else (`from`): Back leads there again. */
-  visit({ type, key, id }, from) { this.start(); this.page = { type, key, id }; this.me = type === 'move' ? this.graph.moves[id].by : key ? owner(key) : 'G'; this.trail = []; this.from = from; this.q = ''; this.edit = null; this.ready(); }
+  visit({ type, key, id, course }, from) { this.start(); this.page = { type, key, id, course }; this.me = type === 'move' ? this.graph.moves[id].by : key ? owner(key) : 'G'; this.trail = []; this.from = from; this.q = ''; this.edit = null; this.ready(); }
   snap() { return { page: this.page, trail: this.trail, from: this.from, me: this.me }; }
   restore(s) { Object.assign(this, s); this.q = ''; this.edit = null; this.ready(); }
   ref() { const { review } = this.app, { type, key } = this.page; return type === 'position' ? review.gi(key) : type === 'move' ? review.gimove(this.move()) : null; }
@@ -105,14 +106,14 @@ export class Gi {
   seek(t) { this.pause(); this.show(t); }
   run() {
     let last = performance.now(), rest = 0; cancelAnimationFrame(this.raf);
-    const tick = now => { if (!this.playing || !this.clip) return; const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; if (this.clip.t >= this.clip.last) { rest += dt; if (rest > 1.8) { rest = 0; this.show(0); } } else this.show(Math.min(this.clip.last, this.clip.t + dt * Math.max(RATE, this.clip.last / LONGEST) * this.speed)); this.raf = requestAnimationFrame(tick); };
+    const tick = now => { if (!this.playing || !this.clip) return; const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; if (this.clip.t >= this.clip.last) { rest += dt; if (rest > 1.8) { rest = 0; if (this.page.course && this.app.screens.courses.ended()) return; this.show(0); } } else this.show(Math.min(this.clip.last, this.clip.t + dt * Math.max(RATE, this.clip.last / LONGEST) * this.speed)); this.raf = requestAnimationFrame(tick); };
     this.raf = requestAnimationFrame(tick);
   }
   show(t) {
     const c = this.clip; c.t = t; this.app.stage.scrub(c.frames, t / c.last); const was = this.live.map(g => g.text).join(); this.cloth(); if (was !== this.live.map(g => g.text).join()) this.mark();
     const bar = $('#giscrub', this.root); if (bar) bar.value = t; const at = beats(this.move()).filter(x => x <= t / c.last + 1e-6).length - 1; if (at !== this.at) { this.at = at; this.caption(); }
   }
-  caption() { const el = $('.caption', this.root); if (!el || !this.clip) return; const s = this.move().steps, i = Math.max(0, this.at); el.innerHTML = `<b>${i + 1} of ${s.length}</b> ${esc(s[i])}`; this.root.querySelectorAll('.steps button').forEach((b, k) => b.toggleAttribute('aria-current', k === i)); }
+  caption() { const el = $('.caption', this.root); if (!el || !this.clip || this.app.screens.courses.hidden(this.page.course)) return; const s = this.move().steps, i = Math.max(0, this.at); el.innerHTML = `<b>${i + 1} of ${s.length}</b> ${esc(s[i])}`; this.root.querySelectorAll('.steps button').forEach((b, k) => b.toggleAttribute('aria-current', k === i)); }
 
   /* ---------- correcting a pose by hand ---------- */
   startEdit() { this.edit = { frame: Float32Array.from(this.pos.frame), past: [], hold: true }; this.mark(); this.render(true); }
@@ -134,10 +135,10 @@ export class Gi {
 
   /* ---------- drawing ---------- */
   render(stay = false) {
-    const top = stay ? $('.moves', this.root)?.scrollTop : 0;
+    const top = stay ? $('.moves', this.root)?.scrollTop : 0, { courses } = this.app.screens, at = this.page.course; this.root.classList.toggle('quiz', !!at?.ask); this.root.classList.toggle('asking', courses.hidden(at));
     this.root.innerHTML = `<div class="top"><div class="tools"><button data-sound aria-label="Music and sound">Music</button><button data-act="menu">Menu</button></div></div><section class="card player"></section>
-      <section class="sheet moves"><form><label for="gilook">Look up</label><input id="gilook" type="search" autocomplete="off" placeholder="A guard, grip, move or submission" value="${esc(this.q)}"></form>
-      ${this.page.type !== 'home' ? `<nav>${this.trail.length || this.from ? `<button data-act="back">${this.trail.length || this.from !== 'library' ? 'Back' : 'Back to the library'}</button>` : ''}<button data-act="home">All topics</button></nav>` : ''}<div class="body"></div></section>`;
+      <section class="sheet moves">${at ? courses.strip(at) : ''}<form ${at ? 'hidden' : ''}><label for="gilook">Look up</label><input id="gilook" type="search" autocomplete="off" placeholder="A guard, grip, move or submission" value="${esc(this.q)}"></form>
+      ${this.page.type !== 'home' && !at ? `<nav>${this.trail.length || this.from ? `<button data-act="back">${this.trail.length || this.from !== 'library' ? 'Back' : 'Back to the library'}</button>` : ''}<button data-act="home">All topics</button></nav>` : ''}<div class="body"></div></section>`;
     this.card(); this.body(); if (stay) $('.moves', this.root).scrollTop = top; this.layout();
   }
   layout() { if (this.root.hidden) return; const m = $('.moves', this.root), c = $('.card', this.root); if (!m) return; this.app.stage.setInsets(wide() ? { right: taken(m), top: 20, bottom: c.offsetHeight } : { top: 8, bottom: innerHeight - c.getBoundingClientRect().top }); }
@@ -149,13 +150,13 @@ export class Gi {
         <div class="row"><button data-act="hold" ${press(this.edit.hold)}>Keep grips closed</button><button data-act="undo" ${this.edit.past.length ? '' : 'disabled'}>Undo</button></div><div class="row"><button class="go" data-act="save">Save my version</button><button data-act="cancel">Cancel</button></div><div class="row looks"><span>${this.looks()}</span></div>`;
       this.layout(); return;
     }
-    el.innerHTML = `<h2>${esc(c ? this.move().name : this.pos.name)}</h2>${c ? `<p class="caption"></p><input id="giscrub" type="range" min="0" max="${c.last}" step="0.01" value="${c.t}" aria-label="Position in the move">
+    el.innerHTML = `<h2>${esc(this.app.screens.courses.hidden(this.page.course) ? 'What is this?' : c ? this.move().name : this.pos.name)}</h2>${c ? `<p class="caption"></p><input id="giscrub" type="range" min="0" max="${c.last}" step="0.01" value="${c.t}" aria-label="Position in the move">
       <div class="row"><button data-act="step" data-v="-1" aria-label="Previous step">Prev</button><button class="go" data-act="play">${this.playing ? 'Pause' : 'Play'}</button><button data-act="step" data-v="1" aria-label="Next step">Next</button><span>${SPEEDS.map(([v, l]) => `<button data-act="speed" data-v="${v}" ${press(this.speed === v)}>${l}</button>`).join('')}</span></div>` : ''}
       <div class="row looks"><span>${this.looks()}</span><button data-act="labels" ${press(this.labels)}>Grips</button></div>`;
     this.caption(); this.layout();
   }
   looks() { return [['side', 'Side'], ['front', 'Front'], ['top', 'Above']].map(([v, l]) => `<button data-act="view" data-v="${v}">${l}</button>`).join(''); }
-  body() { const el = $('.body', this.root); if (el) el.innerHTML = this.q.trim() ? this.results() : this[this.page.type + 'Page'](); }
+  body() { const el = $('.body', this.root); if (el) el.innerHTML = this.page.course?.ask ? this.app.screens.courses.quiz() : this.q.trim() ? this.results() : this[this.page.type + 'Page'](); }
 
   spot(k) { const p = POSITIONS[k], { review } = this.app; return `<button class="option" data-act="position" data-v="${k}"><span class="name"><b>${esc(p.name)}</b><small>${esc(p.grips.length)} grips${p.finish ? ', a finish' : ''}</small></span><span class="odds">${review.tag(review.gi(k))}</span></button>`; }
   way(m, note) { return `<button class="option k-${m.by === 'G' ? 'guard' : 'pass'}" data-act="move" data-v="${m.id}"><span class="name"><b>${esc(m.name)}</b><small>${esc(note || 'to ' + POSITIONS[m.to].name)}</small></span><span class="odds">${this.app.review.tag(this.app.review.gimove(m))}</span></button>`; }
@@ -174,7 +175,7 @@ export class Gi {
   positionPage() {
     const k = this.page.key, p = this.pos, own = owner(k), mine = this.me === own, ways = this.graph.from(k), my = ways.filter(m => m.by === this.me), their = ways.filter(m => m.by !== this.me), same = this.app.screens.learn.ready().topics.filter(t => topicsOf(k).includes(t.id)), ul = (h, a, c) => `<h4>${h}</h4><ul class="tips ${c}">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
     return `<h2>${esc(p.name)}</h2><nav>${[[own, 'You hold it'], [other(own), 'You face it']].map(([v, l]) => `<button data-act="seat" data-v="${v}" aria-pressed="${this.me === v}">${l}</button>`).join('')}</nav>
-      ${this.app.review.status(this.ref())}${mine ? '' : '<p class="note">The notes below speak to the person holding the position. Read them as what to take away.</p>'}
+      ${this.app.review.status(this.ref())}${this.app.screens.courses.link(k, 'gi')}${mine ? '' : '<p class="note">The notes below speak to the person holding the position. Read them as what to take away.</p>'}
       <h3>Grips</h3><p class="note">${SURE[p.sure]}</p>${this.gripRows(this.held?.length ? this.held : this.rows())}${p.extra ? `<p>${esc(p.extra)}</p>` : ''}
       <p><b>When to use it.</b> ${esc(p.when)}</p>${ul('Common mistakes', p.fix, 'no')}<p><b>Tip.</b> ${esc(p.tip)}</p>${p.safe ? `<p class="safe"><b>Safety.</b> ${esc(p.safe)}</p>` : ''}
       ${my.length ? `<h3>Your moves</h3><div class="list">${my.map(m => this.way(m)).join('')}</div>` : ''}${their.length ? `<h3>What they will try</h3><div class="list">${their.map(m => this.way(m)).join('')}</div>` : ''}${!ways.length ? '<p class="note">This is a finish. There is nowhere further to go.</p>' : ''}
@@ -186,7 +187,7 @@ export class Gi {
     return `<h2>${esc(m.name)}</h2><p>${m.by === this.me ? 'Your move' : 'Their move'}, from <button class="quiet" data-act="position" data-v="${m.from}">${esc(POSITIONS[m.from].name)}</button> to <button class="quiet" data-act="position" data-v="${m.to}">${esc(POSITIONS[m.to].name)}</button>.</p>${this.app.review.status(this.ref())}
       <h3>Steps</h3>${m.by === this.me ? '' : '<p class="note">Written for the person doing it.</p>'}<ol class="steps">${m.steps.map((s, i) => `<li><button data-act="seek" data-v="${i / n * c.last}">${esc(s)}</button></li>`).join('')}</ol>
       <h3>What happens to the grips</h3>${block('Never let go', c.keep, 'yes')}${block('Released', c.lost, 'no')}${block('New at the end', c.made, '')}
-      <h3>How it is stopped</h3><p>${esc(m.counter)}</p><button class="go wide" data-act="arrive">Continue from where this ends</button>
+      <h3>How it is stopped</h3><p>${esc(m.counter)}</p><button class="go wide" data-act="arrive">Continue from where this ends</button>${this.page.course ? this.app.screens.courses.more(this.page.course) : ''}
       ${this.personal()}`;
   }
 }

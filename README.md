@@ -18,6 +18,9 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
 - **Learn:** no dice. Look up a guard, move or submission, watch it at any speed and angle, and see its grips, steps,
   follow-ups and counters. Your own notes stay in this browser.
   Every topic explains when to use it, each step and why, common problems, and a drill.
+- **Courses:** pick a position (standing, a guard, a pass, a pin, the back, a submission) and learn every move from it: takedowns, sweeps,
+  passes, submissions, back takes and escapes, for both players. 48 courses, with and without the gi. Each lesson plays in 3D and leads to the next, by hand or on
+  autoplay. "Practise the names" shows a move and asks which one it is; what you miss returns the next day. Progress stays in this browser.
 - **Library:** more than 700 cards, each with its own 3D picture: positions, techniques and 24 ideas such as posture, frames or
   points, for no-gi and gi. Search or filter them; a card opens its page in Learn, and Back returns to the same place.
 - **Game plans:** in Learn, build your own tree of "my move, if they do this, my answer". Play it in 3D, spar from its
@@ -51,12 +54,13 @@ time, because three.js and the fonts load from the web. Checks and simulated mat
 | `data/` | `GrappleMap.txt`, unmodified: replace it with a newer copy and the game picks up new techniques. `MatChess.txt`: our own additions in the same format. |
 | `src/data/` | Reads the file, rebuilds the graph, and works out families, control, submissions and move types. |
 | `src/game/` | Rules, dice odds, AI, career, drills and typed moves. No rendering, so it can be simulated. |
-| `src/learn/` | Search, grips and step descriptions read from the 3D poses, the coaching (`topics.js`, `guide.js`, `concepts.js`), game plans (`plan.js`) and the library's catalogue (`shelf.js`). |
+| `src/learn/` | Search, grips and step descriptions read from the 3D poses, the coaching (`topics.js`, `guide.js`, `concepts.js`), game plans (`plan.js`) the library's catalogue (`shelf.js`) and the courses (`courses.js`). |
 | `src/audio/` | Synthesised instruments and effects (`synth.js`), the music itself (`tracks.js`), and playback. |
 | `src/render/` | Bodies, kits, patterns, landscapes, paper effect, dice, camera and animation. `album.js` takes the library's pictures. |
 | `src/gi/` | Gi mode, independent of the no-gi graph. `positions.js`, `moves.js` and `lessons.js` are the content; `sites.js` lists where cloth can be gripped; `pose.js` solves poses so grips are closed and bones keep their length; `kimono.js` builds the gi; `films.js` reads the movements from `data/gi-films.bin`; `worker.js` works out a rougher one in the background when a pose has been corrected by hand; `arena.js` turns the graph into match rules (who holds what, how hard, which submissions). |
-| `src/ui/` | Menu, match, learning mode, library, atlas and the map of all positions. |
+| `src/ui/` | Menu, match, learning mode, courses, library, atlas and the map of all positions. |
 
+`src/learn/courses.js` lists the courses and sorts every move into its section; a new position or move joins a course by itself, and the tests check that none is left out. `src/ui/courses.js` draws them, `src/ui/gallery.js` holds the small 3D pictures it shares with the library.
 `src/ui/review.js` decides what counts as checked and holds the "Is it right?" question; `src/learn/twins.js` pairs topics with gi positions. What is still to do is in `ROADMAP.md`.
 
 `src/data/flow.js` adds two kinds of move that are not in GrappleMap: small shifts between positions that lie close together,

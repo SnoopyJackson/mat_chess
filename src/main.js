@@ -1,4 +1,4 @@
-// Boots the app and switches between its screens: menu, match, learn (without and with the gi), library, atlas.
+// Boots the app and switches between its screens: menu, match, learn (without and with the gi), courses, library, atlas.
 import { applyTransform, perform } from './data/grapplemap.js';
 import { loadGraph } from './data/load.js';
 import { BODY, Career } from './game/career.js';
@@ -9,6 +9,7 @@ import { Stage } from './render/stage.js';
 import { Atlas } from './ui/atlas.js';
 import { Gi, giPair } from './ui/gi.js';
 import { Learn } from './ui/learn.js';
+import { CourseRoom } from './ui/courses.js';
 import { Shelf } from './ui/shelf.js';
 import { Menu } from './ui/menu.js';
 import { Review } from './ui/review.js';
@@ -23,11 +24,11 @@ class App {
     this.review = new Review(this); this.path = []; this.sound = new Sound(); this.stage.impacts = this.sound.set.impacts; soundPanel(this.sound, on => { this.stage.impacts = on; });
     this.stage.onHit = v => { if (this.screen === 'play') this.sound.play('thud', v); };
     const screen = name => { const el = document.createElement('div'); el.className = `screen ${name}`; el.hidden = true; this.ui.append(el); return el; };
-    this.screens = { menu: new Menu(screen('menu'), this), play: new Play(screen('play'), this), atlas: new Atlas(screen('atlas'), this), learn: new Learn(screen('learn'), this), gi: new Gi(screen('learn gi'), this), library: new Shelf(screen('library'), this) };
+    this.screens = { menu: new Menu(screen('menu'), this), play: new Play(screen('play'), this), atlas: new Atlas(screen('atlas'), this), learn: new Learn(screen('learn'), this), gi: new Gi(screen('learn gi'), this), library: new Shelf(screen('library'), this), courses: new CourseRoom(screen('library courses'), this) };
     addEventListener('resize', () => { if (this.screen === 'menu') this.insetMenu(); else this.screens[this.screen].layout?.(); });
     this.menu();
   }
-  show(name) { const was = this.screen; this.screen = name; if (was === 'play') this.screens.play.leave(); this.sound.at(name); this.stage.dimTo = 0; this.stage.squeeze = 0; this.stage.dice.hide(); for (const [k, s] of Object.entries(this.screens)) s.root.hidden = k !== name; if (name !== 'atlas') this.screens.atlas.close(); if (name !== 'learn') this.screens.learn.close(); if (name !== 'gi') this.screens.gi.close(); if (name !== 'library') this.screens.library.close(); if (name !== 'menu') clearTimeout(this.demo); this.stage.clearPreview(); }
+  show(name) { const was = this.screen; this.screen = name; if (was === 'play') this.screens.play.leave(); this.sound.at(name); this.stage.dimTo = 0; this.stage.squeeze = 0; this.stage.dice.hide(); for (const [k, s] of Object.entries(this.screens)) s.root.hidden = k !== name; if (name !== 'atlas') this.screens.atlas.close(); if (name !== 'learn') this.screens.learn.close(); if (name !== 'gi') this.screens.gi.close(); if (name !== 'library') this.screens.library.close(); if (name !== 'courses') this.screens.courses.close(); if (name !== 'menu') clearTimeout(this.demo); this.stage.clearPreview(); }
   get paused() { const p = this.screens.play; return p.active ? p.match.opponent.short : null; }
   graphFrame(node, at) { return applyTransform(at, node.frame); }
 
@@ -52,6 +53,8 @@ class App {
   mind() { this.enter({ type: 'mind' }); }
   enter(page) { this.study(); this.go({ screen: 'learn', ...page }); }
   library() { this.path = []; this.show('library'); this.screens.library.enter(); }
+  /** All courses, or one: "closed|gi". */
+  courses(v = null) { const page = v && { id: v.split('|')[0], wear: v.split('|')[1] }; this.path = []; this.show('courses'); this.screens.courses.enter(page); }
   /** Open a library card's page. */
   visit({ screen, ...page }) { this.path = []; this.show(screen); this.screens[screen].visit(page, 'library'); }
   /** Go to a page with or without the gi. Changing between the two keeps your place, so Back returns to it. */
@@ -68,7 +71,7 @@ class App {
   /** Your kit goes on whichever body you are studying. */
   castLearn(role) { this.castDemo(OPPONENTS.marcos, role); }
   /** You and a rival, ready to be dressed. */
-  pair(rival = OPPONENTS.marcos) { const c = this.career.data; return [{ kit: KITS[c.kit], belt: BELT_COLORS[this.career.belt], girth: BODY[c.body].girth * (c.wt / 77) ** 0.4 }, { kit: KITS[rival.kit], belt: BELT_COLORS[4], girth: rival === OPPONENTS.marcos && ['learn', 'library'].includes(this.screen) ? 1 : (rival.wt / 77) ** 0.5 }]; }
+  pair(rival = OPPONENTS.marcos) { const c = this.career.data; return [{ kit: KITS[c.kit], belt: BELT_COLORS[this.career.belt], girth: BODY[c.body].girth * (c.wt / 77) ** 0.4 }, { kit: KITS[rival.kit], belt: BELT_COLORS[4], girth: rival === OPPONENTS.marcos && ['learn', 'library', 'courses'].includes(this.screen) ? 1 : (rival.wt / 77) ** 0.5 }]; }
   castDemo(rival = Object.values(OPPONENTS)[Math.floor(Math.random() * Object.keys(OPPONENTS).length)], seat = 0) {
     const mine = KITS[this.career.data.kit], cast = this.pair(rival);
     this.stage.setVenue('dawn'); this.stage.setCast(seat ? cast.reverse() : cast);
