@@ -144,6 +144,7 @@ export const KIND = {
   standup: { name: 'Stand up', attr: 't' },
   grip: { name: 'Grips and position', attr: 'i' },
 };
+const SEATED = 0.36; // hips lower than this: sitting or lying
 const VAGUE = /^(|\.\.\..{0,2}|\?|wip|todo.*|new|stub|progress|continue|completed?|complete pass|unidentified pass|drill|(un)?countered|reverse|not flipped|roll flipped)$/i;
 const VERB = {
   takedown: 'Drive the takedown', sweep: 'Finish the sweep', pass: 'Work the pass', back: 'Climb to the back', attack: 'Threaten the finish',
@@ -151,18 +152,19 @@ const VERB = {
 };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-function classify(e, title, mine, theirsBetter, from, to, dest, gain, roleFlip) {
-  const text = [...e.tags, title.toLowerCase()].join(' ');
+function classify(e, title, mine, theirsBetter, from, to, dest, gain, roleFlip, sits) {
+  const text = [...e.tags, title.toLowerCase()].join(' '), facing = sits ? 'open' : from; // in front of someone who already sits there is a guard to pass, nobody to take down
   if (dest.subs.some(s => s.by === mine) && !theirsBetter) return 'attack';
   if (to === 'back' && from !== 'back' && gain > 0.8) return 'back';
   if (/step out of the roll/.test(text)) return 'control'; // they went down by themselves
-  if (upright(from) && (!upright(to) || /takedown|throw|trip|pick|gari|seoi|shoot|run the pipe/.test(text))) return gain >= -0.3 ? 'takedown' : 'guard';
+  if (/^escape\b/i.test(title)) return 'escape';
+  if (upright(from) && !sits && (!upright(to) || /takedown|throw|trip|pick|gari|seoi|shoot|run the pipe/.test(text))) return gain >= -0.3 ? 'takedown' : 'guard';
   if (/sweep|reversal|hip bump/.test(text) || (roleFlip && gain > 0.3)) return 'sweep';
   if (/escape|to knees|recover|break grip|work free/.test(text) || (gain > 0.3 && theirsBetter)) return 'escape';
   if (/stand[_ ]?up|stands up/.test(text) || (upright(to) && !upright(from))) return 'standup';
-  if (/pass|knee_slice|knee slice|leg_drag/.test(text) || (GUARDS.has(from) && PINS.has(to) && gain > 0)) return 'pass';
-  if (GUARDS.has(from) && GUARDS.has(to) && mine === 1) return 'guard';
-  return PINS.has(from) || PINS.has(to) || GUARDS.has(from) ? 'control' : 'grip';
+  if (/pass|knee_slice|knee slice|leg_drag/.test(text) || (GUARDS.has(facing) && PINS.has(to) && gain > 0)) return 'pass';
+  if (GUARDS.has(facing) && GUARDS.has(to) && mine === 1) return 'guard';
+  return PINS.has(from) || PINS.has(to) || GUARDS.has(facing) ? 'control' : 'grip';
 }
 
 /** GrappleMap does not say who drives its guard pulls, so both players were offered them. It is the one who ends up underneath. */
@@ -274,7 +276,7 @@ export function understand(graph) {
       const mine = (node, r) => (r ? -1 : 1) * node.hold;
       const gain = mine(dest, destRole) - mine(n, role);
       if (e.actor < 0 && !undo && (gain < -0.5 || (gain < 0.8 && !drives(e, inEdge)))) continue; // unattributed moves belong to whoever they help (a throw moves the one who falls), or else to whoever does the work
-      const kind = classify(e, e.title, destRole, mine(n, role) < -1, n.family, dest.family, dest, gain, role === 1 && destRole === 0);
+      const kind = classify(e, e.title, destRole, mine(n, role) < -1, n.family, dest.family, dest, gain, role === 1 && destRole === 0, n.family === 'standing' && at(n.frame, 1 - role, J.Core)[1] < SEATED);
       const clean = cap(e.title.replace(/\s*\(wip\)/, '').replace(/\(un\)/, '').replace(/^(top|bottom) /i, ''));
       const name = undo ? (VAGUE.test(e.title) ? `Reset to ${FAMILY[dest.family].name.toLowerCase()}` : `Undo: ${clean.toLowerCase()}`) : VAGUE.test(e.title) ? VERB[kind] : clean;
       n.moves[role].push({

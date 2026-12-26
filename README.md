@@ -28,8 +28,9 @@ Play it in the browser: https://snoopyjackson.github.io/mat_chess/
 - **Gi or no-gi:** one switch on the first page, for fighting and learning. Learn works the same way in both, searches both, and links the
   same technique with and without the gi.
 - **Is it right?** Every position and movement has a "Looks right / Needs work" question and your own notes. "Checked" marks what comes from the
-  original recordings or what you confirmed; everything else says "Not checked". Learn, "Check the moves", leads through the
-  rest one by one and saves your answers as a file.
+  original recordings or what you confirmed; everything else says "Not checked". "Review the moves" on the first
+  page lists them all: filter by not checked, needs work or checked, by gi or no-gi and by kind, then go through the list one by one (arrow keys, 1 for right,
+  2 for needs work) and save your answers as a file.
 - **Gi matches:** switch to Gi, then choose an opponent. Same dice and IBJJF points on the gi graph, starting from
   collar and sleeve grips, with throws, sweeps, collar chokes such as bow and arrow, clock and loop, Ezekiel, anaconda, crucifix, armbars, kimuras, a kneebar and a toe hold. Progress in the gi is counted apart.
 - **Learning in the gi:** 63 positions and 406 moves with a kimono: collar-sleeve, spider,
@@ -58,10 +59,10 @@ time, because three.js and the fonts load from the web. Checks and simulated mat
 | `src/audio/` | Synthesised instruments and effects (`synth.js`), the music itself (`tracks.js`), and playback. |
 | `src/render/` | Bodies, kits, patterns, landscapes, paper effect, dice, camera and animation. `album.js` takes the library's pictures. |
 | `src/gi/` | Gi mode, independent of the no-gi graph. `positions.js`, `moves.js` and `lessons.js` are the content; `sites.js` lists where cloth can be gripped; `pose.js` solves poses so grips are closed and bones keep their length; `kimono.js` builds the gi; `films.js` reads the movements from `data/gi-films.bin`; `worker.js` works out a rougher one in the background when a pose has been corrected by hand; `arena.js` turns the graph into match rules (who holds what, how hard, which submissions). |
-| `src/ui/` | Menu, match, learning mode, courses, library, atlas and the map of all positions. |
+| `src/ui/` | Menu, match, learning mode, courses, review, library, atlas and the map of all positions. |
 
 `src/learn/courses.js` lists the courses and sorts every move into its section; a new position or move joins a course by itself, and the tests check that none is left out. `src/ui/courses.js` draws them, `src/ui/gallery.js` holds the small 3D pictures it shares with the library.
-`src/ui/review.js` decides what counts as checked and holds the "Is it right?" question; `src/learn/twins.js` pairs topics with gi positions. What is still to do is in `ROADMAP.md`.
+`src/ui/review.js` decides what counts as checked and holds the "Is it right?" question, `src/ui/checks.js` is the review screen; `src/learn/twins.js` pairs topics with gi positions. What is still to do is in `ROADMAP.md`.
 
 `src/data/flow.js` adds two kinds of move that are not in GrappleMap: small shifts between positions that lie close together,
 and combinations of several real transitions. They keep matches from stalling and are never shown in the learning mode.
@@ -111,6 +112,10 @@ GrappleMap's data is in the public domain (see `data/GrappleMap-LICENSE.txt`).
 `src/data/basics.js` adds everyday no-gi techniques that GrappleMap does not connect (guard pulls, stand-ups, guard changes). They are explained under "Added techniques" below. Each position shows its best moves; the rest are in `node.extra`, reached by search or "Show more". `src/game/reach.js` finds positions several moves away. All of these additions, and the 25 newest gi positions, have not been checked by a coach.
 
 ## Added positions
+
+Ten positions were drawn again after the owner's review, with footage of people doing them open next to it: K-guard, false reap, tarikoplata, belly-down armbar, Choi bar, headquarters, half butterfly, reverse X-guard, deep De La Riva and mermaid (`tests/review-poses.js`). Every movement in and out of them, and six more marked ones, was made again (`tests/review-moves.js`). `tests/detour.js` looks for the pose in between when a leg would cut through somebody on the straight way.
+
+In a second round every added position and movement was gone through again, with and without the gi, next to footage or a written description where there was one. Drawn again: Suloev stretch, dead orchard, Mir lock and shotgun armbar. Made again: baby bolo, kiss of the dragon, throw-by, the rollover from the dogfight (Plan B), and in the gi also the Meregali sweep, O-soto-gari and the hip throw. `tests/wave.js` measures how much arms and legs wave about, `tests/calm.js` takes that out of finished films. Look at a film again afterwards: smoothing can take the technique out with the waving, and `pins` hold the poses that must stay. No coach has checked any of this.
 
 `data/MatChess.txt` holds fourteen positions GrappleMap does not have, with the movements in and out of them: americana (side control and mount),
 Ezekiel choke, body triangle, rear naked choke with body triangle, straight ankle lock, Peruvian necktie, buggy choke, K-guard, matrix,

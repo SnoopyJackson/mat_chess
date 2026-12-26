@@ -33,7 +33,7 @@ Done: the ones worth adding first, with and without the gi (see "Added takedowns
 
 ## What to improve
 
-1. **Checking:** go through everything still marked "Not checked" (Learn, "Check the moves"), best together with a coach.
+1. **Checking:** go through everything still marked "Not checked" ("Review the moves" on the first page), best together with a coach.
 2. **Gi questions:** the daily lesson is almost entirely no-gi.
 3. **Learn from matches:** turn the positions where you lost points into questions.
 4. **iPhone:** test on a real one. So far only the screen size was tried, on a computer.

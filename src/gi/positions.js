@@ -66,6 +66,7 @@ export const POSITIONS = {
   back: {
     name: 'Back control: sliding collar choke', group: 'Finishes', seed: 276, swap: true, sure: 2, finish: 'G',
     grips: ['G.R>T.collarL', 'G.L>T.lapelR'],
+    put: [['G.LAnkle', [.08, .18, -.45], .3], ['G.RAnkle', [.33, .25, -.45], .3], ['G.LToe', [-.04, .14, -.58], .15], ['G.RToe', [.45, .2, -.58], .15]], apart: [['G.LAnkle', 'G.RAnkle', .22], ['G.LToe', 'G.RToe', .34]],
   },
   ontop: {
     name: 'You swept: on top with cuff and sleeve', group: 'On top', seed: 185, swap: true, sure: 0,

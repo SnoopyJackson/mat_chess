@@ -44,20 +44,16 @@ export class Review {
     const list = [...this.graph.nodes.filter(n => n.own).map(n => this.node(n)), ...lib.moves.map(x => this.move(x.move)).filter(r => !r.original), ...g.keys.map(k => this.gi(k)), ...g.moves.map(m => this.gimove(m))];
     return this.queue = list.filter(r => !seen.has(r.kind + r.key) && seen.add(r.kind + r.key));
   }
+  /** All positions and moves with a name, the original recordings and whatever else you have judged included. */
+  every() {
+    const { learn, gi } = this.app.screens, lib = learn.ready(), g = gi.start(), seen = new Set();
+    const list = [...this.graph.nodes.filter(n => !n.vague || n.own).map(n => this.node(n)), ...lib.moves.map(x => this.move(x.move)), ...g.keys.map(k => this.gi(k)), ...g.moves.map(m => this.gimove(m)), ...this.marked()];
+    return list.filter(r => !seen.has(r.kind + r.key) && seen.add(r.kind + r.key));
+  }
   next(after = null) { const all = this.all(), i = after ? all.findIndex(r => r.kind === after.kind && r.key === after.key) : -1; return [...all.slice(i + 1), ...all.slice(0, Math.max(0, i))].find(r => !this.verdict(r)); }
   counts() { const all = this.all(), done = all.filter(r => this.verdict(r)); return { all: all.length, done: done.length }; }
   line() { const { all, done } = this.counts(); return done === all ? 'Everything has been looked at' : done ? `${all - done} left to check` : `${all} positions and moves to check`; }
 
-  page(open) {
-    const all = this.all(), { done } = this.counts(), row = r => `<button class="option" data-act="checkone" data-v="${all.indexOf(r)}"><span class="name"><b>${esc(r.name)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span><span class="odds">${this.tag(r)}</span></button>`;
-    const block = (id, title, list) => { const few = open.has(id) ? 999 : 6; return list.length ? `<h3>${title} <small>${list.length}</small></h3><div class="list">${list.slice(0, few).map(row).join('')}</div>${list.length > few ? `<button class="quiet" data-act="more" data-v="${id}">Show all ${list.length}</button>` : ''}` : ''; };
-    const marked = this.marked(), wrong = marked.filter(r => this.verdict(r) === 'bad'), left = k => all.filter(r => r.kind === k && !this.verdict(r));
-    return `<h2>Check the moves</h2><p>Moves from the original recordings count as checked. The others were made for this app: watch each one and say if it looks right.</p>
-      <div class="meter" role="img" aria-label="${done} of ${all.length} checked"><i style="width:${100 * done / all.length}%"></i></div><p>${done} of ${all.length} looked at${wrong.length ? `, ${wrong.length} need${wrong.length === 1 ? 's' : ''} work` : ''}.</p>
-      ${this.next() ? `<button class="go wide" data-act="nextcheck">${done ? 'Check the next one' : 'Start checking'}</button>` : ''}<button class="wide" data-act="export" ${marked.length ? '' : 'disabled'}>Download my review</button>
-      ${wrong.length ? `<h3>Needs work <small>${wrong.length}</small></h3><div class="list">${wrong.map(r => (all.includes(r) ? row(r) : `<button class="option" data-act="${r.kind === 'node' ? 'position' : 'move'}" data-v="${r.page.id}"><span class="name"><b>${esc(r.name)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span><span class="odds">${this.tag(r)}</span></button>`)).join('')}</div>` : ''}
-      ${block('r1', 'Positions to check', left('node'))}${block('r2', 'Moves to check', left('move'))}${block('r3', 'Gi positions to check', left('gi'))}${block('r4', 'Gi moves to check', left('gimove'))}`;
-  }
   /** Everything you gave an answer for, originals included. */
   marked() {
     const all = this.all(), has = new Set(all.map(r => r.kind + r.key)), { learn } = this.app.screens, more = [];

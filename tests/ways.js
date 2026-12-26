@@ -12,14 +12,14 @@ function through(from, to) {
 }
 const FALL = /throw|takedown|take ?down|sweep|roll|flip|trip|toss|uchi|jump|imanari|mata|kick|launch|topple|upa|drag|escape|shoot|snap|bump|blast|choke|strike|attempt/i;
 // What a technique has to contain, may never contain, and where the other player has to help (the back opens when they turn).
-const NEED = { 'Bridge and roll': /sweep|upa|hail/i, 'Arm drag to the back': /drag/i, 'Knee slice': /knee ?sli|sliced|toward headlocks|^\W*$/i };
+const NEED = { 'Hip bump sweep': /sweep finish/i, 'Bridge and roll': /sweep|upa|hail/i, 'Arm drag to the back': /drag/i, 'Knee slice': /knee ?sli|sliced|toward headlocks|^\W*$/i };
 const NEVER = { 'Hooks in': /roll|flip|cart|spiral|inver|jump|launch|topple/i, 'Take the back': /flip|cart|spiral|inver|jump|launch|topple/i, pull: /quarter|trip|ouchi|gari|pick|takedown|throw|push|sweep|imanari|single leg|escape/i, 'Hip escape to butterfly': /upa|bridge/i, 'Hip escape to closed guard': /upa|bridge|strike/i, all: /strike|roundhouse|\btap\b/i };
 const HELPED = new Set(['Take the back', 'Hooks in', 'Roll them back to mount', 'Kimura from guard']);
 /** nodes, edges: the graph. links: [{ a, b, mean }] clean adjustments. Returns way(node, role, technique) -> { cost, to, steps: ['12', '12r', 'g7'] } */
 export function router({ nodes, edges }, links) {
   const out = nodes.map(() => [[], []]), add = (n, r, e) => out[n][r].push(e);
   for (const n of nodes) for (const l of n.links) {
-    const e = edges[l.edge], to = l.reverse ? e.from : e.to; if (to === n.id || e.title === 'tap') continue;
+    const e = edges[l.edge], to = l.reverse ? e.from : e.to; if (to === n.id || e.title === 'tap' || e.own) continue; /* recorded transitions only */
     const back = l.reverse && !e.twoWay, from = l.reverse ? e.toT : e.fromT, end = l.reverse ? e.fromT : e.toT; if (back && FALL.test(e.title)) continue;
     for (const role of [0, 1]) { const inn = role ^ from.swap, theirs = e.actor >= 0 ? (back ? inn === e.actor : inn !== e.actor) : new RegExp(`^${inn ? 'top' : 'bottom'}\\b`, 'i').test(e.title) !== back && /^(top|bottom)\b/i.test(e.title); add(n.id, role, { to, role: inn ^ end.swap, code: `${e.id}${l.reverse ? 'r' : ''}`, title: e.title, theirs, back, cost: 0.7 + 0.12 * e.frames.length + (theirs ? 1 : 0) + (back ? 1.2 : 0) }); }
   }

@@ -35,6 +35,8 @@ function round(f, { at, off = 0 }) {
   for (let i = 0; i < 23; i++) { const v = side(f, 23 + twin[i]), d = (v[0] - q[0]) * w[0] + (v[2] - q[2]) * w[2] - off; for (let n = 0; n < 3; n++) o[(23 + i) * 3 + n] = v[n] - 2 * d * w[n]; } return o;
 }
 const twin = Object.fromEntries(Object.entries(J).map(([k, i]) => [i, /^[LR][A-Z]/.test(k) ? J[(k[0] === 'L' ? 'R' : 'L') + k.slice(1)] : i]));
+/** Places as a scene is drawn: metres from the hips of `by`, x along the mat toward that player's head, y up, z to the side: [joint, x, y, z, pull]. */
+const laid = (f, list, by) => { const h = joint(f, WHO[by], J.LHip).map((v, n) => (v + joint(f, WHO[by], J.RHip)[n]) / 2), n = joint(f, WHO[by], J.Neck), l = Math.hypot(n[0] - h[0], n[2] - h[2]) || 1, c = (n[0] - h[0]) / l, s = (n[2] - h[2]) / l; return list.map(([j, x, y, z, w = .4]) => [j, [h[0] + x * c - z * s, y, h[2] + x * s + z * c], w]); };
 const made = new Map();
 export const forget = () => made.clear();
 export function pose(graph, name, list = MORE) {
@@ -43,8 +45,9 @@ export function pose(graph, name, list = MORE) {
   for (const s of r.stages) {
     if (s.round) f = round(f, s.round);
     for (const p of ['T', 'G']) if (s[p] || s.both) f = piece(f, p, c, s[p] || s.both);
-    f = solve(f, { folded: true, put: [...(s.put || []).map(e => [e[0], spot(f, e), e[5] || .3]), ...(s.room || [])], near: s.near, apart: s.apart, beside: s.beside }, { steps: s.steps || 900, hold: s.hold ?? .02, loose: s.loose ?? .2 });
+    f = solve(f, { folded: true, put: [...(s.put || []).map(e => [e[0], spot(f, e), e[5] || .3]), ...(s.room || []), ...laid(f, s.lay || [], s.by || 'G')], near: s.near, apart: s.apart, beside: s.beside }, { steps: s.steps || 900, hold: s.hold ?? .02, loose: s.loose ?? .2 });
   }
+  if (r.flipped) f = mirrored(f); // drawn on one side, kept on the other: the gi grips count on it
   made.set(name, f); return f;
 }
 export const truth = f => { const t = inspect(f, {}); return { bump: t.bump, where: t.where, bone: t.bone, floor: t.floor }; };

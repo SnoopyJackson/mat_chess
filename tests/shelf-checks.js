@@ -10,6 +10,8 @@ import { Learn } from '../src/ui/learn.js';
 import { CATEGORIES } from '../src/learn/topics.js';
 import { TWINS } from '../src/learn/twins.js';
 import { Review } from '../src/ui/review.js';
+import { ReviewRoom, filter } from '../src/ui/checks.js';
+import { SECTIONS, Courses } from '../src/learn/courses.js';
 
 export function shelfChecks(g, lib, check) {
   reviewChecks(g, lib, check);
@@ -34,6 +36,17 @@ function reviewChecks(g, lib, check) {
   check('only the original recordings count as checked', all.every(x => !x.original && r.state(x)[1] === 'Not checked') && g.nodes.filter(n => !n.own).every(n => r.state(r.node(n))[1] === 'Checked') && lib.moves.every(x => r.move(x.move).original === (!x.move.basic && !x.edge.own)), `${all.length} positions and moves to check`);
   check('everything to check has its own key', new Set(all.map(x => x.kind + x.key)).size === all.length && all.every(x => x.name && x.page));
   let x = null, n = 0; while ((x = r.next(x)) && n < 9999) { r.set(x, n++ % 5 ? 'ok' : 'bad'); } check('checking one after the other reaches everything', n === all.length && r.marked().length === n, `${n} of ${all.length}`);
+  roomChecks(app, r, gi, lib, check);
   r.set(all[0], 'bad'); check('an answer can be taken back', !r.verdict(all[0]) && r.next() === all[0]);
   check('gi and no-gi pages point to each other', Object.entries(TWINS).every(([id, keys]) => lib.topics.some(t => t.id === id) && keys.every(k => POSITIONS[k])) && CATEGORIES.length > 3);
+}
+
+/** The review room: its filters split everything there is, and leave nothing out. */
+function roomChecks(app, r, gi, lib, check) {
+  app.review = r; app.screens.courses = { ready: () => new Courses(lib, new GiArena(gi)) }; const kept = app.screens.courses.ready(); app.screens.courses.ready = () => kept;
+  const room = Object.create(ReviewRoom.prototype); room.app = app; const cards = room.ready(), state = c => r.state(c.ref)[0], base = { q: '', state: 'all', wear: 'all', what: 'all', by: 'all' }, n = o => filter(cards, { ...base, ...o }, state).length, sum = (k, vs) => vs.reduce((s, v) => s + n({ [k]: v }), 0);
+  check('review: all positions and moves are listed once', new Set(cards.map(c => c.id)).size === cards.length && r.all().every(x => room.byId.has(x.kind + ' ' + x.key)) && MOVES.every((m, i) => cards.some(c => c.ref.kind === 'gimove' && c.page.id === i)), `${cards.length} cards`);
+  check('review: the filters leave nothing out', [sum('state', ['open', 'bad', 'ok']), sum('wear', ['gi', 'nogi']), sum('what', ['place', ...Object.keys(SECTIONS)])].every(x => x === cards.length) && n({ state: 'ok', by: 'you' }) + n({ state: 'ok', by: 'rec' }) === n({ state: 'ok' }), `${n({ state: 'open' })} open, ${n({ state: 'bad' })} need work, ${n({ state: 'ok' })} checked, ${n({ state: 'ok', by: 'you' })} by you`);
+  check('review: every card has a picture and a page', cards.every(c => c.name && c.page.screen && (c.show.node?.frame || c.show.move || POSITIONS[c.show.key] || MOVES[c.show.film])));
+  check('review: search and filters work together', n({ q: 'armbar', wear: 'gi' }) > 0 && n({ q: 'armbar', wear: 'gi' }) < n({ q: 'armbar' }));
 }

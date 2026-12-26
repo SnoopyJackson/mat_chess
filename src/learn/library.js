@@ -10,7 +10,7 @@ const sign = r => (r ? -1 : 1);
 const START = { escside: ['side', 'north', 'knee'], escmount: ['mount'], escback: ['back'], escturtle: ['turtle'], comeup: ['half', 'turtle', 'butterfly'] };
 // Which topic explains a technique added in basics.js, where its name or destination would point to the wrong one. null: none fits.
 const NOTES = {
-  'Pull closed guard': 'pull', 'Pull butterfly guard': 'pull', 'Pull half guard': 'pull', 'Pull to De La Riva guard': 'pull', 'Sit to open guard': 'pull', 'Pull to single leg X': 'pull',
+  'Pull closed guard': 'pull', 'Pull butterfly guard': 'pull', 'Pull half guard': 'pull', 'Sit to open guard': 'pull', 'Pull to single leg X': 'pull',
   'Single leg X': 'xguard', 'Under to X-guard': 'xguard', 'Butterfly hooks in': 'butterfly', 'Hip bump sweep': 'hipbump', 'Sit back to guard': 'escturtle', 'Stand up from turtle': 'escturtle',
   'Turn to turtle': 'escturtle', 'Hip escape to butterfly': null, 'Hip escape to closed guard': null, 'Slide out to half guard': 'escback', 'Turn in to face them': 'escback', 'Bridge and roll': 'escmount',
   'Take the back': 'back', 'Hooks in': 'back', 'Toreando pass': 'xpass', 'Over-under pass': 'overunder', 'Flatten the half guard': 'backstep', 'S-mount': 'mount', 'Sprawl': 'snapdown', 'Back step': 'backstep',

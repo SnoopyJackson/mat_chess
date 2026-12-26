@@ -227,3 +227,8 @@ dialog.sound { width: min(440px, calc(100vw - 16px)); max-height: calc(100vh - 3
   .kinds-bar .kinds { flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; } .shelf .kinds-bar .kinds button { flex: none; padding: 3px 12px; min-height: 44px; } .strip { gap: 5px; margin-bottom: 8px; padding-bottom: 8px; } .strip .on button { padding: 4px 10px; } }
 @media (min-width: 620px) and (max-width: 900px) { .hero { grid-template-columns: 1fr 1fr; } }
 @media (orientation: landscape) and (max-height: 500px) { .hero { grid-template-columns: 2fr 3fr; } }
+
+/* ---------- review ---------- */
+.checks .fill .acts { margin: 16px 0; } .checks .fill > .note { margin: 14px 0; } .strip .say { flex: 1; text-align: center; } .strip .say.ok[aria-pressed=true] { background: var(--good); color: var(--paper); } .strip .say.bad[aria-pressed=true] { background: var(--bad); color: var(--paper); }
+@media (max-width: 900px) { .checks .kinds { flex-wrap: wrap; } .checks .chips .groups { flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; } .checks .chips .groups button { flex: none; } }
+@media (max-width: 520px) { .checks .states { display: grid; grid-template-columns: 1fr 1fr; } }

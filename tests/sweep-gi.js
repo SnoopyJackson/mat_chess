@@ -16,7 +16,7 @@ export function guides(graph, gi) {
     'octopus>Octopus to the back': () => e(19, 242), 'octopus>Octopus sweep': () => e(19, 150),
     'dlr>Hook to the far hip': () => e(21, DD), 'deepdlr>Push the foot off the hip': () => [...e(21, DD)].reverse(),
     'deepdlr>Deep hook sweep': () => e(DD, 185), 'deepdlr>Deep hook to X-guard': () => e(DD, 299), 'deepdlr>Berimbolo from the deep hook': () => join(4, g('dlr', 'Berimbolo')),
-    'half>Old school sweep': () => join(e(155, 10), 4, e(199, 225)), 'half>Plan B: roll them over you': () => join(e(155, 10), 6, e(550, 201)),
+    'half>Old school sweep': () => join(e(155, 10), 4, e(199, 225)), 'half>Plan B: roll them over you': () => join(e(155, 10), 6, e(550, 0)),
     'kneeshield>Scissor sweep from the knee shield': () => join(4, cut(g('closed', 'Scissor sweep'), .2)), 'kneeshield>Underhook and knee tap': () => join(e(520, 550), e(550, 225)),
     'lockdown>Lockdown to old school': () => join(8, e(199, 225)), 'deephalf>Waiter sweep': () => join([...e(37, 177)].reverse(), 5, e(37, 590), 8),
     'rdlr>Tripod sweep from reverse De La Riva': () => e(46, 185), 'dlr>Tripod sweep from De La Riva': () => join(8, cut(tripod, .3)),

@@ -42,7 +42,7 @@ export const SITUATIONS = [
   /* ---------- blue ---------- */
   s('postedhand', 1, ['posture broken full guard w/ hand on mat', 1], 'You have closed guard and they put one hand on the mat.',
     ['Attack a kimura on that arm', 'You sit up to it, take the wrist and lock the figure four.', 'Kimura from guard'],
-    [['Open your guard and lie flat', 'You let go of all your control and they start to pass.', 'Toreando pass'],
+    [['Open your guard and lie flat', 'You let go of all your control and they start to pass.', 'Knee slice'],
       ['Reach for a choke with one hand', 'One hand cannot finish it. They take their arm back and the chance is gone.', 'Retracts arm'],
       ['Push their hips with both hands', 'You make the space for them. They use it to stand.', 'Stand up in the guard']],
     'A posted hand is isolated: grab the wrist, sit up, lock the figure four.'),

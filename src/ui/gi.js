@@ -32,7 +32,7 @@ export class Gi {
     try { this.mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { this.mine = {}; }
     this.mine.poses ||= {}; this.mine.review ||= {}; this.mine.notes ||= {};
     onAct(root, {
-      menu: () => app.menu(), library: () => app.library(), back: () => this.back(), home: () => (app.gi ? this.go({ type: 'home' }) : app.study()), cat: v => { this.group = v; this.render(true); }, card: v => app.card(v), courses: () => app.courses(), course: v => app.courses(v), co: v => app.screens.courses.do(v), wear: v => app.wear(v), mind: () => app.go({ screen: 'learn', type: 'mind' }), daily: () => app.go({ screen: 'learn', ...app.screens.learn.dailyPage() }), plans: () => app.go({ screen: 'learn', type: 'plans' }), plan: v => app.go({ screen: 'learn', type: 'plan', id: v, path: [] }), review: () => app.go({ screen: 'learn', type: 'review' }), open: v => app.go({ screen: 'learn', ...app.screens.learn.mine.saved[+v].page }),
+      menu: () => app.menu(), library: () => app.library(), back: () => this.back(), home: () => (app.gi ? this.go({ type: 'home' }) : app.study()), cat: v => { this.group = v; this.render(true); }, card: v => app.card(v), courses: () => app.courses(), course: v => app.courses(v), co: v => app.screens.courses.do(v), wear: v => app.wear(v), mind: () => app.go({ screen: 'learn', type: 'mind' }), daily: () => app.go({ screen: 'learn', ...app.screens.learn.dailyPage() }), plans: () => app.go({ screen: 'learn', type: 'plans' }), plan: v => app.go({ screen: 'learn', type: 'plan', id: v, path: [] }), review: () => app.checks(), ch: v => app.screens.checks.do(v), open: v => app.go({ screen: 'learn', ...app.screens.learn.mine.saved[+v].page }),
       topic: v => app.go({ screen: 'learn', type: 'topic', id: v }), nextcheck: () => app.nextCheck(this.ref()), keep: () => { const l = app.screens.learn, k = 'gi:' + this.ref().key, s = l.mine.saved; if (s.some(x => x.key === k)) l.mine.saved = s.filter(x => x.key !== k); else s.push({ key: k, name: this.ref().name, page: this.ref().page }); l.store(); this.render(true); }, position: v => this.go({ type: 'position', key: v }), move: v => this.go({ type: 'move', id: +v }),
       arrive: () => { const m = this.move(); this.go({ type: 'position', key: m.to, keep: true }, m.flip ? other(this.me) : this.me); },
       seat: v => { this.me = v; this.dress(); this.load(true); this.render(true); }, view: v => app.stage.look(v), labels: () => { this.labels = !this.labels; this.mark(); this.card(); },
@@ -56,7 +56,7 @@ export class Gi {
   open(key = null) { this.start(); if (this.from) { this.from = null; this.trail = []; this.page = { type: 'home' }; } if (key) { this.page = { type: 'position', key }; this.me = owner(key); this.trail = []; } this.ready(); }
   ready() { this.app.stage.idle = false; this.app.stage.setVenue('dawn'); this.app.stage.grab = e => this.grab(e); this.dress(); this.load(); this.render(); }
   /** Opened from somewhere else (`from`): Back leads there again. */
-  visit({ type, key, id, course }, from) { this.start(); this.page = { type, key, id, course }; this.me = type === 'move' ? this.graph.moves[id].by : key ? owner(key) : 'G'; this.trail = []; this.from = from; this.q = ''; this.edit = null; this.ready(); }
+  visit({ type, key, id, course, check }, from) { this.start(); this.page = { type, key, id, course, check }; this.me = type === 'move' ? this.graph.moves[id].by : key ? owner(key) : 'G'; this.trail = []; this.from = from; this.q = ''; this.edit = null; this.ready(); }
   snap() { return { page: this.page, trail: this.trail, from: this.from, me: this.me }; }
   restore(s) { Object.assign(this, s); this.q = ''; this.edit = null; this.ready(); }
   ref() { const { review } = this.app, { type, key } = this.page; return type === 'position' ? review.gi(key) : type === 'move' ? review.gimove(this.move()) : null; }
@@ -135,10 +135,10 @@ export class Gi {
 
   /* ---------- drawing ---------- */
   render(stay = false) {
-    const top = stay ? $('.moves', this.root)?.scrollTop : 0, { courses } = this.app.screens, at = this.page.course; this.root.classList.toggle('quiz', !!at?.ask); this.root.classList.toggle('asking', courses.hidden(at));
+    const top = stay ? $('.moves', this.root)?.scrollTop : 0, { courses } = this.app.screens, at = this.page.course, check = this.page.check; this.root.classList.toggle('quiz', !!at?.ask); this.root.classList.toggle('asking', courses.hidden(at));
     this.root.innerHTML = `<div class="top"><div class="tools"><button data-sound aria-label="Music and sound">Music</button><button data-act="menu">Menu</button></div></div><section class="card player"></section>
-      <section class="sheet moves">${at ? courses.strip(at) : ''}<form ${at ? 'hidden' : ''}><label for="gilook">Look up</label><input id="gilook" type="search" autocomplete="off" placeholder="A guard, grip, move or submission" value="${esc(this.q)}"></form>
-      ${this.page.type !== 'home' && !at ? `<nav>${this.trail.length || this.from ? `<button data-act="back">${this.trail.length || this.from !== 'library' ? 'Back' : 'Back to the library'}</button>` : ''}<button data-act="home">All topics</button></nav>` : ''}<div class="body"></div></section>`;
+      <section class="sheet moves">${at ? courses.strip(at) : check ? this.app.screens.checks.strip() : ''}<form ${at || check ? 'hidden' : ''}><label for="gilook">Look up</label><input id="gilook" type="search" autocomplete="off" placeholder="A guard, grip, move or submission" value="${esc(this.q)}"></form>
+      ${this.page.type !== 'home' && !at && !check ? `<nav>${this.trail.length || this.from ? `<button data-act="back">${this.trail.length || this.from !== 'library' ? 'Back' : 'Back to the library'}</button>` : ''}<button data-act="home">All topics</button></nav>` : ''}<div class="body"></div></section>`;
     this.card(); this.body(); if (stay) $('.moves', this.root).scrollTop = top; this.layout();
   }
   layout() { if (this.root.hidden) return; const m = $('.moves', this.root), c = $('.card', this.root); if (!m) return; this.app.stage.setInsets(wide() ? { right: taken(m), top: 20, bottom: c.offsetHeight } : { top: 8, bottom: innerHeight - c.getBoundingClientRect().top }); }
@@ -170,7 +170,7 @@ export class Gi {
       <details><summary>Sources for the grips</summary><ul class="tips">${SOURCES.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul></details>`;
   }
   /** Ends every gi page like the no-gi ones: is it right, your notes, save. */
-  personal(extra = '') { const ref = this.ref(), on = this.app.screens.learn.mine.saved.some(x => x.key === 'gi:' + ref.key); return `${this.app.review.ask(ref, extra)}<h3>Your notes</h3><textarea id="ginote" rows="3" aria-label="Your notes" placeholder="What your coach said, what worked">${esc(this.mine.notes[ref.key] || '')}</textarea><button class="wide" data-act="keep" aria-pressed="${on}">${on ? 'Saved' : 'Save to your list'}</button>`; }
+  personal(extra = '') { const ref = this.ref(), on = this.app.screens.learn.mine.saved.some(x => x.key === 'gi:' + ref.key); return `${this.page.check ? extra : this.app.review.ask(ref, extra)}<h3>Your notes</h3><textarea id="ginote" rows="3" aria-label="Your notes" placeholder="What your coach said, what worked">${esc(this.mine.notes[ref.key] || '')}</textarea><button class="wide" data-act="keep" aria-pressed="${on}">${on ? 'Saved' : 'Save to your list'}</button>`; }
   gripRows(rows) { return `<ul class="gigrips">${rows.map(r => `<li><i class="${r.mine ? 'me' : 'them'}">${r.label}</i><span><b>${esc(r.text)}</b>${r.why ? `<small>${esc(r.why)}</small>` : ''}</span></li>`).join('')}</ul>`; }
   positionPage() {
     const k = this.page.key, p = this.pos, own = owner(k), mine = this.me === own, ways = this.graph.from(k), my = ways.filter(m => m.by === this.me), their = ways.filter(m => m.by !== this.me), same = this.app.screens.learn.ready().topics.filter(t => topicsOf(k).includes(t.id)), ul = (h, a, c) => `<h4>${h}</h4><ul class="tips ${c}">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;

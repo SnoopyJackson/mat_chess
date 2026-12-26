@@ -28,13 +28,13 @@ export class Learn {
     try { this.mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { this.mine = {}; }
     this.mine.saved ||= []; this.mine.review ||= {}; this.mine.notes ||= {}; this.plans = new Plans(this); this.mind = new Mind(this);
     onAct(root, {
-      menu: () => app.menu(), library: () => app.library(), card: v => app.card(v), courses: () => app.courses(), course: v => app.courses(v), co: v => app.screens.courses.do(v), wear: v => app.wear(v), review: () => this.go({ type: 'review' }), judge: v => { app.review.set(this.ref(), v); this.render(true); }, nextcheck: () => app.nextCheck(this.ref()), checkone: v => app.go(app.review.all()[v].page), export: () => app.review.download(), check: v => { this.checked = +v; this.render(true); }, daily: () => this.daily(), back: () => this.back(), home: () => (app.gi ? app.study() : this.go({ type: 'home' })), cat: v => { this.cat = v; this.render(); },
+      menu: () => app.menu(), library: () => app.library(), card: v => app.card(v), courses: () => app.courses(), course: v => app.courses(v), co: v => app.screens.courses.do(v), wear: v => app.wear(v), review: () => app.checks(), ch: v => app.screens.checks.do(v), judge: v => { app.review.set(this.ref(), v); this.render(true); }, nextcheck: () => app.nextCheck(this.ref()), check: v => { this.checked = +v; this.render(true); }, daily: () => this.daily(), back: () => this.back(), home: () => (app.gi ? app.study() : this.go({ type: 'home' })), cat: v => { this.cat = v; this.render(); },
       topic: v => this.go({ type: 'topic', id: v }), position: v => this.go({ type: 'position', id: +v, role: this.role }), move: v => this.go({ type: 'move', id: v }),
       role: v => { this.page.role = +v; this.load(); this.render(); }, chain: () => this.go({ type: 'chain', id: this.page.id, role: this.page.role }),
       play: () => this.toggle(), step: v => this.seek(Math.max(0, Math.min(this.clip.last, +v > 0 ? Math.floor(this.clip.t + 1.001) : Math.ceil(this.clip.t - 1.001)))), seek: v => this.seek(+v),
       speed: v => { this.speed = +v; this.renderCard(); }, mirror: () => { this.mirror = !this.mirror; const t = this.clip?.t; this.load(true); if (this.clip) this.seek(t); this.renderCard(); },
       view: v => app.stage.look(v), grips: () => { this.grips = !this.grips; this.mark(); this.renderCard(); }, more: v => { this.all.add(v); this.render(true); },
-      save: () => { const k = this.key(), s = this.mine.saved; if (s.some(x => x.key === k)) this.mine.saved = s.filter(x => x.key !== k); else s.push({ key: k, name: this.title(), page: { ...this.page, course: undefined } }); this.store(); this.render(true); }, open: v => this.app.go({ screen: 'learn', ...this.mine.saved[+v].page }),
+      save: () => { const k = this.key(), s = this.mine.saved; if (s.some(x => x.key === k)) this.mine.saved = s.filter(x => x.key !== k); else s.push({ key: k, name: this.title(), page: { ...this.page, course: undefined, check: undefined } }); this.store(); this.render(true); }, open: v => this.app.go({ screen: 'learn', ...this.mine.saved[+v].page }),
     });
     root.addEventListener('input', e => {
       if (e.target.id === 'look') { this.q = e.target.value; this.renderBody(); }
@@ -72,7 +72,7 @@ export class Learn {
   }
   item() { return this.page.type === 'move' ? this.lib.byId.get(this.page.id) : null; }
   topic() { return this.lib.topics.find(t => t.id === this.page.id); }
-  title() { const p = this.page; if (p.type === 'concept') return conceptOf(p.id).name; if (p.type === 'plan') return this.plans.get(p.id).name; if (p.type === 'plans') return 'Game plans'; if (p.type === 'review') return 'Check the moves'; const n = p.type === 'position' || p.type === 'chain' ? this.app.graph.nodes[p.id] : null; return p.type === 'topic' ? this.topic().name : p.type === 'move' ? this.item().move.name : p.type === 'chain' ? `Path to a submission from ${n.name}` : n ? n.name : 'Learn'; }
+  title() { const p = this.page; if (p.type === 'concept') return conceptOf(p.id).name; if (p.type === 'plan') return this.plans.get(p.id).name; if (p.type === 'plans') return 'Game plans'; const n = p.type === 'position' || p.type === 'chain' ? this.app.graph.nodes[p.id] : null; return p.type === 'topic' ? this.topic().name : p.type === 'move' ? this.item().move.name : p.type === 'chain' ? `Path to a submission from ${n.name}` : n ? n.name : 'Learn'; }
   /** The example that best shows a topic: positions for holds, movement for techniques. */
   example(t) {
     if (t.show.node || t.show.item) return t.show;
@@ -84,7 +84,7 @@ export class Learn {
   /** Put the current page's subject on the mat. */
   load(keep = false) {
     const { page: p, app, lib } = this, { graph, stage } = app; let node = null, move = null, role = p.role ?? 0; this.clip = null; this.playing = false; cancelAnimationFrame(this.raf);
-    if (p.type === 'home' || p.type === 'plans' || p.type === 'review') { node = graph.nodes.find(n => n.title === 'closed guard') || graph.nodes.find(n => n.family === 'closed'); role = 1; }
+    if (p.type === 'home' || p.type === 'plans') { node = graph.nodes.find(n => n.title === 'closed guard') || graph.nodes.find(n => n.family === 'closed'); role = 1; }
     if (p.type === 'topic') { const t = this.topic(), ex = this.example(t); node = ex.node; if (ex.item) { move = ex.item.move; role = move.role; } else role = t.role ?? (node.hold < 0 ? 1 : 0); }
     if (p.type === 'concept') { const [at, r] = conceptOf(p.id).show; node = graph.nodes.find(n => n.name === at); role = r; }
     if (p.type === 'position') { node = graph.nodes[p.id]; if (p.role == null || p.role < 0) p.role = 0; role = p.role; }
@@ -142,11 +142,11 @@ export class Learn {
 
   /* ---------- drawing ---------- */
   render(stay = false) {
-    const own = this.mind.owns(this.page), { courses } = this.app.screens, at = this.page.course, quiz = own || !!at?.ask; this.root.classList.toggle('quiz', quiz); this.root.classList.toggle('asking', (this.page.type === 'lesson' && this.mind.asking) || courses.hidden(at));
+    const own = this.mind.owns(this.page), { courses } = this.app.screens, at = this.page.course, check = this.page.check, quiz = own || !!at?.ask; this.root.classList.toggle('quiz', quiz); this.root.classList.toggle('asking', (this.page.type === 'lesson' && this.mind.asking) || courses.hidden(at));
     const top = stay ? $('.moves', this.root)?.scrollTop : 0;
     this.root.innerHTML = `<div class="top"><div class="tools"><button data-sound aria-label="Music and sound">Music</button><button data-act="menu">Menu</button></div></div><section class="card player"></section>
-      <section class="sheet moves">${own ? '<nav><button data-act="leave">Leave</button></nav>' : ''}${at ? courses.strip(at) : ''}<form ${quiz || at ? 'hidden' : ''}><label for="look">Look up</label><input id="look" type="search" autocomplete="off" placeholder="A guard, move or submission" value="${esc(this.q)}"></form>
-      ${!quiz && !at && (this.trail.length || this.from || this.page.type !== 'home') ? `<nav>${this.trail.length || this.from ? `<button data-act="back">${this.trail.length || this.from !== 'library' ? 'Back' : 'Back to the library'}</button>` : ''}${this.page.type !== 'home' ? '<button data-act="home">All topics</button>' : ''}</nav>` : ''}<div class="body"></div></section>`;
+      <section class="sheet moves">${own ? '<nav><button data-act="leave">Leave</button></nav>' : ''}${at ? courses.strip(at) : check ? this.app.screens.checks.strip() : ''}<form ${quiz || at || check ? 'hidden' : ''}><label for="look">Look up</label><input id="look" type="search" autocomplete="off" placeholder="A guard, move or submission" value="${esc(this.q)}"></form>
+      ${!quiz && !at && !check && (this.trail.length || this.from || this.page.type !== 'home') ? `<nav>${this.trail.length || this.from ? `<button data-act="back">${this.trail.length || this.from !== 'library' ? 'Back' : 'Back to the library'}</button>` : ''}${this.page.type !== 'home' ? '<button data-act="home">All topics</button>' : ''}</nav>` : ''}<div class="body"></div></section>`;
     this.renderCard(); this.renderBody(); if (stay) $('.moves', this.root).scrollTop = top; this.layout();
   }
   layout() { if (this.root.hidden) return;
@@ -155,7 +155,7 @@ export class Learn {
   }
   renderCard() {
     const el = $('.card', this.root), c = this.clip; if (!el) return;
-    const name = this.app.screens.courses.hidden(this.page.course) ? 'What is this?' : this.page.type === 'mind' || this.mind.owns(this.page) ? this.mind.heading(this.page) : ['home', 'plans', 'review'].includes(this.page.type) ? this.still.name : this.page.type === 'plan' ? (c && this.path.length === 1 ? c.move.name : c ? this.title() : this.still.name) : this.page.type === 'topic' || this.page.type === 'concept' ? (c ? c.move.name : this.still.name) : this.title(), press = on => `aria-pressed="${on}"`;
+    const name = this.app.screens.courses.hidden(this.page.course) ? 'What is this?' : this.page.type === 'mind' || this.mind.owns(this.page) ? this.mind.heading(this.page) : ['home', 'plans'].includes(this.page.type) ? this.still.name : this.page.type === 'plan' ? (c && this.path.length === 1 ? c.move.name : c ? this.title() : this.still.name) : this.page.type === 'topic' || this.page.type === 'concept' ? (c ? c.move.name : this.still.name) : this.title(), press = on => `aria-pressed="${on}"`;
     el.innerHTML = `<h2>${esc(name)}</h2>${c ? `<p class="caption"></p><input id="scrub" type="range" min="0" max="${c.last}" step="0.01" value="${c.t}" aria-label="Position in the move">
       <div class="row"><button data-act="step" data-v="-1" aria-label="Previous step">Prev</button><button class="go" data-act="play">${this.playing ? 'Pause' : 'Play'}</button><button data-act="step" data-v="1" aria-label="Next step">Next</button><span>${SPEEDS.map(([v, l]) => `<button data-act="speed" data-v="${v}" ${press(this.speed === v)}>${l}</button>`).join('')}</span></div>` : ''}
       <div class="row looks"><span>${[['side', 'Side'], ['front', 'Front'], ['top', 'Above']].map(([v, l]) => `<button data-act="view" data-v="${v}">${l}</button>`).join('')}</span><button data-act="mirror" ${press(this.mirror)}>Mirror</button><button data-act="grips" ${press(this.grips)}>Grips</button></div>`;
@@ -164,7 +164,7 @@ export class Learn {
   renderBody() {
     const el = $('.body', this.root); if (!el) return;
     if (this.q.trim()) { el.innerHTML = this.results(); return; }
-    const p = this.page, { courses } = this.app.screens; if (p.course?.ask) { el.innerHTML = courses.quiz(); return; } el.innerHTML = p.type === 'plan' ? this.plans.page() : p.type === 'plans' ? this.plans.listPage() : p.type === 'home' ? this.home() : p.type === 'review' ? this.app.review.page(this.all) : p.type === 'mind' || this.mind.owns(p) ? this.mind[p.type + 'Page']() : (this[p.type + 'Page']()) + (p.course ? courses.more(p.course) : '') + this.personal();
+    const p = this.page, { courses } = this.app.screens; if (p.course?.ask) { el.innerHTML = courses.quiz(); return; } el.innerHTML = p.type === 'plan' ? this.plans.page() : p.type === 'plans' ? this.plans.listPage() : p.type === 'home' ? this.home() : p.type === 'mind' || this.mind.owns(p) ? this.mind[p.type + 'Page']() : (this[p.type + 'Page']()) + (p.course ? courses.more(p.course) : '') + this.personal();
   }
   row(x, note = '', say = rate) { return `<button class="option k-${x.move.kind}" data-act="move" data-v="${x.key}"><span class="name"><b>${esc(x.move.name)}</b><small>${esc(note || `to ${x.to.name}`)}</small></span><span class="odds"><small>${say(this.lib.worth(x.move))}</small>${this.app.review.tag(this.app.review.move(x.move))}</span></button>`; }
   spot(n) { return `<button class="option" data-act="position" data-v="${n.id}"><span class="name"><b>${esc(n.name)}</b><small>${FAMILY[n.family].name}</small></span><span class="odds">${this.app.review.tag(this.app.review.node(n))}</span></button>`; }
@@ -180,7 +180,7 @@ export class Learn {
   rest() {
     const s = this.mine.saved;
     return `${s.length ? `<h3>Saved</h3><div class="list">${s.map((x, i) => `<button class="option" data-act="open" data-v="${i}"><span class="name"><b>${esc(x.name)}</b></span>${x.page.screen === 'gi' ? '<span class="odds"><small>Gi</small></span>' : ''}</button>`).join('')}</div>` : ''}${this.plans.home()}
-      <h3>Check the moves</h3><button class="option" data-act="review"><span class="name"><b>Is it right?</b><small>${this.app.review.line()}</small></span></button>`;
+      <h3>Review</h3><button class="option" data-act="review"><span class="name"><b>Review the moves</b><small>${this.app.review.line()}</small></span></button>`;
   }
   home() { return `${this.top(false)}<h3>Browse</h3><nav>${CATEGORIES.map(c => `<button data-act="cat" data-v="${c}" aria-pressed="${this.cat === c}">${c}</button>`).join('')}</nav><div class="list">${this.lib.topics.filter(t => t.cat === this.cat).map(t => this.subject(t)).join('')}</div>${this.rest()}`; }
   /** Library cards that fit a search, for the other half of the results. */
@@ -222,5 +222,5 @@ export class Learn {
       ${this.list('m1', 'Their answers once you arrive', lib.options(x.to, 1 - d), y => this.row(y, '', danger), 4)}${this.list('m2', 'What they can do before you start', lib.options(x.from, 1 - m.role), y => this.row(y, '', danger), 3)}${this.list('m3', 'Follow it with', lib.options(x.to, d), y => this.row(y), 4)}${this.twins(t)}${this.sources(x.edge.refs, x.edge.tags)}`;
   }
   chainPage() { return `<h2>${esc(this.title())}</h2><p>The shortest run of your own moves that leads from here to a submission. It assumes they do not stop you.</p>${this.steps()}${this.now()}<h3>Study each part</h3><div class="list">${this.path.map(x => this.row(x)).join('')}</div>`; }
-  personal() { const k = this.key(), on = this.mine.saved.some(x => x.key === k); const ref = this.ref(); return `${ref ? this.app.review.ask(ref) : ''}${this.plans.offer()}<h3>Your notes</h3><textarea id="mynote" rows="3" aria-label="Your notes" placeholder="What your coach said, what worked">${esc(this.mine.notes[k] || '')}</textarea><button class="wide" data-act="save" aria-pressed="${on}">${on ? 'Saved' : 'Save to your list'}</button>`; }
+  personal() { const k = this.key(), on = this.mine.saved.some(x => x.key === k); const ref = this.ref(); return `${ref && !this.page.check ? this.app.review.ask(ref) : ''}${this.plans.offer()}<h3>Your notes</h3><textarea id="mynote" rows="3" aria-label="Your notes" placeholder="What your coach said, what worked">${esc(this.mine.notes[k] || '')}</textarea><button class="wide" data-act="save" aria-pressed="${on}">${on ? 'Saved' : 'Save to your list'}</button>`; }
 }

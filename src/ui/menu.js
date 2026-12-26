@@ -22,7 +22,7 @@ export class Menu {
       fight: v => app.fight(v, !!d().settings.gi), daily: () => app.daily(), mind: () => app.mind(),
       enter: v => { d().cup = enter(v, { belt: career.belt, gi: !!d().settings.gi }); career.save(); this.sure = false; this.render(); this.top(); },
       bout: () => { const c = d().cup; app.fight(rival(c), c.gi, terms(c)); }, close: () => { d().cup = null; career.save(); this.render(); },
-      withdraw: () => { if (this.sure) d().cup = null; this.sure = !this.sure; career.save(); this.render(); }, drill: v => app.drill(v), atlas: () => app.atlas(), learn: () => app.learn(), wear: v => { d().settings.gi = v === 'gi'; career.save(); app.showcase(false); this.render(); this.warm(); }, library: () => app.library(), courses: () => app.courses(), route: () => app.route(), resume: () => app.resume(),
+      withdraw: () => { if (this.sure) d().cup = null; this.sure = !this.sure; career.save(); this.render(); }, drill: v => app.drill(v), atlas: () => app.atlas(), learn: () => app.learn(), wear: v => { d().settings.gi = v === 'gi'; career.save(); app.showcase(false); this.render(); this.warm(); }, library: () => app.library(), courses: () => app.courses(), checks: () => app.checks(), route: () => app.route(), resume: () => app.resume(),
       kit: redo(v => { d().kit = v; }), body: redo(v => { d().body = v; }), wt: redo(v => { d().wt = +v; }),
       raise: v => { career.raise(v); this.render(); },
       reset: () => { if (this.sure) { career.reset(); app.showcase(false); } this.sure = !this.sure; this.render(); },
@@ -56,7 +56,8 @@ export class Menu {
       <div class="tiles"><button class="tile t-gi" data-act="learn"><b>Learn</b><span>Look anything up in 3D</span></button><button class="tile t-gi" data-act="library"><b>Library</b><span>Browse it in pictures</span></button></div>
       ${this.app.screens.learn ? this.app.screens.learn.mind.card() : ''}
       <button class="daily" data-act="daily" hidden></button>
-      <div class="pair-row"><button data-act="tab" data-v="you">Your fighter${d.points ? ` (${d.points} to spend)` : ''}</button><button data-act="atlas">Atlas <small>${seen} of ${g.nodes.length} positions</small></button></div>`;
+      <div class="pair-row"><button data-act="tab" data-v="you">Your fighter${d.points ? ` (${d.points} to spend)` : ''}</button><button data-act="atlas">Atlas <small>${seen} of ${g.nodes.length} positions</small></button></div>
+      <button data-act="checks">Review the moves <small>Say which are right and which need work</small></button>`;
   }
   /** The library takes a moment to build, so the move of the day arrives after the menu does. */
   showDaily() {

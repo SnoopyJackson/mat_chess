@@ -12,6 +12,8 @@ const head = (n, p) => at(n.frame, p, J.Head)[1], hip = (n, p) => at(n.frame, p,
 /* ---------- where a technique can start ---------- */
 const free = n => !n.subs.length, facing = n => Math.abs(n.behind) < 0.35;
 const bothUp = n => free(n) && facing(n) && head(n, 0) > 1.05 && head(n, 1) > 1.05 && hip(n, 0) > 0.62 && hip(n, 1) > 0.62;
+/** How far the knees of the one on top still are from the armpits, on average. */
+const low = n => ['L', 'R'].reduce((s, k) => s + Math.min(...['L', 'R'].map(a => Math.hypot(...at(n.frame, 0, J[k + 'Knee']).map((v, i) => v - at(n.frame, 1, J[a + 'Shoulder'])[i])))) / 2, 0);
 const topStands = n => hip(n, 0) > 0.6, topKneels = n => hip(n, 0) <= 0.72;
 const GUARD = ['closed', 'open', 'butterfly', 'half', 'rubber', 'legs'], OPEN = ['open', 'butterfly', 'half'];
 
@@ -25,14 +27,13 @@ export const BASICS = [
   T('Pull butterfly guard', 'guard', ['standing'], null, ['seated butterfly homie', 'distance seated butterfly', 'seated butterfly w/ single underhook'], PULL),
   T('Pull half guard', 'guard', ['standing'], null, ['half guard shell', 'close half guard shell', 'z guard w/ wrist and collar tie'], PULL),
   T('Sit to open guard', 'guard', ['standing'], null, ['distance standing vs seated', 'standing vs seated', 'kneeling vs seated open guard w/ 2-on-1'], PULL),
-  T('Pull to De La Riva guard', 'guard', ['standing'], null, ['standing vs de la riva'], PULL),
   T('Pull to single leg X', 'guard', ['standing'], null, ['single leg x w/ overhook'], PULL),
   T('Single leg', 'takedown', ['standing'], null, ['high single w/ head inside', 'high single w/ head on chest', 'standing single w/ head outside'], SHOOT),
   T('Double leg', 'takedown', ['standing'], null, ['high double leg', 'low double leg'], { ...SHOOT }),
   T('Snap down to front headlock', 'takedown', ['standing'], null, ['standing front headlock', 'snapped down'], SHOOT),
   T('Body lock', 'grip', ['standing'], null, ['standing w/ body lock'], SHOOT),
   T('Collar tie', 'grip', ['standing'], null, ['distant standing collar-tie', 'standing w/ collar tie and underhook'], SHOOT),
-  T('Sprawl', 'control', ['shot'], 1, ['turtle w/ single-leg vs vice grip', 'sprawl vs turtle w/ single', 'sprawl w/ head&arm vs double-leg'], { end: 0 }),
+  T('Sprawl', 'control', ['shot'], 1, ['turtle w/ single-leg vs vice grip', 'sprawl vs turtle w/ single', 'sprawl w/ head&arm vs double-leg'], { end: 0, when: n => free(n) && hip(n, 1) > 0.5 }),
 
   // playing guard
   T('Technical stand-up', 'standup', ['open', 'butterfly', 'half', 'standing'], 1, ['staredown', 'symmetric staggered standing', 'south-paw neutral standing'], { when: n => free(n) && head(n, 1) < 0.95 && at(n.frame, 1, J.Head)[1] > 0.35 }),
@@ -53,14 +54,14 @@ export const BASICS = [
   T('Omoplata', 'attack', ['closed', 'open', 'rubber'], 1, ['omoplata on side', 'omoplata w/ bottom leg free', 'parallel jiu-claw', 'postured up omoplata', 'basic omoplata finish'], { when: n => !n.subs.some(s => s.by === 0) && !n.subs.some(s => /plata/.test(s.name)) }),
   T('Kimura from guard', 'attack', ['closed', 'open'], 1, ['full guard kimura threat', 'full guard kimura']),
   T('Guillotine from guard', 'attack', ['closed', 'butterfly', 'half'], 1, ['seated full guard guillotine', 'butterfly guillotine', 'arm-in guillotine']),
-  T('Hip bump sweep', 'sweep', ['closed'], 1, ['hip bump sweep w/ hand post', 'hip bump sweep w/ elbow post']),
+  T('Hip bump sweep', 'sweep', ['closed'], 1, ['mount'], { end: 0 }),
   T('Arm drag to the back', 'back', ['closed', 'butterfly', 'open'], 1, ['seated back w/ seatbelt', 'seated back w/ hook on underhook side'], { end: 0, when: n => free(n) && topKneels(n) }),
 
   // passing
   T('Stand up in the guard', 'pass', ['closed', 'open', 'butterfly'], 0, ['standing vs closed guard', 'standing vs freshly broken guard', 'standing vs supine butterfly', 'standing vs wide open guard'], { when: n => free(n) && !topStands(n) }),
   T('Break the guard open', 'pass', ['closed', 'rubber'], 0, ['combat base vs freshly broken guard', 'standing vs freshly broken guard']),
   T('Knee slice', 'pass', ['open', 'half', 'butterfly', 'closed'], 0, ['full guard knee slice', 'knee slice vs de la riva', 'sliced knee', 'knee slice vs t-rex']),
-  T('Toreando pass', 'pass', ['open', 'butterfly'], 0, ['bull fighter pass', 'standing vs supine w/ legs extended']),
+  T('Toreando pass', 'pass', ['open', 'butterfly'], 0, ['bull fighter pass']),
   T('Double under pass', 'pass', ['open', 'butterfly', 'closed'], 0, ['double under pass', 'stacked double under pass']),
   T('Over-under pass', 'pass', ['open', 'butterfly', 'half'], 0, ['over/under pass start', 'over/under pass w/ leg trapped']),
   T('Leg drag', 'pass', ['open', 'butterfly', 'half'], 0, ['seated leg drag start', 'combat base leg drag w/ bicep control', 'distant leg drag']),
@@ -76,7 +77,7 @@ export const BASICS = [
   T('Scarf hold', 'control', ['side', 'knee'], 0, ['kuzure kesa gatame']),
   T('Step over to mount', 'control', ['side', 'knee', 'north'], 0, ['mount', 'low mount', 'mount w/ head&arm']),
   T('Take the back', 'back', ['mount', 'side', 'knee', 'turtle'], 0, ['side control w/ seatbelt and first hook', 'back on choke arm side', 'back w/ arm trapped', 'turtle w/ seatbelt and near hook', 'seated back w/ seatbelt', 'mounted turtle w/ seatbelt', 'straight back w/ seatbelt']),
-  T('High mount', 'control', ['mount'], 0, ['high mount w/ one arm trapped', 'postured up mount']),
+  T('High mount', 'control', ['mount'], 0, ['high mount w/ one arm trapped', 'postured up mount'], { when: n => free(n) && low(n) > 0.4 }),
   T('S-mount', 'control', ['mount'], 0, ['s-mount w/ isolated arm']),
   T('Armbar from the top', 'attack', ['mount', 'side', 'knee', 'north'], 0, ['spiderweb w/o leg over head', 'spiderweb w/o leg control', 'spiderweb w/ arms locked and leg control']),
   T('Mounted triangle', 'attack', ['mount'], 0, ['mounted triangle']),

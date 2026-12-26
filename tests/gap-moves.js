@@ -48,7 +48,7 @@ export const FILMS = {
   'can opener': { start: 265, by: 'top', title: 'can opener', keys: [stay('can opener', 7)] },
   'can opener opens the guard': { start: 'can opener', by: 'bottom', title: 'escape, open the guard', keys: [stay(7, 9)] },
   'tani otoshi': { start: 583, by: 'top', title: 'tani otoshi (valley drop)', keys: [stay('tani otoshi in the air', 8), stay(143, 12)] },
-  'throw-by': { start: 449, by: 'top', title: 'throw-by\\nto the back', keys: [stay(708, 10)] },
+  'throw-by': { start: 449, by: 'bottom', title: 'throw-by\\nto the back', keys: [land(64, 12, { flip: true })] },
   'flying guillotine': { start: 492, by: 'top', title: 'jump guard:\\nguillotine', keys: [land(215, 13, { flip: true })] },
   'baby bolo': { start: 21, by: 'bottom', title: 'baby bolo', keys: [stay(347, 9), stay(575, 10)] },
   'baby bolo from reverse': { start: 46, by: 'bottom', title: 'baby bolo', keys: [all(517), stay(575, 10)] },

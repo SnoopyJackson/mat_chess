@@ -23,5 +23,7 @@ export async function open(app) {
   const joints = ['Head', 'Neck', 'Core', 'LHip', 'RHip', 'LKnee', 'RKnee', 'LAnkle', 'RAnkle', 'LShoulder', 'RShoulder', 'LElbow', 'RElbow', 'LHand', 'RHand'];
   const dump = (f, ps = [0, 1]) => ps.map(p => 'TG'[p] + ': ' + joints.map(j => j + ' ' + A.at(f, p, J[j]).map(v => v.toFixed(2)).join(',')).join(' | ')).join('\n');
   const send = (to, body) => fetch('http://localhost:8398/' + to, { method: 'POST', body }).then(r => r.status);
-  Object.assign(window, { A, JN, SE, P, C, EX, F, GF, MO, N, V4, gi, glide, show, poses, strips, dump, send }); return 'ready';
+  /** Whatever sheet is on screen, as a picture in the scratch folder. */
+  const shot = async (name, q = .86) => send(name + '.jpg', await new Promise(r => document.getElementById('sheet').toBlob(r, 'image/jpeg', q)));
+  Object.assign(window, { A, JN, SE, P, C, EX, F, GF, MO, N, V4, gi, glide, show, poses, strips, dump, send, shot }); return 'ready';
 }
